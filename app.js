@@ -189,7 +189,7 @@ function start(C) {
     /* Interrupteur : débrancher reste possible tant qu'aucun col proposé n'a été choisi */
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
-    $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : "4 cols proposés au lieu de la saisie";
+    $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : "Choisis parmi 4 cols";
     if (on) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
