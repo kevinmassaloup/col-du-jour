@@ -73,8 +73,12 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 .hint.on{border:1.5px solid var(--sign);background:light-dark(#fff7cc,#3a3310);color:var(--ink);font-weight:600;animation:pop .4s}
 .play{display:grid;gap:8px}
 form{display:flex;gap:8px}
+.ac{position:relative;flex:1;display:flex}
 form input{flex:1;font:400 17px Barlow,sans-serif;min-height:52px;padding:0 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 form input:focus{border-color:var(--ink);outline:0}
+#sug{position:absolute;z-index:5;top:calc(100% + 6px);left:0;right:0;margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+#sug li{padding:11px 12px;border-radius:10px;cursor:pointer}
+#sug li:hover,#sug li[aria-selected=true]{background:var(--panel)}
 form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px;border-radius:14px}
 .shake{animation:shake .35s}
 .status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -218,8 +222,10 @@ footer .sig{margin-top:12px;color:var(--ink)}
     <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"><span class="hint"><small>Massif</small><b>après 2 essais</b></span><span class="hint"><small>Département</small><b>après 3 essais</b></span><span class="hint"><small>Départ</small><b>après 5 essais</b></span></div></div>
     <div class="play" id="play">
       <form id="f" autocomplete="off">
-        <input id="q" list="names" placeholder="Nom du col (ex. Galibier)" aria-label="Nom du col">
-        <datalist id="names"></datalist>
+        <div class="ac">
+          <input id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" placeholder="Nom du col (ex. Galibier)" aria-label="Nom du col">
+          <ul id="sug" role="listbox" aria-label="Suggestions" hidden></ul>
+        </div>
         <button>Valider</button>
       </form>
       <div class="status"><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="left">6 essais restants</span></div>

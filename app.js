@@ -3,6 +3,10 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/* Mots significatifs d'un nom, sans accents ni articles ; clé = ces mots sans « col », pour reconnaître un même col écrit autrement */
+const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
+const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+const key = s => words(s).filter(w => w !== "col").join("");
 const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
@@ -197,17 +201,60 @@ function start(C) {
     setTimeout(() => { box.innerHTML = ""; }, 3200);
   };
 
-  $("names").innerHTML = C.map(c => `<option value="${esc(c.n)}">`).join("");
+  /* Autocomplétion : cols du jeu mêlés aux cols routiers goudronnés de France (data/noms-cols.json, chargé au premier focus),
+     pour que la liste ne dévoile pas les cols du jeu. Accents, articles et « col » sont ignorés : « croix fer » trouve la Croix de Fer. */
+  const q = $("q"), sug = $("sug");
+  let names = null, opts = [], act = -1;
+  const loadNames = () => names || (names = fetch("data/noms-cols.json")
+    .then(r => r.ok ? r.json() : []).catch(() => [])
+    .then(list => {
+      const mine = new Set(C.map(c => key(c.n)));
+      return C.map(c => c.n).concat(list.filter(n => !mine.has(key(n))))
+        .sort((a, b) => a.localeCompare(b, "fr")).map(n => ({n, w: words(n)}));
+    }));
+  const close = () => { opts = []; act = -1; sug.hidden = true; sug.innerHTML = ""; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
+  const mark = k => {
+    act = k;
+    sug.querySelectorAll("li").forEach((li, j) => li.setAttribute("aria-selected", j === k));
+    if (k < 0) q.removeAttribute("aria-activedescendant"); else q.setAttribute("aria-activedescendant", "s" + k);
+  };
+  const choose = k => { q.value = opts[k]; close(); };
+  const suggest = async () => {
+    const v = q.value, t = words(v).filter(w => w !== "col");
+    if (norm(v).length < 2 || !t.length) return close();
+    const all = await loadNames();
+    if (q.value !== v) return;
+    const hit = all.filter(o => t.every(x => o.w.some(w => w.startsWith(x))));
+    /* d'abord les noms dont le premier mot significatif commence comme la saisie, puis l'ordre alphabétique */
+    const first = o => o.w.find(w => w !== "col")?.startsWith(t[0]) ? 0 : 1;
+    opts = hit.sort((a, b) => first(a) - first(b)).slice(0, 6).map(o => o.n);
+    if (!opts.length) return close();
+    sug.innerHTML = opts.map((n, k) => `<li id="s${k}" role="option" aria-selected="false">${esc(n)}</li>`).join("");
+    sug.hidden = false; q.setAttribute("aria-expanded", "true"); act = -1;
+  };
+  q.addEventListener("focus", loadNames, {once: true});
+  q.addEventListener("input", suggest);
+  q.addEventListener("blur", close);
+  q.addEventListener("keydown", e => {
+    if (!opts.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mark((act + (e.key === "ArrowDown" ? 1 : opts.length)) % opts.length); }
+    else if (e.key === "Enter" && act >= 0) { e.preventDefault(); choose(act); }
+    else if (e.key === "Escape") close();
+  });
+  sug.addEventListener("mousedown", e => e.preventDefault());
+  sug.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.id.slice(1)); });
+
   const nope = t => { $("msg").textContent = t; const f = $("f"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); };
   $("f").addEventListener("submit", e => {
     e.preventDefault();
-    const v = norm($("q").value);
+    close();
+    const v = norm(q.value);
     if (!v) return;
-    let i = C.findIndex(c => norm(c.n) === v);
+    let i = C.findIndex(c => key(c.n) === key(q.value));
     if (i < 0) { const h = C.map((c, k) => [c, k]).filter(([c]) => norm(c.n).includes(v)); if (h.length === 1) i = h[0][1]; }
-    if (i < 0) { nope("Ce col n'est pas (encore) dans nos sacoches. Pioche dans la liste."); return; }
+    if (i < 0) { nope("Ce col n'est pas (encore) dans nos sacoches. Tente un autre col !"); return; }
     if (D.g.includes(i)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
-    $("msg").textContent = ""; $("q").value = ""; D.g.push(i);
+    $("msg").textContent = ""; q.value = ""; D.g.push(i);
     const fin = i === T.i || D.g.length >= 6;
     if (fin) {
       D.done = true; D.win = i === T.i; S.played++;
