@@ -1,0 +1,314 @@
+"use strict";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const fmt = v => String(v).replace(".", ",");
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* Données : data/cols.json, converties vers le modèle compact du jeu.
+   n nom, a altitude, m massif, x secteur, d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
+   Versant : s départ, l longueur (km), p pente moyenne (%), dp D+ (m), z0 altitude de départ, k pentes kilomètre par kilomètre. */
+const toGame = data => data.cols.map(c => ({
+  n: c.nom, a: c.altitude, m: c.massif, x: c.secteur, d: c.departement, la: c.lat, lo: c.lon,
+  t: c.resume, h: c.anecdote, src: c.source,
+  v: c.versants.map(v => ({s: v.depart, l: v.longueur, p: v.pente, dp: v.denivele, z0: v.altitudeDepart, k: v.pentesKm}))
+}));
+
+fetch("data/cols.json")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => start(toGame(data)))
+  .catch(() => { $("msg").textContent = "Les cols n'ont pas pu être chargés. Recharge la page."; });
+
+function start(C) {
+  const V = [];
+  C.forEach((c, i) => c.v.forEach((_, j) => V.push([i, j])));
+
+  /* Jour et col du jour */
+  const t0 = new Date(), today = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+  const N = Math.max(1, Math.round((today - new Date(2026, 11, 14)) / 864e5) + 1);
+  const order = V.map((_, i) => i);
+  { const r = rng(7); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } }
+  const [ti, tv] = V[order[(N - 1) % V.length]];
+  const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
+  const FD = today.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"});
+  const DAY = `Col n°${N} · ${FD}`, SUBD = "Un profil, six essais, zéro oreillette.", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
+  $("sub").textContent = SUBD; $("day").textContent = DAY;
+  const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
+
+  /* Stockage local */
+  let S = {days: {}, streak: 0, best: 0, played: 0, won: 0, last: 0, iBest: 0, iCur: 0, iWk: "", iWkBest: 0};
+  try { const r = localStorage.getItem("cdj-v3"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
+  if (S.iWk !== WK) { S.iWk = WK; S.iWkBest = 0; }
+  const save = () => { try { localStorage.setItem("cdj-v3", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
+  const D = S.days[N] || (S.days[N] = {g: [], done: false, win: false});
+
+  /* Profil : une bande par kilomètre, colorée selon la pente */
+  const segs = c => c.k.map((g, i) => ({g, w: i < c.k.length - 1 ? 1 : c.l - (c.k.length - 1)}));
+  const col = g => g < 4 ? "#4aa3e0" : g < 6 ? "#f2c200" : g < 8 ? "#f07a1a" : g < 10 ? "#d8261c" : "var(--g10)";
+  const draw = (svg, mini) => {
+    const W = svg.clientWidth || 600, H = svg.clientHeight || 240, pl = mini ? 2 : 6, pr = mini ? 2 : 6, pt = mini ? 6 : 28, pb = mini ? 4 : 26;
+    const sg = segs(T); let alt = T.z0, x = 0; const pts = [[0, alt]];
+    sg.forEach(s => { x += s.w; alt += s.g * s.w * 10; pts.push([x, alt]); });
+    const lo = T.z0 - 60, hi = Math.max(T.a, alt) + 40;
+    const X = v => pl + v / T.l * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+    let o = "";
+    sg.forEach((s, i) => {
+      const a = pts[i], b = pts[i + 1];
+      o += `<path d="M${X(a[0])},${H - pb} L${X(a[0])},${Y(a[1])} L${X(b[0])},${Y(b[1])} L${X(b[0])},${H - pb}Z" fill="${col(s.g)}" stroke="var(--card)" stroke-width="1"/>`;
+      if (!mini && i < sg.length - 1 && X(b[0]) - X(a[0]) > 24) o += `<text x="${(X(a[0]) + X(b[0])) / 2}" y="${Math.min(Y(a[1]), Y(b[1])) - 7}" text-anchor="middle" font-size="12" font-weight="600" font-family="Barlow" fill="var(--soft)">${fmt(s.g.toFixed(1))}</text>`;
+    });
+    o += `<polyline points="${pts.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="${mini ? 1.5 : 2.5}" stroke-linejoin="round"/>`;
+    if (!mini) {
+      const step = W < 520 ? (T.l > 12 ? 5 : T.l > 6 ? 2 : 1) : (T.l > 20 ? 5 : T.l > 10 ? 2 : 1);
+      for (let k = 0; k <= T.l; k += step) o += `<text x="${X(k)}" y="${H - 7}" text-anchor="${k === 0 ? "start" : "middle"}" font-size="12" font-family="Barlow" fill="var(--soft)">${k} km</text>`;
+      const top = pts[pts.length - 1], tx = X(top[0]), ty = Y(top[1]), lab = D.done ? T.a + " m" : "? m", pw = lab.length * 8 + 16;
+      o += `<g transform="translate(${tx - pw},${Math.max(2, ty - 34)})"><rect width="${pw}" height="24" rx="12" fill="${D.done ? "var(--sign)" : "var(--ink)"}"/><text x="${pw / 2}" y="17" text-anchor="middle" font-size="15" font-weight="800" font-style="italic" font-family="Barlow Condensed" fill="${D.done ? "#1a1a12" : "var(--bg)"}">${esc(lab)}</text></g>`;
+    }
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = o;
+  };
+  const svg = $("svg"), mini = $("mini");
+  const ro = new ResizeObserver(() => { draw(svg); if (D.done) draw(mini, 1); });
+  ro.observe(svg); ro.observe(mini);
+
+  /* Comparaison d'un essai avec le col à trouver */
+  const km = (a, b) => { const r = Math.PI / 180, dl = (b.la - a.la) * r, dn = (b.lo - a.lo) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dn / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
+  /* Cap initial (orthodromie) du col proposé vers le col à trouver, en degrés depuis le nord */
+  const bear = (a, b) => { const r = Math.PI / 180, y = Math.sin((b.lo - a.lo) * r) * Math.cos(b.la * r), x = Math.cos(a.la * r) * Math.sin(b.la * r) - Math.sin(a.la * r) * Math.cos(b.la * r) * Math.cos((b.lo - a.lo) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+  const CARDW = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"];
+  const card = b => ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(b / 45) % 8];
+  const alpes = m => m.startsWith("Alpes");
+  const tri = (t, c) => t > c ? '<span class="tri" aria-label="plus">▲</span>' : t < c ? '<span class="tri" aria-label="moins">▼</span>' : "";
+  const compass = b => `<svg class="dir" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M10 3.5 L13 11 L10 9.6 L7 11Z" fill="currentColor" transform="rotate(${b.toFixed(0)} 10 10)"/></svg>`;
+  /* Un col proposé est comparé sur son premier versant, sauf si c'est le col du jour */
+  const guess = i => i === T.i ? T : Object.assign({}, C[i], C[i].v[0]);
+  const cmp = c => {
+    const dk = Math.round(km(c, T)), b = dk === 0 ? 0 : bear(c, T);
+    const mk = c.m === T.m ? "ok" : alpes(c.m) && alpes(T.m) ? "near" : "";
+    return [
+      {v: c.a + " m", x: tri(T.a, c.a), k: Math.abs(T.a - c.a) <= 50 ? "ok" : Math.abs(T.a - c.a) <= 250 ? "near" : ""},
+      {v: c.m, x: mk === "near" ? "voisin" : "", k: mk, t: 1},
+      {v: fmt(c.l) + " km", x: tri(T.l, c.l), k: Math.abs(T.l - c.l) <= 1 ? "ok" : Math.abs(T.l - c.l) <= 4 ? "near" : ""},
+      {v: fmt(c.p.toFixed(1)) + " %", x: tri(T.p, c.p), k: Math.abs(T.p - c.p) <= 0.3 ? "ok" : Math.abs(T.p - c.p) <= 1 ? "near" : ""},
+      {v: dk === 0 ? "Ici !" : dk + " km", x: dk === 0 ? "" : compass(b) + " " + card(b), k: dk === 0 ? "ok" : dk <= 100 ? "near" : ""}];
+  };
+
+  const VERD = [["Maillot jaune !", "Du premier coup. Le peloton n'a rien vu venir."], ["Maillot à pois !", "Deux essais. Le roi de la montagne, c'est toi."], ["Grimpeur !", "Trois essais, la pédale est souple."], ["Baroudeur !", "Quatre essais, à l'attaque jusqu'au bout."], ["Rouleur", "Cinq essais, au train, sans jamais lâcher."], ["Gruppetto", "Sixième essai, sous la flamme rouge. Dans les délais, c'est l'essentiel."]];
+  const LOSE = ["Voiture-balai", "Six essais et toujours pas de sommet. Monte, on te dépose au col :"];
+  let fresh = false;
+  /* « le col du Galibier », « l'Alpe d'Huez », « la Cime de la Bonette » */
+  const art = n => n.startsWith("La ") ? "la " + n.slice(3) : /^[AEIOUÉ]/.test(n) ? "l'" + n : /^(Col|Mont|Cime)\b/.test(n) ? (n.startsWith("Cime") ? "la " : "le ") + n[0].toLowerCase() + n.slice(1) : "le " + n;
+  /* Phrase sous le dernier essai */
+  const say = c => {
+    const w = [];
+    w.push(T.a > c.a ? "plus <b>haut</b>" : T.a < c.a ? "plus <b>bas</b>" : "à la <b>même altitude</b>");
+    if (T.l !== c.l) w.push(T.l > c.l ? "plus <b>long</b>" : "plus <b>court</b>");
+    if (T.p !== c.p) w.push(T.p > c.p ? "plus <b>raide</b>" : "<b>moins raide</b>");
+    const list = w.length > 1 ? w.slice(0, -1).join(", ") + " et " + w[w.length - 1] : w[0];
+    const dk = Math.round(km(c, T)), dir = CARDW[Math.round(bear(c, T) / 45) % 8];
+    const mz = c.m === T.m ? " Même massif !" : alpes(c.m) && alpes(T.m) ? " Massif voisin." : " Autre massif.";
+    return `Le col mystère est ${list} que ${esc(art(c.n))}, à ${dk} km <b>${dir}</b>.${mz}`;
+  };
+  /* « Ce que tu sais » : fourchettes déduites des flèches */
+  const know = () => {
+    const g = D.g.map(guess);
+    const range = (k, mn, mx, u, dec) => {
+      let lo = -Infinity, hi = Infinity, eq = null;
+      g.forEach(c => { if (T[k] > c[k]) lo = Math.max(lo, c[k]); else if (T[k] < c[k]) hi = Math.min(hi, c[k]); else eq = c[k]; });
+      const f = v => fmt(dec ? v.toFixed(1) : v) + " " + u;
+      const t = eq != null ? f(eq) : lo > -Infinity && hi < Infinity ? `entre ${f(lo)} et ${f(hi)}` : lo > -Infinity ? `plus de ${f(lo)}` : `moins de ${f(hi)}`;
+      const a = eq != null ? eq : Math.max(mn, lo), b = eq != null ? eq : Math.min(mx, hi);
+      return {t, L: (a - mn) / (mx - mn) * 100, W: Math.max(2, (b - a) / (mx - mn) * 100)};
+    };
+    const row = (lbl, o) => `<div><div class="kl"><span>${lbl}</span><b>${o.t}</b></div><div class="ga"><i style="left:${o.L.toFixed(1)}%;width:${o.W.toFixed(1)}%"></i></div></div>`;
+    const ok = g.find(c => c.m === T.m), nr = g.find(c => alpes(c.m) && alpes(T.m));
+    const out = [...new Set(g.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
+    const mz = ok ? `<b style="color:var(--ok)">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : `<b>pas ${esc(out.join(", ni "))}</b>`;
+    const near = g.map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
+    return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}${row("Longueur", range("l", 4, 32, "km", 1))}${row("Pente moyenne", range("p", 3, 11, "%", 1))}
+ <div class="kl"><span>Massif</span>${mz}</div>
+ <div class="kl"><span>Où ?</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>`;
+  };
+
+  const render = () => {
+    const miss = D.g.length;
+    $("grid").innerHTML = (miss ? `<div class="head"><div>Altitude</div><div>Massif</div><div>Longueur</div><div>Pente</div><div>Distance</div></div>` : "") +
+      D.g.map((i, n) => {
+        const c = guess(i);
+        return `<div class="try${i === T.i ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && i !== T.i ? `<p class="say">${say(c)}</p>` : ""}</div>`;
+      }).reverse().join("");
+    fresh = false;
+    $("key").hidden = !miss;
+    $("know").hidden = !miss || D.done;
+    if (miss && !D.done) $("know").innerHTML = know();
+    $("hints").innerHTML = [["Massif", T.x, 2], ["Département", T.d, 3], ["Départ", T.s, 5]].map(h => {
+      const on = miss >= h[2] || D.done;
+      return `<span class="hint${on ? " on" : ""}"><small>${h[0]}</small><b>${on ? esc(h[1]) : "après " + h[2] + " essais"}</b></span>`;
+    }).join("");
+    $("pips").innerHTML = [0, 1, 2, 3, 4, 5].map(k => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
+    $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : `${6 - miss} essais restants`;
+    $("play").hidden = D.done;
+    $("num").textContent = D.done ? T.a + " m" : "? m";
+    draw(svg);
+    if (D.done) end();
+  };
+
+  const grid = () => D.g.map(i => cmp(guess(i)).map(z => z.k));
+  const end = () => {
+    $("end").style.display = "block";
+    const n = D.g.length;
+    $("verdict").textContent = D.win ? VERD[n - 1][0] : LOSE[0];
+    $("vsub").textContent = D.win ? VERD[n - 1][1] : LOSE[1];
+    $("eName").textContent = T.n;
+    $("eFrom").textContent = `Versant depuis ${T.s} · ${T.m} · ${T.d}`;
+    $("eFigs").innerHTML = [[T.a + " m", "altitude"], [fmt(T.l) + " km", "longueur"], [fmt(T.p.toFixed(1)) + " %", "pente moy."], [T.dp + " m", "D+"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
+    $("eNote").textContent = T.t + " " + T.h;
+    $("eSrc").href = T.src;
+    const vs = C[T.i].v;
+    $("bonus").hidden = !(vs.length > 1 && D.win);
+    if (vs.length > 1 && D.win) {
+      $("bQ").textContent = D.vb == null ? `Bonus : ce col a ${vs.length} versants. D'où partait le profil du jour ?` : D.vb ? "Bonus réussi : versant trouvé, une étoile en plus." : `Bonus manqué : le profil partait de ${T.s}.`;
+      $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
+    }
+    $("mgrid").innerHTML = grid().map(r => `<div>${r.map(k => `<i class="${k}"></i>`).join("")}</div>`).join("");
+    $("stats").innerHTML = [[S.played, "parties"], [S.played ? Math.round(S.won / S.played * 100) + "%" : "–", "réussite"], [S.streak, "série"], [S.best, "record"]].map(f => `<div><b class="big">${f[0]}</b><span>${f[1]}</span></div>`).join("");
+    draw(mini, 1);
+    tick();
+  };
+  const tick = () => {
+    const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
+    $("count").textContent = `Prochain col dans ${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}. D'ici là, récupère.`;
+  };
+  setInterval(() => { if (D.done) tick(); }, 30000);
+
+  const confetti = () => {
+    if (RM.matches) return;
+    const box = $("confetti"), cs = ["#ffd100", "#1d9a57", "#ff9b1a", "#4aa3e0", "#d8261c", "#ffffff"];
+    box.innerHTML = Array.from({length: 60}, (_, k) => `<i style="left:${Math.random() * 100}%;background:${cs[k % cs.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .5}s"></i>`).join("");
+    setTimeout(() => { box.innerHTML = ""; }, 3200);
+  };
+
+  $("names").innerHTML = C.map(c => `<option value="${esc(c.n)}">`).join("");
+  const nope = t => { $("msg").textContent = t; const f = $("f"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); };
+  $("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = norm($("q").value);
+    if (!v) return;
+    let i = C.findIndex(c => norm(c.n) === v);
+    if (i < 0) { const h = C.map((c, k) => [c, k]).filter(([c]) => norm(c.n).includes(v)); if (h.length === 1) i = h[0][1]; }
+    if (i < 0) { nope("Ce col n'est pas (encore) dans nos sacoches. Pioche dans la liste."); return; }
+    if (D.g.includes(i)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
+    $("msg").textContent = ""; $("q").value = ""; D.g.push(i);
+    const fin = i === T.i || D.g.length >= 6;
+    if (fin) {
+      D.done = true; D.win = i === T.i; S.played++;
+      if (D.win) { S.streak = S.last === N - 1 ? S.streak + 1 : 1; S.won++; } else S.streak = 0;
+      S.best = Math.max(S.best, S.streak); S.last = D.win ? N : S.last;
+    }
+    save(); fresh = true; render();
+    if (fin) setTimeout(() => {
+      $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
+      const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
+      if (D.win) confetti();
+    }, 750);
+  });
+
+  $("copy").addEventListener("click", async () => {
+    const em = {ok: "🟩", near: "🟧", "": "⬜"};
+    const txt = `Le Col du jour n°${N} · ${(D.win ? VERD[D.g.length - 1][0] : LOSE[0]).replace(" !", "")} ${D.win ? D.g.length : "X"}/6${D.vb ? " ⭐" : ""}\n` + grid().map(r => r.map(k => em[k]).join("")).join("\n");
+    try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; } catch (e) { $("copy").textContent = "Copie impossible ici"; }
+    setTimeout(() => { $("copy").textContent = "Copier mon résultat"; }, 2200);
+  });
+  $("bOpts").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || D.vb != null) return;
+    D.vb = +b.dataset.k === T.j; save(); end();
+    if (D.vb) confetti();
+  });
+
+  /* Mode illimité : duels entre versants */
+  const VV = V.map(([i, j]) => Object.assign({}, C[i], C[i].v[j], {i}));
+  /* k : clé comparée ; s : 1 = le plus grand gagne, -1 = le plus petit ; vs : la question porte sur le versant */
+  const Q = [
+    {k: "a", s: 1, q: "Lequel est le plus haut ?", f: v => v + " m"},
+    {k: "a", s: -1, q: "Lequel est le moins haut ?", f: v => v + " m"},
+    {k: "p", s: 1, vs: 1, q: "Quelle montée est la plus raide ?", f: v => fmt(v.toFixed(1)) + " %"},
+    {k: "p", s: -1, vs: 1, q: "Quelle montée est la plus douce ?", f: v => fmt(v.toFixed(1)) + " %"},
+    {k: "l", s: 1, vs: 1, q: "Quelle montée est la plus longue ?", f: v => fmt(v) + " km"},
+    {k: "l", s: -1, vs: 1, q: "Quelle montée est la plus courte ?", f: v => fmt(v) + " km"},
+    {k: "dp", s: 1, vs: 1, q: "Quelle montée a le plus de D+ ?", f: v => v + " m D+"},
+    {k: "la", s: 1, q: "Lequel est le plus au nord ?", f: v => fmt(v.toFixed(2)) + "° N"},
+    {k: "la", s: -1, q: "Lequel est le plus au sud ?", f: v => fmt(v.toFixed(2)) + "° N"}];
+  let cur = null;
+  const bars = () => { $("iS").textContent = S.iCur || 0; $("iW").textContent = S.iWkBest || 0; $("iB").textContent = S.iBest || 0; };
+  bars();
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const duel = () => {
+    let a, b, q, n = 0;
+    do { q = pick(Q); a = pick(VV); b = pick(VV); n++; }
+    while (n < 500 && (a === b || (!q.vs && a.i === b.i) || (q.k === "la" && Math.abs(a.la - b.la) > 1) || Math.abs(a[q.k] - b[q.k]) < (q.k === "la" ? 0.05 : q.k === "p" ? 0.2 : 0.001)));
+    cur = {a, b, q, done: false};
+    $("iQ").textContent = q.q; $("iN").hidden = true; $("iRec").hidden = true;
+    $("duel").innerHTML = [a, b].map((c, k) => `<button type="button" class="card" data-k="${k}"><span class="bc"></span><span class="in"><h3>${esc(c.n)}</h3>${q.vs ? `<span class="fr">depuis ${esc(c.s)}</span>` : ""}${q.k === "la" ? "" : `<span class="mz">${esc(c.m)} · ${esc(c.d)}</span>`}<span class="v big">?</span></span></button>`).join('<span class="vs">ou</span>');
+  };
+  $("duel").addEventListener("click", e => {
+    const btn = e.target.closest(".card");
+    if (!btn || cur.done) return;
+    cur.done = true;
+    const {a, b, q} = cur, win = (a[q.k] - b[q.k]) * q.s > 0 ? 0 : 1, ok = +btn.dataset.k === win;
+    $("duel").querySelectorAll(".card").forEach(el => {
+      const k = +el.dataset.k;
+      el.querySelector(".v").textContent = q.f([a, b][k][q.k]);
+      el.classList.add(k === win ? "win" : "lose");
+      if (k === +btn.dataset.k) el.classList.add("picked");
+    });
+    const prevB = S.iBest || 0, prevW = S.iWkBest || 0, prevC = S.iCur || 0;
+    S.iCur = ok ? prevC + 1 : 0; S.iBest = Math.max(prevB, S.iCur); S.iWkBest = Math.max(prevW, S.iCur);
+    save(); bars();
+    $("iRec").classList.toggle("out", !ok);
+    if (!ok) {
+      $("iRec").textContent = prevC >= 5 ? `Lâché après ${prevC} relais. Belle échappée quand même.` : prevC > 1 ? `Lâché après ${prevC} relais. Change de braquet et repars.` : prevC === 1 ? "Lâché au deuxième duel. Coup de fringale ?" : "Lâché d'entrée. On remonte sur le vélo et on y retourne.";
+      $("iRec").hidden = false;
+    } else if (S.iCur > prevB && prevB > 0) {
+      $("iRec").textContent = `Nouveau record absolu : ${S.iCur} ! Le maillot est pour toi.`; $("iRec").hidden = false; confetti();
+    } else if (S.iCur > prevW && prevW > 0) {
+      $("iRec").textContent = `Record de la semaine : ${S.iCur}. Ça roule !`; $("iRec").hidden = false;
+    }
+    $("iN").textContent = ok ? "Relance !" : "Remonter en selle";
+    $("iN").hidden = false;
+  });
+  $("iN").addEventListener("click", duel);
+
+  const mode = m => {
+    $("tDaily").setAttribute("aria-pressed", m === "d"); $("tInf").setAttribute("aria-pressed", m === "i");
+    $("daily").style.display = m === "d" ? "" : "none";
+    $("end").style.display = m === "d" && D.done ? "block" : "none";
+    $("inf").style.display = m === "i" ? "block" : "none";
+    $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Mode illimité";
+    if (m === "i" && !cur) duel();
+    if (m === "d") { draw(svg); if (D.done) draw(mini, 1); }
+  };
+  $("tDaily").addEventListener("click", () => mode("d"));
+  $("tInf").addEventListener("click", () => mode("i"));
+
+  render();
+}
+
+/* Thème : système par défaut, le bouton force clair ou sombre */
+{
+  const MQ = matchMedia("(prefers-color-scheme: dark)");
+  const SUN = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 20 20"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="currentColor"/></svg>';
+  const isDark = () => { const f = document.documentElement.dataset.cdj; return f ? f === "dark" : MQ.matches; };
+  const icon = () => { const d = isDark(); $("th").innerHTML = d ? SUN : MOON; $("th").title = d ? "Passer en clair" : "Passer en sombre"; };
+  $("th").addEventListener("click", () => {
+    const t = isDark() ? "light" : "dark";
+    document.documentElement.dataset.cdj = t;
+    try { localStorage.setItem("cdj-theme", t); } catch (e) { /* stockage indisponible */ }
+    icon();
+  });
+  MQ.addEventListener("change", icon);
+  icon();
+}

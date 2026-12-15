@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Col du jour</title>
+<meta name="description" content="Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France caché derrière un profil altimétrique.">
+<script>try{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <svg class="mnt" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V170 H0Z" fill="var(--m1)"/>
+    <path d="M330 30 L360 46 L340 50 L318 42Z M790 25 L822 44 L800 46 L775 36Z" fill="var(--snow)" opacity=".9"/>
+    <path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V170 H0Z" fill="var(--m2)"/>
+    <path d="M420 70 L452 92 L430 95 L405 82Z M1000 90 L1030 108 L1008 110 L988 100Z" fill="var(--snow)" opacity=".85"/>
+    <g fill="none" stroke="var(--road2)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+      <path vector-effect="non-scaling-stroke" d="M380 128 L440 120 Q448 118 440 115 L396 108 Q388 106 396 103 L432 96 Q439 94 432 91 L408 86 Q401 84 408 82 L420 78"/>
+      <path vector-effect="non-scaling-stroke" opacity=".6" d="M760 78 L812 70 Q818 68 812 66 L780 58 Q774 56 780 54 L800 47 Q805 45 800 43 L790 36"/>
+    </g>
+    <path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V170 H0Z" fill="var(--m3)"/>
+    <path d="M560 170 C620 152 700 150 760 146 S860 150 900 156" fill="none" stroke="var(--road2)" stroke-width="1.2" opacity=".55" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/>
+  </svg>
+  <div class="col">
+    <div class="top">
+      <div class="borne" aria-hidden="true"><i></i><b id="num">? m</b></div>
+      <div><h1>Le Col du jour</h1><p id="day"></p><p id="sub">Un profil, six essais, zéro oreillette.</p></div>
+      <button id="th" class="th" type="button" aria-label="Changer de thème"></button>
+    </div>
+    <nav class="seg" aria-label="Modes de jeu">
+      <button id="tDaily" type="button" aria-pressed="true">Col du jour</button>
+      <button id="tInf" type="button" aria-pressed="false">Mode illimité</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="daily">
+  <div class="col">
+    <div class="prof">
+      <svg id="svg" role="img" aria-label="Profil altimétrique du col mystère, pente par kilomètre"></svg>
+      <div class="legend">
+        <span style="--c:#4aa3e0">&lt; 4 %</span><span style="--c:#f2c200">4 à 6 %</span><span style="--c:#f07a1a">6 à 8 %</span><span style="--c:#d8261c">8 à 10 %</span><span style="--c:var(--g10)">&gt; 10 %</span>
+      </div>
+    </div>
+    <div class="hints" id="hints"><span class="hint"><small>Massif</small><b>après 2 essais</b></span><span class="hint"><small>Département</small><b>après 3 essais</b></span><span class="hint"><small>Départ</small><b>après 5 essais</b></span></div>
+    <div class="play" id="play">
+      <form id="f" autocomplete="off">
+        <input id="q" list="names" placeholder="Nom du col (ex. Galibier)" aria-label="Nom du col">
+        <datalist id="names"></datalist>
+        <button>Valider</button>
+      </form>
+      <div class="status"><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="left">6 essais restants</span></div>
+      <p class="msg" id="msg"></p>
+    </div>
+    <div class="know" id="know" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div class="key" id="key" hidden><span style="--c:var(--ok)">bon</span><span style="--c:var(--near)">proche</span><span style="--c:var(--ko)">loin</span></div>
+  </div>
+</section>
+
+<section id="end" aria-live="polite">
+  <div class="col">
+    <article class="carte" id="carte">
+      <div class="cap"><span class="big" id="verdict"></span><span id="vsub"></span></div>
+      <div class="cbody">
+        <h2 id="eName"></h2>
+        <p class="from" id="eFrom"></p>
+        <svg id="mini" aria-hidden="true"></svg>
+        <div class="figs" id="eFigs"></div>
+        <div class="story"><p id="eNote"></p><a id="eSrc" target="_blank" rel="noopener">Source : Wikipédia</a></div>
+        <div id="bonus" hidden><p id="bQ"></p><div id="bOpts" class="bopts"></div></div>
+      </div>
+    </article>
+    <div class="sharebox">
+      <div class="mgrid" id="mgrid" aria-hidden="true"></div>
+      <button id="copy" type="button">Copier mon résultat</button>
+      <p class="count" id="count"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+</section>
+
+<section id="inf">
+  <div class="col">
+    <h2 id="iQ">Lequel est le plus haut ?</h2>
+    <div class="duel" id="duel"></div>
+    <p class="rec" id="iRec" hidden></p>
+    <button id="iN" type="button" hidden>Relance !</button>
+    <div class="streak">
+      <div><b class="big" id="iS">0</b><span>série en cours</span></div>
+      <div><b class="big" id="iW">0</b><span>record de la semaine</span></div>
+      <div><b class="big" id="iB">0</b><span>record absolu</span></div>
+    </div>
+    <p class="inote">Série et records restent dans ce navigateur. Le record de la semaine repart de zéro chaque lundi.</p>
+  </div>
+</section>
+</main>
+<div id="confetti" aria-hidden="true"></div>
+
+<footer>
+  <div class="col">
+    <p>Version de test, limitée aux cols de France. Nouveau col chaque jour à minuit.</p>
+    <p>Profils calculés à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> et des altitudes du RGE ALTI de l'IGN. Anecdotes tirées de Wikipédia (CC BY-SA).</p>
+    <p class="sig">Un jeu de Kevin MASSALOUP · <a href="mailto:bonjour@kevinmassaloup.fr">bonjour@kevinmassaloup.fr</a> · <a href="mentions-legales.html">Mentions légales</a></p>
+  </div>
+</footer>
+</body>
+</html>
