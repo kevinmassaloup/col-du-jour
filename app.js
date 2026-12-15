@@ -184,6 +184,9 @@ function start(C) {
     $("pips").innerHTML = [0, 1, 2, 3, 4, 5].map(k => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
     $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : `${6 - miss} essais restants`;
     $("play").hidden = D.done;
+    /* Oreillette : les 4 cols proposés remplacent la saisie ; un col déjà tenté est barré */
+    $("f").hidden = $("ore").hidden = !!D.qo; $("qcm").hidden = !D.qo;
+    if (D.qo) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
@@ -195,7 +198,7 @@ function start(C) {
     $("end").style.display = "block";
     const n = D.g.length;
     $("verdict").textContent = D.win ? VERD[n - 1][0] : LOSE[0];
-    $("vsub").textContent = D.win ? VERD[n - 1][1] : LOSE[1];
+    $("vsub").textContent = (D.win ? VERD[n - 1][1] : LOSE[1]) + (D.qo ? " Avec l'oreillette." : "");
     $("eName").textContent = T.n;
     $("eFrom").textContent = `Versant depuis ${T.s} · ${T.m} · ${T.d}`;
     $("eFigs").innerHTML = [[T.a + " m", "altitude"], [fmt(T.l) + " km", "longueur"], [fmt(T.p.toFixed(1)) + " %", "pente moy."], [T.dp + " m", "D+"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
@@ -434,7 +437,11 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
     if (i < 0) { await loadNames(); i = OUT.get(key(q.value))?.n ?? -1; }
     if (i === -1) { nope("Ce col n'est pas dans notre liste. Choisis-en un parmi les suggestions."); return; }
     if (D.g.includes(i)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
-    $("msg").textContent = ""; q.value = ""; D.g.push(i);
+    q.value = ""; play(i);
+  });
+  /* Essai, saisi ou choisi parmi les cols de l'oreillette */
+  const play = i => {
+    $("msg").textContent = ""; D.g.push(i);
     const fin = i === T.i || D.g.length >= 6;
     if (fin) {
       D.done = true; D.win = i === T.i; S.played++;
@@ -446,18 +453,33 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
     if (fin) {
       /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
       const miss = D.g.length - (D.win ? 1 : 0);
-      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length});
+      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length, oreillette: !!D.qo});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
         if (D.win) confetti();
       }, 750);
     }
+  };
+
+  /* Oreillette : le col du jour et 3 leurres non tentés, pris d'abord dans son massif, puis dans un massif voisin, puis ailleurs.
+     Tirage gardé dans la partie (D.qo) pour retrouver les mêmes propositions au rechargement. */
+  $("ore").addEventListener("click", () => {
+    const near = i => C[i].m === T.m ? 0 : alpes(C[i].m) && alpes(T.m) ? 1 : 2;
+    const pool = C.map((_, i) => i).filter(i => i !== T.i && !D.g.includes(i)).map(i => [near(i), Math.random(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    D.qo = pool.slice(0, 3).map(p => p[2]).concat(T.i).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    save(); close(); $("msg").textContent = ""; render();
+    $("qOpts").querySelector("button:not(:disabled)").focus();
+    track("oreillette", {col: N, essais: D.g.length});
+  });
+  $("qOpts").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && !b.disabled && !D.done) play(+b.dataset.i);
   });
 
   $("copy").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, row = trail().map(k => em[k]).join("");
-    const verdict = D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé";
+    const verdict = (D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (D.qo ? " · avec oreillette" : "");
     const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
     const txt = `Le Col du jour n°${N} · ${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
       (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr";
