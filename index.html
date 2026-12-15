@@ -148,6 +148,26 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 #confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s cubic-bezier(.3,.6,.5,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 
+/* Fiche du col : chargée au clic, carte et profil liés */
+.fopen{background:transparent;color:var(--ink);border:2px solid var(--ink);width:100%}
+.fiche{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);scroll-margin-top:8px;
+--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--trk:light-dark(#d8261c,#ff5a4a)}
+.fcap{background:var(--sign);color:var(--signink);padding:14px 20px 12px}
+.fcap h2{font-size:clamp(28px,7vw,38px)}
+.fcap p{margin:2px 0 0;font-weight:600}
+.fbody{padding:16px 16px 20px;display:grid;gap:12px}
+.map{display:block;width:100%;height:auto;background:var(--panel);border-radius:12px}
+.read{margin:0;min-height:1lh;font:700 17px "Barlow Condensed",sans-serif;text-align:center}
+.read span{color:var(--soft);font:600 13px Barlow,sans-serif}
+.fprof{display:block;width:100%;height:170px;touch-action:pan-y;cursor:crosshair;border-radius:8px}
+.fprof:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.vers h3{font:600 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:4px 0 6px}
+.vers p{margin:0;padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vers p span{color:var(--soft)}
+.gpx{background:var(--ink);color:var(--bg);width:100%;min-height:52px;font-size:17px}
+.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fnote{margin:0;font-size:13px;color:var(--soft)}.fnote a{color:inherit}
+
 /* Mode illimité */
 #inf{display:none}
 #inf .col{display:grid;gap:16px;padding-bottom:32px}
@@ -249,6 +269,19 @@ footer .sig{margin-top:12px;color:var(--ink)}
         <div class="figs" id="eFigs"></div>
         <div class="story"><p id="eNote"></p><a id="eSrc" target="_blank" rel="noopener">Source : Wikipédia</a></div>
         <div id="bonus" hidden><p id="bQ"></p><div id="bOpts" class="bopts"></div></div>
+        <button id="fOpen" class="fopen" type="button" aria-controls="fiche" aria-expanded="false">Voir la fiche du col</button>
+      </div>
+    </article>
+    <article class="fiche" id="fiche" hidden>
+      <div class="fcap"><h2 class="big" id="fName"></h2><p id="fFrom"></p></div>
+      <div class="fbody">
+        <svg class="map" id="map" role="img" aria-label="Carte du tracé de la montée"></svg>
+        <p class="read" id="fRead" aria-hidden="true"></p>
+        <svg class="fprof" id="fProf" tabindex="0" role="slider" aria-label="Position sur la montée" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></svg>
+        <div class="figs f3" id="fFigs"></div>
+        <div id="fOther"></div>
+        <button id="gpx" class="gpx" type="button">Télécharger le GPX du versant</button>
+        <p class="fnote">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p>
       </div>
     </article>
     <div class="sharebox">
