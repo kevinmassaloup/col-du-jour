@@ -49,7 +49,7 @@ function start(C) {
   const segs = c => c.k.map((g, i) => ({g, w: i < c.k.length - 1 ? 1 : c.l - (c.k.length - 1)}));
   const col = g => g < 4 ? "#4aa3e0" : g < 6 ? "#f2c200" : g < 8 ? "#f07a1a" : g < 10 ? "#d8261c" : "var(--g10)";
   const draw = (svg, mini) => {
-    const W = svg.clientWidth || 600, H = svg.clientHeight || 240, pl = mini ? 2 : 6, pr = mini ? 2 : 6, pt = mini ? 6 : 28, pb = mini ? 4 : 26;
+    const W = svg.clientWidth || 600, H = svg.clientHeight || 240, pl = mini ? 2 : 6, pr = mini ? 2 : 6, pt = mini ? 6 : 48, pb = mini ? 4 : 26;
     const sg = segs(T); let alt = T.z0, x = 0; const pts = [[0, alt]];
     sg.forEach(s => { x += s.w; alt += s.g * s.w * 10; pts.push([x, alt]); });
     const lo = T.z0 - 60, hi = Math.max(T.a, alt) + 40;
@@ -64,8 +64,9 @@ function start(C) {
     if (!mini) {
       const step = W < 520 ? (T.l > 12 ? 5 : T.l > 6 ? 2 : 1) : (T.l > 20 ? 5 : T.l > 10 ? 2 : 1);
       for (let k = 0; k <= T.l; k += step) o += `<text x="${X(k)}" y="${H - 7}" text-anchor="${k === 0 ? "start" : "middle"}" font-size="12" font-family="Barlow" fill="var(--soft)">${k} km</text>`;
+      /* Pastille d'altitude au-dessus des pentes des derniers kilomètres (marge haute pt) */
       const top = pts[pts.length - 1], tx = X(top[0]), ty = Y(top[1]), lab = D.done ? T.a + " m" : "? m", pw = lab.length * 8 + 16;
-      o += `<g transform="translate(${tx - pw},${Math.max(2, ty - 34)})"><rect width="${pw}" height="24" rx="12" fill="${D.done ? "var(--sign)" : "var(--ink)"}"/><text x="${pw / 2}" y="17" text-anchor="middle" font-size="15" font-weight="800" font-style="italic" font-family="Barlow Condensed" fill="${D.done ? "#1a1a12" : "var(--bg)"}">${esc(lab)}</text></g>`;
+      o += `<g transform="translate(${tx - pw},${ty - 44})"><rect width="${pw}" height="24" rx="12" fill="${D.done ? "var(--sign)" : "var(--ink)"}"/><text x="${pw / 2}" y="17" text-anchor="middle" font-size="15" font-weight="800" font-style="italic" font-family="Barlow Condensed" fill="${D.done ? "#1a1a12" : "var(--bg)"}">${esc(lab)}</text></g>`;
     }
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = o;
   };
