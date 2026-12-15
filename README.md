@@ -4,7 +4,7 @@ Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France 
 
 Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur https://lecoldujour.fr/.
 
-- `index.html`, `styles.css`, `app.js` : le jeu
+- `index.html` (styles intégrés) et `app.js` : le jeu
 - `data/cols.json` : les cols et leurs versants
 - `mentions-legales.html` : éditeur, hébergeur, données et sources
 - `fonts/` : Barlow et Barlow Condensed (SIL Open Font License 1.1)
