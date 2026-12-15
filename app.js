@@ -185,9 +185,11 @@ function start(C) {
     $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : !on ? `${6 - miss} essais restants` : lice > 6 - miss ? `${6 - miss} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
     /* Oreillette : les 4 cols proposés remplacent la saisie ; un col déjà tenté est barré */
-    $("f").hidden = $("ore").hidden = on; $("qcm").hidden = !on;
-    /* Débrancher reste possible tant qu'aucun col proposé n'a été choisi */
-    $("unplug").hidden = !on || D.g.length > D.qa;
+    $("f").hidden = on; $("qcm").hidden = !on;
+    /* Interrupteur : débrancher reste possible tant qu'aucun col proposé n'a été choisi */
+    const lock = on && D.g.length > D.qa;
+    $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
+    $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : "4 cols proposés au lieu de la saisie";
     if (on) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
@@ -467,17 +469,17 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
   /* Oreillette : le col du jour et 3 leurres non tentés, pris d'abord dans son massif, puis dans un massif voisin, puis ailleurs.
      Tirage fait une fois par partie (D.qo) : le même au rechargement, et rebrancher ne révèle pas d'autres leurres.
      D.qa : nombre d'essais au branchement, absent quand l'oreillette est débranchée. */
-  $("ore").addEventListener("click", () => {
+  const plug = () => {
     const near = i => C[i].m === T.m ? 0 : alpes(C[i].m) && alpes(T.m) ? 1 : 2;
     const pool = C.map((_, i) => i).filter(i => i !== T.i && !D.g.includes(i)).map(i => [near(i), Math.random(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     D.qo ||= pool.slice(0, 3).map(p => p[2]).concat(T.i).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     D.qa = D.g.length;
     save(); close(); $("msg").textContent = ""; render();
-    $("qOpts").querySelector("button:not(:disabled)").focus();
     track("oreillette", {col: N, essais: D.g.length});
-  });
-  $("unplug").addEventListener("click", () => {
-    delete D.qa; save(); render(); q.focus();
+  };
+  $("ore").addEventListener("click", () => {
+    if (D.qa == null) return plug();
+    delete D.qa; save(); render();
     track("oreillette-debranchee", {col: N});
   });
   $("qOpts").addEventListener("click", e => {
