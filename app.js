@@ -183,7 +183,8 @@ function start(C) {
     if (D.done) end();
   };
 
-  const grid = () => D.g.map(i => cmp(guess(i)).map(z => z.k));
+  /* Résumé partagé, une case par essai : ok = col trouvé, near = à moins de 100 km, vide = plus loin */
+  const trail = () => D.g.map(i => i === T.i ? "ok" : cmp(guess(i))[4].k ? "near" : "");
   const end = () => {
     $("end").style.display = "block";
     const n = D.g.length;
@@ -200,7 +201,7 @@ function start(C) {
       $("bQ").textContent = D.vb == null ? `Bonus : ce col a ${vs.length} versants. D'où partait le profil du jour ?` : D.vb ? "Bonus réussi : versant trouvé, une étoile en plus." : `Bonus manqué : le profil partait de ${T.s}.`;
       $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
     }
-    $("mgrid").innerHTML = grid().map(r => `<div>${r.map(k => `<i class="${k}"></i>`).join("")}</div>`).join("");
+    $("mgrid").innerHTML = trail().map(k => `<i class="${k}"></i>`).join("");
     $("stats").innerHTML = [[S.played, "parties"], [S.played ? Math.round(S.won / S.played * 100) + "%" : "–", "réussite"], [S.streak, "série"], [S.best, "record"]].map(f => `<div><b class="big">${f[0]}</b><span>${f[1]}</span></div>`).join("");
     draw(mini, 1);
     tick();
@@ -401,8 +402,10 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
   });
 
   $("copy").addEventListener("click", async () => {
-    const em = {ok: "🟩", near: "🟧", "": "⬜"};
-    const txt = `Le Col du jour n°${N} · ${(D.win ? VERD[D.g.length - 1][0] : LOSE[0]).replace(" !", "")} ${D.win ? D.g.length : "X"}/6${D.vb ? " ⭐" : ""}\n` + grid().map(r => r.map(k => em[k]).join("")).join("\n");
+    const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, row = trail().map(k => em[k]).join("");
+    const verdict = D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé";
+    const txt = `Le Col du jour n°${N} · ${verdict}\n${row}${row.includes("🟧") ? " (🟧 = à moins de 100 km)" : ""}\n` +
+      (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr";
     try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; track("partage", {col: N, gagne: D.win}); } catch (e) { $("copy").textContent = "Copie impossible ici"; }
     setTimeout(() => { $("copy").textContent = "Copier mon résultat"; }, 2200);
   });
