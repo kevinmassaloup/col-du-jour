@@ -161,7 +161,7 @@ function start(C) {
   };
 
   const render = () => {
-    const miss = D.g.length;
+    const miss = D.g.length, on = D.qa != null, lice = on ? D.qo.filter(i => !D.g.includes(i)).length : 0;
     $("grid").innerHTML = (miss ? `<div class="head"><div>Altitude</div><div>Massif</div><div>Longueur</div><div>Pente</div><div>Distance</div></div>` : "") +
       D.g.map((i, n) => {
         const c = guess(i);
@@ -182,11 +182,13 @@ function start(C) {
     rav.classList.remove("in"); if (up) { void rav.offsetWidth; rav.classList.add("in"); }
     fresh = false;
     $("pips").innerHTML = [0, 1, 2, 3, 4, 5].map(k => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
-    $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : `${6 - miss} essais restants`;
+    $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : !on ? `${6 - miss} essais restants` : lice > 6 - miss ? `${6 - miss} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
     /* Oreillette : les 4 cols proposés remplacent la saisie ; un col déjà tenté est barré */
-    $("f").hidden = $("ore").hidden = !!D.qo; $("qcm").hidden = !D.qo;
-    if (D.qo) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
+    $("f").hidden = $("ore").hidden = on; $("qcm").hidden = !on;
+    /* Débrancher reste possible tant qu'aucun col proposé n'a été choisi */
+    $("unplug").hidden = !on || D.g.length > D.qa;
+    if (on) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
@@ -198,7 +200,7 @@ function start(C) {
     $("end").style.display = "block";
     const n = D.g.length;
     $("verdict").textContent = D.win ? VERD[n - 1][0] : LOSE[0];
-    $("vsub").textContent = (D.win ? VERD[n - 1][1] : LOSE[1]) + (D.qo ? " Avec l'oreillette." : "");
+    $("vsub").textContent = (D.win ? VERD[n - 1][1] : LOSE[1]) + (D.qa != null ? " Avec l'oreillette." : "");
     $("eName").textContent = T.n;
     $("eFrom").textContent = `Versant depuis ${T.s} · ${T.m} · ${T.d}`;
     $("eFigs").innerHTML = [[T.a + " m", "altitude"], [fmt(T.l) + " km", "longueur"], [fmt(T.p.toFixed(1)) + " %", "pente moy."], [T.dp + " m", "D+"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
@@ -453,7 +455,7 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
     if (fin) {
       /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
       const miss = D.g.length - (D.win ? 1 : 0);
-      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length, oreillette: !!D.qo});
+      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length, oreillette: D.qa != null});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -463,14 +465,20 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
   };
 
   /* Oreillette : le col du jour et 3 leurres non tentés, pris d'abord dans son massif, puis dans un massif voisin, puis ailleurs.
-     Tirage gardé dans la partie (D.qo) pour retrouver les mêmes propositions au rechargement. */
+     Tirage fait une fois par partie (D.qo) : le même au rechargement, et rebrancher ne révèle pas d'autres leurres.
+     D.qa : nombre d'essais au branchement, absent quand l'oreillette est débranchée. */
   $("ore").addEventListener("click", () => {
     const near = i => C[i].m === T.m ? 0 : alpes(C[i].m) && alpes(T.m) ? 1 : 2;
     const pool = C.map((_, i) => i).filter(i => i !== T.i && !D.g.includes(i)).map(i => [near(i), Math.random(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    D.qo = pool.slice(0, 3).map(p => p[2]).concat(T.i).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    D.qo ||= pool.slice(0, 3).map(p => p[2]).concat(T.i).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    D.qa = D.g.length;
     save(); close(); $("msg").textContent = ""; render();
     $("qOpts").querySelector("button:not(:disabled)").focus();
     track("oreillette", {col: N, essais: D.g.length});
+  });
+  $("unplug").addEventListener("click", () => {
+    delete D.qa; save(); render(); q.focus();
+    track("oreillette-debranchee", {col: N});
   });
   $("qOpts").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -479,7 +487,7 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
 
   $("copy").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, row = trail().map(k => em[k]).join("");
-    const verdict = (D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (D.qo ? " · avec oreillette" : "");
+    const verdict = (D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (D.qa != null ? " · avec oreillette" : "");
     const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
     const txt = `Le Col du jour n°${N} · ${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
       (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr";

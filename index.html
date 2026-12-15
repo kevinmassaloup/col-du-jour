@@ -87,6 +87,7 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 #qOpts button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px;font:700 18px/1.1 "Barlow Condensed",sans-serif}
 #qOpts button:hover:not(:disabled){border-color:var(--ink)}
 #qOpts button:disabled{background:var(--ko);color:var(--koink);text-decoration:line-through;cursor:default;transform:none}
+.unplug{background:none;color:var(--soft);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:44px}
 .ore{justify-self:start;display:flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:1.5px dashed var(--soft);padding:0 14px;min-height:44px;font-size:15px}
 .ore small{font-weight:400;color:var(--soft);font-size:14px}
 .status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -266,7 +267,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       </form>
       <div class="status"><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="left">6 essais restants</span></div>
       <p class="msg" id="msg"></p>
-      <div id="qcm" class="qcm" hidden><p>Oreillette branchée : le col mystère est l'un de ces quatre.</p><div id="qOpts"></div></div>
+      <div id="qcm" class="qcm" hidden><p>Oreillette branchée : le col mystère est l'un de ces quatre.</p><div id="qOpts"></div><button id="unplug" class="unplug" type="button">Débrancher l'oreillette</button></div>
       <button id="ore" class="ore" type="button">Brancher l'oreillette <small>4 cols proposés</small></button>
     </div>
     <div class="know" id="know" hidden></div>
