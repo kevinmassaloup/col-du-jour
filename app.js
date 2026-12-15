@@ -10,6 +10,8 @@ const key = s => words(s).filter(w => w !== "col").join("");
 const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
+/* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
+const track = (name, data) => window.umami?.track(name, data);
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
    n nom, a altitude, m massif, x secteur, d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
@@ -270,17 +272,23 @@ function start(C) {
       S.best = Math.max(S.best, S.streak); S.last = D.win ? N : S.last;
     }
     save(); fresh = true; render();
-    if (fin) setTimeout(() => {
-      $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
-      const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
-      if (D.win) confetti();
-    }, 750);
+    if (D.g.length === 1) track("partie-commencee", {col: N});
+    if (fin) {
+      /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
+      const miss = D.g.length - (D.win ? 1 : 0);
+      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length});
+      setTimeout(() => {
+        $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
+        const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
+        if (D.win) confetti();
+      }, 750);
+    }
   });
 
   $("copy").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"};
     const txt = `Le Col du jour n°${N} · ${(D.win ? VERD[D.g.length - 1][0] : LOSE[0]).replace(" !", "")} ${D.win ? D.g.length : "X"}/6${D.vb ? " ⭐" : ""}\n` + grid().map(r => r.map(k => em[k]).join("")).join("\n");
-    try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; } catch (e) { $("copy").textContent = "Copie impossible ici"; }
+    try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; track("partage", {col: N, gagne: D.win}); } catch (e) { $("copy").textContent = "Copie impossible ici"; }
     setTimeout(() => { $("copy").textContent = "Copier mon résultat"; }, 2200);
   });
   $("bOpts").addEventListener("click", e => {
@@ -331,6 +339,7 @@ function start(C) {
     save(); bars();
     $("iRec").classList.toggle("out", !ok);
     if (!ok) {
+      track("illimite-serie", {serie: prevC});
       $("iRec").textContent = prevC >= 5 ? `Lâché après ${prevC} relais. Belle échappée quand même.` : prevC > 1 ? `Lâché après ${prevC} relais. Change de braquet et repars.` : prevC === 1 ? "Lâché au deuxième duel. Coup de fringale ?" : "Lâché d'entrée. On remonte sur le vélo et on y retourne.";
       $("iRec").hidden = false;
     } else if (S.iCur > prevB && prevB > 0) {
@@ -349,7 +358,7 @@ function start(C) {
     $("end").style.display = m === "d" && D.done ? "block" : "none";
     $("inf").style.display = m === "i" ? "block" : "none";
     $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Mode illimité";
-    if (m === "i" && !cur) duel();
+    if (m === "i" && !cur) { duel(); track("mode-illimite"); }
     if (m === "d") { draw(svg); if (D.done) draw(mini, 1); }
   };
   $("tDaily").addEventListener("click", () => mode("d"));
