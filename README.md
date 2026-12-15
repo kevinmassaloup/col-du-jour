@@ -2,7 +2,7 @@
 
 Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France caché derrière un profil altimétrique.
 
-Site statique sans dépendance ni étape de build, publié avec GitHub Pages.
+Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur https://lecoldujour.fr/.
 
 - `index.html`, `styles.css`, `app.js` : le jeu
 - `data/cols.json` : les cols et leurs versants
