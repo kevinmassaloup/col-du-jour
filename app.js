@@ -33,7 +33,7 @@ function start(C) {
 
   /* Jour et col du jour */
   const t0 = new Date(), today = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
-  const N = Math.max(1, Math.round((today - new Date(2026, 11, 14)) / 864e5) + 1);
+  const N = Math.max(1, Math.round((today - new Date(2026, 11, 15)) / 864e5) + 1);
   const order = V.map((_, i) => i);
   { const r = rng(7); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } }
   const [ti, tv] = V[order[(N - 1) % V.length]];
@@ -46,9 +46,9 @@ function start(C) {
 
   /* Stockage local */
   let S = {days: {}, streak: 0, best: 0, played: 0, won: 0, last: 0, iBest: 0, iCur: 0, iWk: "", iWkBest: 0};
-  try { const r = localStorage.getItem("cdj-v3"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
+  try { const r = localStorage.getItem("cdj-v4"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
   if (S.iWk !== WK) { S.iWk = WK; S.iWkBest = 0; }
-  const save = () => { try { localStorage.setItem("cdj-v3", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
+  const save = () => { try { localStorage.setItem("cdj-v4", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
   const D = S.days[N] || (S.days[N] = {g: [], done: false, win: false});
 
   /* Profil : une bande par kilomètre, colorée selon la pente */
