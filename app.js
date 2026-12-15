@@ -138,16 +138,22 @@ function start(C) {
     const range = (k, mn, mx, u, dec) => {
       let lo = -Infinity, hi = Infinity, eq = null;
       g.forEach(c => { if (c[k] == null) return; if (T[k] > c[k]) lo = Math.max(lo, c[k]); else if (T[k] < c[k]) hi = Math.min(hi, c[k]); else eq = c[k]; });
-      if (eq == null && lo === -Infinity && hi === Infinity) return {t: "aucun indice", L: 0, W: 0};
       const f = v => fmt(dec ? v.toFixed(1) : v) + " " + u;
-      const t = eq != null ? f(eq) : lo > -Infinity && hi < Infinity ? `entre ${f(lo)} et ${f(hi)}` : lo > -Infinity ? `plus de ${f(lo)}` : `moins de ${f(hi)}`;
-      const a = eq != null ? eq : Math.max(mn, lo), b = eq != null ? eq : Math.min(mx, hi);
-      return {t, L: (a - mn) / (mx - mn) * 100, W: Math.max(2, (b - a) / (mx - mn) * 100)};
+      if (eq != null) return {t: f(eq) + " ✓", hit: 1};
+      if (lo === -Infinity && hi === Infinity) return {t: "aucun indice"};
+      const t = lo > -Infinity && hi < Infinity ? `entre ${f(lo)} et ${f(hi)}` : lo > -Infinity ? `plus de ${f(lo)}` : `moins de ${f(hi)}`;
+      const a = Math.max(mn, lo), b = Math.min(mx, hi);
+      return {t, L: (a - mn) / (mx - mn) * 100, W: Math.max(2, (b - a) / (mx - mn) * 100), mn: fmt(mn) + " " + u, mx: fmt(mx) + " " + u};
     };
-    const row = (lbl, o) => `<div><div class="kl"><span>${lbl}</span><b>${o.t}</b></div><div class="ga"><i style="left:${o.L.toFixed(1)}%;width:${o.W.toFixed(1)}%"></i></div></div>`;
+    /* Valeur trouvée : en vert, sans barre. Sinon la fourchette en clair, et l'intervalle restant sur une échelle bornée (zone éliminée hachurée) */
+    const row = (lbl, o) => o.hit ? `<div class="kl"><span>${lbl}</span><b class="hit">${o.t}</b></div>`
+      : o.mn == null ? `<div class="kl"><span>${lbl}</span><b>${o.t}</b></div>`
+      : `<div><div class="kl"><span>${lbl}</span><b class="rg">${o.t}</b></div><div class="ga"><i style="left:${o.L.toFixed(1)}%;width:${o.W.toFixed(1)}%"></i></div><div class="gs"><span>${o.mn}</span><span>${o.mx}</span></div></div>`;
+    /* Négation avec la préposition du massif, un massif par ligne : « pas en Provence, / ni dans le Jura » */
+    const IN = {"Alpes du Nord": "dans les Alpes du Nord", "Alpes du Sud": "dans les Alpes du Sud", Jura: "dans le Jura", "Massif central": "dans le Massif central", Provence: "en Provence", "Pyrénées": "dans les Pyrénées", Vosges: "dans les Vosges"};
     const gm = g.filter(c => !c.out), ok = gm.find(c => c.m === T.m), nr = gm.find(c => alpes(c.m) && alpes(T.m));
     const out = [...new Set(gm.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
-    const mz = ok ? `<b style="color:var(--ok)">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${esc(out.join(", ni "))}</b>` : "<b>aucun indice</b>";
+    const mz = ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${out.map(m => esc(IN[m] || "dans le massif " + m)).join(",<br>ni ")}</b>` : "<b>aucun indice</b>";
     const near = g.filter(c => c.la != null).map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}${row("Longueur", range("l", 4, 32, "km", 1))}${row("Pente moyenne", range("p", 3, 11, "%", 1))}
  <div class="kl"><span>Massif</span>${mz}</div>
@@ -452,7 +458,8 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
   $("copy").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, row = trail().map(k => em[k]).join("");
     const verdict = D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé";
-    const txt = `Le Col du jour n°${N} · ${verdict}\n${row}${row.includes("🟧") ? " (🟧 = à moins de 100 km)" : ""}\n` +
+    const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
+    const txt = `Le Col du jour n°${N} · ${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
       (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr";
     try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; track("partage", {col: N, gagne: D.win}); } catch (e) { $("copy").textContent = "Copie impossible ici"; }
     setTimeout(() => { $("copy").textContent = "Copier mon résultat"; }, 2200);
@@ -509,7 +516,8 @@ ${F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt
       $("iRec").textContent = prevC >= 5 ? `Lâché après ${prevC} relais. Belle échappée quand même.` : prevC > 1 ? `Lâché après ${prevC} relais. Change de braquet et repars.` : prevC === 1 ? "Lâché au deuxième duel. Coup de fringale ?" : "Lâché d'entrée. On remonte sur le vélo et on y retourne.";
       $("iRec").hidden = false;
     } else if (S.iCur > prevB && prevB > 0) {
-      $("iRec").textContent = `Nouveau record absolu : ${S.iCur} ! Le maillot est pour toi.`; $("iRec").hidden = false; confetti();
+      /* La phrase monte d'un cran avec la série : 2 à 4, 5 à 9, 10 à 14, 15 et plus */
+      $("iRec").textContent = `Nouveau record absolu : ${S.iCur} ! ${S.iCur >= 15 ? "Même la moto de la télé ne te suit plus." : S.iCur >= 10 ? "Échappée royale, le peloton a renoncé." : S.iCur >= 5 ? "Tu as des jambes de feu !" : "Le maillot jaune est pour toi."}`; $("iRec").hidden = false; confetti();
     } else if (S.iCur > prevW && prevW > 0) {
       $("iRec").textContent = `Record de la semaine : ${S.iCur}. Ça roule !`; $("iRec").hidden = false;
     }

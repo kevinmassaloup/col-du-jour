@@ -104,9 +104,12 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .new .cell{animation:flip .45s both;animation-delay:calc(var(--i)*110ms)}
 .know{background:var(--card);border:2px solid var(--sign);border-radius:16px;padding:14px;display:grid;gap:11px}
 .know h3{font:italic 800 22px/1 "Barlow Condensed",sans-serif}
-.kl{display:flex;justify-content:space-between;gap:10px;font-size:15px}.kl span{color:var(--soft)}.kl b{text-align:right}
-.ga{position:relative;height:10px;border-radius:5px;background:var(--ko);margin-top:4px}
-.ga i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--near);transition:left .4s,width .4s}
+.kl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}.kl span{color:var(--soft)}.kl b{text-align:right}
+.kl .rg{font:700 20px/1 "Barlow Condensed",sans-serif}
+.kl .hit{font:700 20px/1.2 "Barlow Condensed",sans-serif;background:var(--ok);color:#fff;border-radius:8px;padding:1px 8px}
+.ga{position:relative;height:12px;border-radius:6px;background:repeating-linear-gradient(135deg,var(--ko) 0 4px,var(--line) 4px 8px);margin-top:6px}
+.ga i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--near);transition:left .4s,width .4s}
+.gs{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:3px}
 .say{font-size:15px;line-height:1.4;background:var(--panel);border-radius:10px;padding:9px 11px;margin:0}
 .key{display:flex;flex-wrap:nowrap;gap:4px 14px;font-size:13px;color:var(--soft)}
 .key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -315,7 +318,7 @@ footer .sig{margin-top:12px;color:var(--ink)}
   <div class="col">
     <p>Version de test, limitée aux cols de France. Nouveau col à découvrir chaque jour à partir de minuit.</p>
     <p>Profils calculés à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> et des altitudes du RGE ALTI de l'IGN. Anecdotes tirées de Wikipédia (CC BY-SA).</p>
-    <p class="sig">Un jeu de Kevin MASSALOUP · <a href="mailto:bonjour@kevinmassaloup.fr">bonjour@kevinmassaloup.fr</a> · <a href="mentions-legales.html">Mentions légales</a></p>
+    <p class="sig">Un jeu de Kevin MASSALOUP · <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour">Contacter le directeur de course</a> · <a href="mentions-legales.html">Mentions légales</a></p>
   </div>
 </footer>
 </body>
