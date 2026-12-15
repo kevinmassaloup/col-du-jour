@@ -353,7 +353,8 @@ function start(C) {
       $("iRec").textContent = prevC >= 5 ? `Lâché après ${prevC} relais. Belle échappée quand même.` : prevC > 1 ? `Lâché après ${prevC} relais. Change de braquet et repars.` : prevC === 1 ? "Lâché au deuxième duel. Coup de fringale ?" : "Lâché d'entrée. On remonte sur le vélo et on y retourne.";
       $("iRec").hidden = false;
     } else if (S.iCur > prevB && prevB > 0) {
-      $("iRec").textContent = `Nouveau record absolu : ${S.iCur} ! Le maillot est pour toi.`; $("iRec").hidden = false; confetti();
+      /* La phrase monte d'un cran avec la série : 2 à 4, 5 à 9, 10 à 14, 15 et plus */
+      $("iRec").textContent = `Nouveau record absolu : ${S.iCur} ! ${S.iCur >= 15 ? "Même la moto de la télé ne te suit plus." : S.iCur >= 10 ? "Échappée royale, le peloton a renoncé." : S.iCur >= 5 ? "Tu as des jambes de feu !" : "Le maillot jaune est pour toi."}`; $("iRec").hidden = false; confetti();
     } else if (S.iCur > prevW && prevW > 0) {
       $("iRec").textContent = `Record de la semaine : ${S.iCur}. Ça roule !`; $("iRec").hidden = false;
     }
