@@ -82,6 +82,19 @@ form input:focus{border-color:var(--ink);outline:0}
 #sug li:hover,#sug li[aria-selected=true]{background:var(--panel)}
 form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px;border-radius:14px}
 .shake{animation:shake .35s}
+.qcm p{margin:0 0 8px;font-weight:600}
+#qOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#qOpts button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px;font:700 18px/1.1 "Barlow Condensed",sans-serif}
+#qOpts button:hover:not(:disabled){border-color:var(--ink)}
+#qOpts button:disabled{background:var(--ko);color:var(--koink);text-decoration:line-through;cursor:default;transform:none}
+.ore{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:6px 10px 6px 12px;text-align:left}
+.ore:active{transform:none}
+.ore span{display:grid;line-height:1.25}.ore small{font:400 14px Barlow,sans-serif;color:var(--soft)}
+.ore i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--ko);transition:background .2s}
+.ore i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.ore[aria-checked=true]{border-color:var(--sign)}
+.ore[aria-checked=true] i{background:var(--sign)}.ore[aria-checked=true] i::after{transform:translateX(18px)}
+.ore:disabled{cursor:default}.ore:disabled i{opacity:.5}
 .status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pips{display:flex;gap:5px;align-items:center}
 .pips i{width:22px;height:8px;border-radius:4px;background:var(--ko)}
@@ -250,6 +263,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
     </div>
     <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"><span class="hint"><small>Massif</small><b>après 2 essais</b></span><span class="hint"><small>Département</small><b>après 3 essais</b></span><span class="hint"><small>Départ</small><b>après 5 essais</b></span></div></div>
     <div class="play" id="play">
+      <button id="ore" class="ore" type="button" role="switch" aria-checked="false"><span><b>Brancher l'oreillette</b><small id="oreS"></small></span><i aria-hidden="true"></i></button>
       <form id="f" autocomplete="off">
         <div class="ac">
           <input id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" placeholder="Nom du col (ex. Galibier)" aria-label="Nom du col">
@@ -257,6 +271,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
         </div>
         <button>Valider</button>
       </form>
+      <div id="qcm" class="qcm" hidden><p>Le col mystère est l'un de ces quatre.</p><div id="qOpts"></div></div>
       <div class="status"><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="left">6 essais restants</span></div>
       <p class="msg" id="msg"></p>
     </div>
