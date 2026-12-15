@@ -162,7 +162,8 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .fprof:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .vers h3{font:600 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:4px 0 6px}
 .vers p{margin:0;padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.vers p span{color:var(--soft)}
+.vers p span{color:var(--soft)}.vers p b span{font-weight:400}
+.vers a{font-size:13px;color:var(--soft)}
 .gpx{background:var(--ink);color:var(--bg);width:100%;min-height:52px;font-size:17px}
 .f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fnote{margin:0;font-size:13px;color:var(--soft)}.fnote a{color:inherit}
@@ -278,6 +279,7 @@ footer .sig{margin-top:12px;color:var(--ink)}
         <p class="read" id="fRead" aria-hidden="true"></p>
         <svg class="fprof" id="fProf" tabindex="0" role="slider" aria-label="Position sur la montée" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"></svg>
         <div class="figs f3" id="fFigs"></div>
+        <div class="vers" id="fTour" hidden></div>
         <div id="fOther"></div>
         <button id="gpx" class="gpx" type="button">Télécharger le GPX du versant</button>
         <p class="fnote">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p>
