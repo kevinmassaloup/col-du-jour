@@ -84,20 +84,33 @@ function start(C) {
   const bear = (a, b) => { const r = Math.PI / 180, y = Math.sin((b.lo - a.lo) * r) * Math.cos(b.la * r), x = Math.cos(a.la * r) * Math.sin(b.la * r) - Math.sin(a.la * r) * Math.cos(b.la * r) * Math.cos((b.lo - a.lo) * r); return (Math.atan2(y, x) / r + 360) % 360; };
   const CARDW = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"];
   const card = b => ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(b / 45) % 8];
-  const alpes = m => m.startsWith("Alpes");
+  const alpes = m => m?.startsWith("Alpes");
   const tri = (t, c) => t > c ? '<span class="tri" aria-label="plus">▲</span>' : t < c ? '<span class="tri" aria-label="moins">▼</span>' : "";
   const compass = b => `<svg class="dir" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M10 3.5 L13 11 L10 9.6 L7 11Z" fill="currentColor" transform="rotate(${b.toFixed(0)} 10 10)"/></svg>`;
-  /* Un col proposé est comparé sur son premier versant, sauf si c'est le col du jour */
-  const guess = i => i === T.i ? T : Object.assign({}, C[i], C[i].v[0]);
+  /* Cols hors jeu : cols routiers goudronnés de France (data/noms-cols.json, chargé au premier focus), mêlés aux cols du jeu
+     dans l'autocomplétion pour ne pas les dévoiler. Seules leur altitude OpenStreetMap (non vérifiée) et leur position sont comparées. */
+  const OUT = new Map();
+  let names = null;
+  const loadNames = () => names || (names = fetch("data/noms-cols.json")
+    .then(r => r.ok ? r.json() : []).catch(() => [])
+    .then(list => {
+      const mine = new Set(C.map(c => key(c.n)));
+      list.forEach(([n, a, la, lo]) => { if (!mine.has(key(n))) OUT.set(key(n), {n, a, la, lo, out: 1}); });
+      return C.map(c => c.n).concat([...OUT.values()].map(o => o.n))
+        .sort((a, b) => a.localeCompare(b, "fr")).map(n => ({n, w: words(n)}));
+    }));
+  /* Un col du jeu est comparé sur son premier versant, sauf si c'est le col du jour ; un col hors jeu est stocké par son nom */
+  const guess = i => typeof i === "string" ? OUT.get(key(i)) || {n: i, out: 1} : i === T.i ? T : Object.assign({}, C[i], C[i].v[0]);
+  const UNK = {v: "?", x: "", k: ""};
   const cmp = c => {
-    const dk = Math.round(km(c, T)), b = dk === 0 ? 0 : bear(c, T);
+    const dk = c.la == null ? null : Math.round(km(c, T)), b = dk ? bear(c, T) : 0;
     const mk = c.m === T.m ? "ok" : alpes(c.m) && alpes(T.m) ? "near" : "";
     return [
-      {v: c.a + " m", x: tri(T.a, c.a), k: Math.abs(T.a - c.a) <= 50 ? "ok" : Math.abs(T.a - c.a) <= 250 ? "near" : ""},
-      {v: c.m, x: mk === "near" ? "voisin" : "", k: mk, t: 1},
-      {v: fmt(c.l) + " km", x: tri(T.l, c.l), k: Math.abs(T.l - c.l) <= 1 ? "ok" : Math.abs(T.l - c.l) <= 4 ? "near" : ""},
-      {v: fmt(c.p.toFixed(1)) + " %", x: tri(T.p, c.p), k: Math.abs(T.p - c.p) <= 0.3 ? "ok" : Math.abs(T.p - c.p) <= 1 ? "near" : ""},
-      {v: dk === 0 ? "Ici !" : dk + " km", x: dk === 0 ? "" : compass(b) + " " + card(b), k: dk === 0 ? "ok" : dk <= 100 ? "near" : ""}];
+      c.a == null ? UNK : {v: c.a + " m", x: tri(T.a, c.a), k: Math.abs(T.a - c.a) <= 50 ? "ok" : Math.abs(T.a - c.a) <= 250 ? "near" : ""},
+      c.out ? UNK : {v: c.m, x: mk === "near" ? "voisin" : "", k: mk, t: 1},
+      c.out ? UNK : {v: fmt(c.l) + " km", x: tri(T.l, c.l), k: Math.abs(T.l - c.l) <= 1 ? "ok" : Math.abs(T.l - c.l) <= 4 ? "near" : ""},
+      c.out ? UNK : {v: fmt(c.p.toFixed(1)) + " %", x: tri(T.p, c.p), k: Math.abs(T.p - c.p) <= 0.3 ? "ok" : Math.abs(T.p - c.p) <= 1 ? "near" : ""},
+      dk == null ? UNK : {v: dk === 0 ? "Ici !" : dk + " km", x: dk === 0 ? "" : compass(b) + " " + card(b), k: dk === 0 ? "ok" : dk <= 100 ? "near" : ""}];
   };
 
   const VERD = [["Maillot jaune !", "Du premier coup. Le peloton n'a rien vu venir."], ["Maillot à pois !", "Deux essais. Le roi de la montagne, c'est toi."], ["Grimpeur !", "Trois essais, la pédale est souple."], ["Baroudeur !", "Quatre essais, à l'attaque jusqu'au bout."], ["Rouleur", "Cinq essais, au train, sans jamais lâcher."], ["Gruppetto", "Sixième essai, sous la flamme rouge. Dans les délais, c'est l'essentiel."]];
@@ -108,33 +121,35 @@ function start(C) {
   /* Phrase sous le dernier essai */
   const say = c => {
     const w = [];
-    w.push(T.a > c.a ? "plus <b>haut</b>" : T.a < c.a ? "plus <b>bas</b>" : "à la <b>même altitude</b>");
-    if (T.l !== c.l) w.push(T.l > c.l ? "plus <b>long</b>" : "plus <b>court</b>");
-    if (T.p !== c.p) w.push(T.p > c.p ? "plus <b>raide</b>" : "<b>moins raide</b>");
+    if (c.a != null) w.push(T.a > c.a ? "plus <b>haut</b>" : T.a < c.a ? "plus <b>bas</b>" : "à la <b>même altitude</b>");
+    if (!c.out && T.l !== c.l) w.push(T.l > c.l ? "plus <b>long</b>" : "plus <b>court</b>");
+    if (!c.out && T.p !== c.p) w.push(T.p > c.p ? "plus <b>raide</b>" : "<b>moins raide</b>");
     const list = w.length > 1 ? w.slice(0, -1).join(", ") + " et " + w[w.length - 1] : w[0];
-    const dk = Math.round(km(c, T)), dir = CARDW[Math.round(bear(c, T) / 45) % 8];
-    const mz = c.m === T.m ? " Même massif !" : alpes(c.m) && alpes(T.m) ? " Massif voisin." : " Autre massif.";
-    return `Le col mystère est ${list} que ${esc(art(c.n))}, à ${dk} km <b>${dir}</b>.${mz}`;
+    const where = c.la == null ? "" : `à ${Math.round(km(c, T))} km <b>${CARDW[Math.round(bear(c, T) / 45) % 8]}</b>`, n = esc(art(c.n));
+    const s = list ? `Le col mystère est ${list} que ${n}${where && ", " + where}.` : where ? `Depuis ${n}, le col mystère est ${where}.` : "";
+    const mz = c.out ? "Ce col n'est pas (encore) dans le jeu : seules son altitude (OpenStreetMap, non vérifiée) et sa position comptent." : c.m === T.m ? "Même massif !" : alpes(c.m) && alpes(T.m) ? "Massif voisin." : "Autre massif.";
+    return s ? s + " " + mz : mz;
   };
   /* « Ce que tu sais » : fourchettes déduites des flèches */
   const know = () => {
     const g = D.g.map(guess);
     const range = (k, mn, mx, u, dec) => {
       let lo = -Infinity, hi = Infinity, eq = null;
-      g.forEach(c => { if (T[k] > c[k]) lo = Math.max(lo, c[k]); else if (T[k] < c[k]) hi = Math.min(hi, c[k]); else eq = c[k]; });
+      g.forEach(c => { if (c[k] == null) return; if (T[k] > c[k]) lo = Math.max(lo, c[k]); else if (T[k] < c[k]) hi = Math.min(hi, c[k]); else eq = c[k]; });
+      if (eq == null && lo === -Infinity && hi === Infinity) return {t: "aucun indice", L: 0, W: 0};
       const f = v => fmt(dec ? v.toFixed(1) : v) + " " + u;
       const t = eq != null ? f(eq) : lo > -Infinity && hi < Infinity ? `entre ${f(lo)} et ${f(hi)}` : lo > -Infinity ? `plus de ${f(lo)}` : `moins de ${f(hi)}`;
       const a = eq != null ? eq : Math.max(mn, lo), b = eq != null ? eq : Math.min(mx, hi);
       return {t, L: (a - mn) / (mx - mn) * 100, W: Math.max(2, (b - a) / (mx - mn) * 100)};
     };
     const row = (lbl, o) => `<div><div class="kl"><span>${lbl}</span><b>${o.t}</b></div><div class="ga"><i style="left:${o.L.toFixed(1)}%;width:${o.W.toFixed(1)}%"></i></div></div>`;
-    const ok = g.find(c => c.m === T.m), nr = g.find(c => alpes(c.m) && alpes(T.m));
-    const out = [...new Set(g.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
-    const mz = ok ? `<b style="color:var(--ok)">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : `<b>pas ${esc(out.join(", ni "))}</b>`;
-    const near = g.map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
+    const gm = g.filter(c => !c.out), ok = gm.find(c => c.m === T.m), nr = gm.find(c => alpes(c.m) && alpes(T.m));
+    const out = [...new Set(gm.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
+    const mz = ok ? `<b style="color:var(--ok)">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${esc(out.join(", ni "))}</b>` : "<b>aucun indice</b>";
+    const near = g.filter(c => c.la != null).map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}${row("Longueur", range("l", 4, 32, "km", 1))}${row("Pente moyenne", range("p", 3, 11, "%", 1))}
  <div class="kl"><span>Massif</span>${mz}</div>
- <div class="kl"><span>Où ?</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>`;
+ ${near ? `<div class="kl"><span>Où ?</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>` : ""}`;
   };
 
   const render = () => {
@@ -142,7 +157,7 @@ function start(C) {
     $("grid").innerHTML = (miss ? `<div class="head"><div>Altitude</div><div>Massif</div><div>Longueur</div><div>Pente</div><div>Distance</div></div>` : "") +
       D.g.map((i, n) => {
         const c = guess(i);
-        return `<div class="try${i === T.i ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && i !== T.i ? `<p class="say">${say(c)}</p>` : ""}</div>`;
+        return `<div class="try${i === T.i ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}${c.out ? " · hors jeu" : ""}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && i !== T.i ? `<p class="say">${say(c)}</p>` : ""}</div>`;
       }).reverse().join("");
     $("key").hidden = !miss;
     $("know").hidden = !miss || D.done;
@@ -201,17 +216,9 @@ function start(C) {
     setTimeout(() => { box.innerHTML = ""; }, 3200);
   };
 
-  /* Autocomplétion : cols du jeu mêlés aux cols routiers goudronnés de France (data/noms-cols.json, chargé au premier focus),
-     pour que la liste ne dévoile pas les cols du jeu. Accents, articles et « col » sont ignorés : « croix fer » trouve la Croix de Fer. */
+  /* Autocomplétion : accents, articles et « col » sont ignorés (« croix fer » trouve la Croix de Fer) */
   const q = $("q"), sug = $("sug");
-  let names = null, opts = [], act = -1;
-  const loadNames = () => names || (names = fetch("data/noms-cols.json")
-    .then(r => r.ok ? r.json() : []).catch(() => [])
-    .then(list => {
-      const mine = new Set(C.map(c => key(c.n)));
-      return C.map(c => c.n).concat(list.filter(n => !mine.has(key(n))))
-        .sort((a, b) => a.localeCompare(b, "fr")).map(n => ({n, w: words(n)}));
-    }));
+  let opts = [], act = -1;
   const close = () => { opts = []; act = -1; sug.hidden = true; sug.innerHTML = ""; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
   const mark = k => {
     act = k;
@@ -245,14 +252,15 @@ function start(C) {
   sug.addEventListener("click", e => { const li = e.target.closest("li"); if (li) choose(+li.id.slice(1)); });
 
   const nope = t => { $("msg").textContent = t; const f = $("f"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); };
-  $("f").addEventListener("submit", e => {
+  $("f").addEventListener("submit", async e => {
     e.preventDefault();
     close();
     const v = norm(q.value);
-    if (!v) return;
+    if (!v || D.done) return;
     let i = C.findIndex(c => key(c.n) === key(q.value));
     if (i < 0) { const h = C.map((c, k) => [c, k]).filter(([c]) => norm(c.n).includes(v)); if (h.length === 1) i = h[0][1]; }
-    if (i < 0) { nope("Ce col n'est pas (encore) dans nos sacoches. Tente un autre col !"); return; }
+    if (i < 0) { await loadNames(); i = OUT.get(key(q.value))?.n ?? -1; }
+    if (i === -1) { nope("Ce col n'est pas dans notre liste. Choisis-en un parmi les suggestions."); return; }
     if (D.g.includes(i)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
     $("msg").textContent = ""; q.value = ""; D.g.push(i);
     const fin = i === T.i || D.g.length >= 6;
@@ -347,7 +355,8 @@ function start(C) {
   $("tDaily").addEventListener("click", () => mode("d"));
   $("tInf").addEventListener("click", () => mode("i"));
 
-  render();
+  /* Une partie en cours avec des cols hors jeu attend leurs données avant d'être affichée */
+  if (D.g.some(i => typeof i === "string")) loadNames().then(render); else render();
 }
 
 /* Thème : système par défaut, le bouton force clair ou sombre */
