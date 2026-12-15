@@ -149,9 +149,11 @@ function start(C) {
     const row = (lbl, o) => o.hit ? `<div class="kl"><span>${lbl}</span><b class="hit">${o.t}</b></div>`
       : o.mn == null ? `<div class="kl"><span>${lbl}</span><b>${o.t}</b></div>`
       : `<div><div class="kl"><span>${lbl}</span><b class="rg">${o.t}</b></div><div class="ga"><i style="left:${o.L.toFixed(1)}%;width:${o.W.toFixed(1)}%"></i></div><div class="gs"><span>${o.mn}</span><span>${o.mx}</span></div></div>`;
+    /* Négation avec la préposition du massif, un massif par ligne : « pas en Provence, / ni dans le Jura » */
+    const IN = {"Alpes du Nord": "dans les Alpes du Nord", "Alpes du Sud": "dans les Alpes du Sud", Jura: "dans le Jura", "Massif central": "dans le Massif central", Provence: "en Provence", "Pyrénées": "dans les Pyrénées", Vosges: "dans les Vosges"};
     const gm = g.filter(c => !c.out), ok = gm.find(c => c.m === T.m), nr = gm.find(c => alpes(c.m) && alpes(T.m));
     const out = [...new Set(gm.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
-    const mz = ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${esc(out.join(", ni "))}</b>` : "<b>aucun indice</b>";
+    const mz = ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${out.map(m => esc(IN[m] || "dans le massif " + m)).join(",<br>ni ")}</b>` : "<b>aucun indice</b>";
     const near = g.filter(c => c.la != null).map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}${row("Longueur", range("l", 4, 32, "km", 1))}${row("Pente moyenne", range("p", 3, 11, "%", 1))}
  <div class="kl"><span>Massif</span>${mz}</div>
