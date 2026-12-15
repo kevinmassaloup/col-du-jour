@@ -140,14 +140,20 @@ function start(C) {
         const c = guess(i);
         return `<div class="try${i === T.i ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && i !== T.i ? `<p class="say">${say(c)}</p>` : ""}</div>`;
       }).reverse().join("");
-    fresh = false;
     $("key").hidden = !miss;
     $("know").hidden = !miss || D.done;
     if (miss && !D.done) $("know").innerHTML = know();
-    $("hints").innerHTML = [["Massif", T.x, 2], ["Département", T.d, 3], ["Départ", T.s, 5]].map(h => {
+    /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase de ravito affichée une fois */
+    const hints = [["Massif", T.x, 2, "Ravito ! Le massif est débloqué."], ["Département", T.d, 3, "Musette servie : voici le département."], ["Départ", T.s, 5, "Dernier bidon : le lieu de départ."]];
+    $("hints").innerHTML = hints.map(h => {
       const on = miss >= h[2] || D.done;
       return `<span class="hint${on ? " on" : ""}"><small>${h[0]}</small><b>${on ? esc(h[1]) : "après " + h[2] + " essais"}</b></span>`;
     }).join("");
+    const up = fresh && !D.done && hints.find(h => h[2] === miss);
+    const rav = $("rav");
+    rav.textContent = up ? up[3] : "";
+    rav.classList.remove("in"); if (up) { void rav.offsetWidth; rav.classList.add("in"); }
+    fresh = false;
     $("pips").innerHTML = [0, 1, 2, 3, 4, 5].map(k => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
     $("left").textContent = D.done ? "" : 6 - miss === 1 ? "Flamme rouge : dernier essai !" : `${6 - miss} essais restants`;
     $("play").hidden = D.done;
