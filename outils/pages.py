@@ -1,0 +1,599 @@
+"""Génère les pages de l'onglet « Les cols » (HTML statique, pour le référencement).
+
+Entrées : data/cols.json et data/versants/<id>.json. Sorties : cols/index.html (liste), cols/<massif>/index.html,
+cols/<massif>/<département>/index.html (dès 3 cols), cols/<col>/index.html et sitemap.xml.
+À relancer après chaque changement de données : python3 outils/pages.py (depuis la racine du dépôt).
+"""
+import json
+import math
+import re
+import shutil
+import unicodedata
+from datetime import date
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://lecoldujour.fr"
+DE = {"Pyrénées": "des Pyrénées", "Alpes du Nord": "des Alpes du Nord", "Alpes du Sud": "des Alpes du Sud",
+      "Massif central": "du Massif central", "Vosges": "des Vosges", "Jura": "du Jura", "Provence": "de Provence"}
+MASSIFS = list(DE)
+# Préposition des départements qui ont leur page (« les cols de la Savoie »)
+DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Hautes-Pyrénées": "des ", "Haute-Garonne": "de la ", "Ariège": "de l'", "Isère": "de l'",
+       "Alpes-de-Haute-Provence": "des ", "Pyrénées-Atlantiques": "des ", "Ain": "de l'"}
+LVL = ["Accessible", "Costaud", "Très dur"]
+MIN_DEP = 3  # une page département à partir de 3 cols dans le massif
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+
+
+def slug(s):
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def url(c):
+    """Adresse d'une page col, tirée du nom (« Col du Tourmalet » → tourmalet). Même règle dans app.js (colUrl)."""
+    return slug(re.sub(r"^(col (de la |de l'|du |des |de |d')?|la )", "", norm(c["nom"]).replace("’", "'")))
+
+
+def norm(s):
+    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+
+
+def fr(v, n=1):
+    return f"{v:.{n}f}".replace(".", ",")
+
+
+def sp(n):
+    return f"{round(n):,}".replace(",", "\u00a0")
+
+
+def e(s):
+    return escape(str(s), quote=True)
+
+
+def color(g):
+    return "#4aa3e0" if g < 4 else "#f2c200" if g < 6 else "#f07a1a" if g < 8 else "#d8261c" if g < 10 else "var(--g10)"
+
+
+def fiets(c, v):
+    """Indice FIETS (revue néerlandaise Fiets) : D+² / (longueur × 10) + (altitude du sommet − 1 000) / 1 000, en mètres."""
+    return v["denivele"] ** 2 / (v["longueur"] * 1e4) + max(0, (c["altitude"] - 1000) / 1000)
+
+
+def lvl(c, v):
+    f = fiets(c, v)
+    return 0 if f < 5 else 1 if f < 9 else 2  # seuils choisis par Le Col du jour
+
+
+def dist(a, b):
+    r = math.pi / 180
+    h = math.sin((b["lat"] - a["lat"]) * r / 2) ** 2 + math.cos(a["lat"] * r) * math.cos(b["lat"] * r) * math.sin((b["lon"] - a["lon"]) * r / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def deps(c):
+    return c["departement"].split(" et ")
+
+
+def nth(n):
+    return "1er" if n == 1 else f"{n}e"
+
+
+def jour(d):
+    y, m, j = map(int, d.split("-"))
+    return f"{JOURS[date(y, m, j).weekday()]} {j if j > 1 else '1er'} {MOIS[m - 1]} {y}"
+
+
+CSS = """@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(/fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(/fonts/barlow-condensed-800-italic.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1822);--ink:light-dark(#13202c,#eef3f7);--soft:light-dark(#53616d,#9fb0bf);--line:light-dark(#e2e8ee,#24384a);--panel:light-dark(#f4f7fa,#142332);--card:light-dark(#fff,#172838);--sky1:light-dark(#7cc4ec,#0a1420);--sky2:light-dark(#dff2fb,#1c3348);--m1:light-dark(#b5d3e6,#2f4c68);--m2:light-dark(#7fa8c4,#243d56);--m3:light-dark(#3d6f93,#182d42);--sign:#ffd100;--signink:#1a1a12;--g10:light-dark(#222,#6b0f0a);--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--deep:light-dark(#0f2b45,#eef3f7);--shadow:0 1px 0 light-dark(#dfe6ec,#0a121a),0 8px 24px -12px light-dark(rgba(19,32,44,.25),rgba(0,0,0,.6))}
+:root[data-cdj=light]{color-scheme:light}:root[data-cdj=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2,h3{margin:0;line-height:1.05}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
+.w{max-width:1120px;margin-inline:auto;padding-inline:16px}
+.nav{background:var(--ink);color:var(--bg)}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
+.logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
+.nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600}
+.nav nav a[aria-current=page]{background:var(--sign);color:var(--signink);font-weight:700}
+.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+.hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
+.hero .w{position:relative;padding-top:14px;padding-bottom:56px}
+.crumb{margin:0 0 18px;font-size:14px;font-weight:600;color:light-dark(#1d4466,#b9cbda)}.crumb a{text-underline-offset:2px}
+.lede{margin:0;font-size:19px;font-weight:600;line-height:1.35;color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tag{padding:4px 11px;border-radius:99px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1));font-size:14px;font-weight:600}
+main.w{padding-top:4px;padding-bottom:40px;display:grid;gap:28px}
+.lab{font:600 13px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+h2.big{font-size:28px}
+.src{font-size:13px;color:var(--soft);margin:0}
+.yel{background:var(--sign);color:var(--signink);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.yel h2{font-size:28px}.yel p{margin:4px 0 0;font-weight:600}
+.yel a{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px}
+.mb{width:52px;height:66px;flex:none;border-radius:26px 26px 7px 7px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed",sans-serif}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:22px 30px}
+footer .big{font-size:16px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
+
+CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}.hero-in .chips{justify-content:center}
+.borne{width:min(236px,66vw);text-align:center;flex:none;background:#fff;color:#13202c;border-radius:120px 120px 18px 18px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18),0 20px 40px -16px rgba(0,0,0,.4)}
+.borne h1{background:var(--sign);color:var(--signink);padding:26px 16px 12px;font-size:36px;line-height:.95}
+.borne p{margin:0;padding:10px 16px 0;font-size:46px;line-height:1}.borne small{display:block;padding:4px 16px 16px;font-weight:600;color:#3f4d59}
+.intro{display:grid;gap:12px;max-width:560px;padding-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tabs a{display:block;text-decoration:none;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)}
+.tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs b{display:block;font-size:21px;line-height:1.05}.tabs span{display:block;font-size:14px;font-weight:600;opacity:.8;margin-top:3px}
+.lay{display:grid;gap:20px}.side{display:grid;gap:18px;align-content:start}
+.v{overflow:hidden;scroll-margin-top:12px}.js .v:not(.on){display:none}
+.vh{padding:16px 16px 6px;display:grid;gap:12px}.vh h2{font-size:30px;line-height:1}.vh p{margin:0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.figs div{background:var(--panel);border-radius:12px;padding:8px 4px}.figs b{display:block;font-size:23px;line-height:1.05;white-space:nowrap}.figs span{font-size:13px;color:var(--soft)}
+.vb{padding:6px 16px 16px;display:grid;gap:8px}
+.map{display:block;width:100%;height:auto;max-height:520px;background:var(--panel);border-radius:12px}
+.read{margin:0;min-height:26px;text-align:center;font:700 18px "Barlow Condensed",sans-serif}.read span{color:var(--soft);font:600 13px Barlow,sans-serif}
+.fprof{display:block;width:100%;height:170px;touch-action:pan-y;cursor:crosshair}
+.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.nojs{margin:0;font-size:14px;color:var(--soft)}.js .nojs{display:none}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;min-height:48px}
+summary::-webkit-details-marker{display:none}summary svg{transition:transform .2s}details[open] summary svg{transform:rotate(180deg)}
+.kms{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:4px}
+.kms li{display:grid;grid-template-columns:54px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:14px}
+.kms li>span:first-child{color:var(--soft)}.kms i{display:block;height:14px;border-radius:4px;background:var(--panel);overflow:hidden}.kms i i{border-radius:0}
+.kms li>span:last-child{text-align:right}.kms small{color:var(--soft);font-size:12px}
+.dl{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}
+.gpx{font:700 17px Barlow,sans-serif;min-height:52px;border:0;border-radius:12px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.js .gpx{display:block}.gpx{display:none}
+.tw{overflow-x:auto}.t{border-collapse:collapse;width:100%;font-size:15px}.t th,.t td{white-space:nowrap;padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+.t th:first-child,.t td:first-child{text-align:left}.t thead th{font-size:13px;color:var(--soft);font-weight:600}.t tbody tr:last-child>*{border-bottom:0}
+.box{padding:16px}.box h2{font-size:24px;margin-bottom:8px}.box p{margin:0}
+.tour{border-top:5px solid var(--sign)}.tour h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:14px 0 4px}.tour h2+h3{margin-top:4px}
+.tour dl{margin:0}.tour dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tour dt{color:var(--soft)}.tour dd{margin:0;font-weight:700;text-align:right}.tour dd span{font-weight:400}
+.prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
+.box .src{margin-top:8px}
+.main{display:grid;gap:18px}
+.prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
+.prat dl{margin:0}.prat dl div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.prat dt{color:var(--soft)}.prat dd{margin:0;font-weight:700;text-align:right}
+.fh{margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fh span{font-size:13px;color:var(--soft)}
+.frise{position:relative;height:62px;margin:0 12px}.fb{position:absolute;inset:22px 0 auto;height:6px;border-radius:3px;overflow:hidden;display:flex}
+.frise ol{list-style:none;margin:0;padding:0}.frise li{position:absolute;top:0;transform:translateX(-50%);text-align:center}
+.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;font-weight:700;white-space:nowrap;margin-top:10px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.leg2{margin:0;display:flex;gap:14px;font-size:12px;color:var(--soft)}.leg2 span{display:flex;align-items:center;gap:4px}
+.last{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px}
+.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rav li:first-child{border-top:0}
+.hs{margin:0;padding:10px 12px;border-radius:12px;background:var(--sign);color:var(--signink);font-size:14px}
+.txt{display:grid;gap:10px;max-width:760px}.txt h2{font-size:28px}.txt p{margin:0}
+.met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
+.mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.now div{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:4px}.now small{font-size:13px;color:var(--soft)}
+.now span{display:flex;align-items:center;gap:8px}.now b{font-size:38px;line-height:1}.now em{font-style:normal;font-size:14px;font-weight:600}
+.feel{margin:0;font-size:15px}.feel span{color:var(--soft);font-size:13px}
+.fc{list-style:none;margin:0;padding:0;display:grid}
+.fc li{display:grid;grid-template-columns:52px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.3}
+.fc li:first-child{background:var(--panel);border-radius:10px;border-top:0}.fc li>span{display:grid}.fc li>span:last-child{text-align:right;font-size:13px}
+.fc i{font-style:normal;color:var(--soft)}
+.near{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.near a{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;height:100%}.near b{display:block;font-size:20px;line-height:1.05}.near span{font-size:14px;color:var(--soft)}
+@media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}}"""
+
+CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,sans-serif;min-height:50px}
+.search svg{flex:none;color:var(--soft)}
+.fil{display:grid;gap:10px}.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.row>a,.row>button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;font:600 15px Barlow,sans-serif;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.row>a span{opacity:.65}.row>[aria-current=page],.row>[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar p{margin:0;font-weight:700}
+.bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
+.bar select{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.js-only{display:none}.js .js-only{display:revert}.js .row.js-only,.js .search.js-only,.js .bar .js-only{display:flex}
+#cols{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+#cols>li>a,#pop>li>a{display:flex;gap:14px;padding:14px;text-decoration:none;height:100%}
+.cb{flex:1;display:grid;gap:4px;align-content:start}.cb>span:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cb b.big{font-size:22px;line-height:1.05}.where{font-size:14px;color:var(--soft)}
+.badge{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--sign);color:var(--signink)}
+.vl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;padding-top:4px;border-top:1px solid var(--line)}
+.vl span{color:var(--soft)}.vl>i{height:22px;display:flex;align-items:flex-end;gap:1px}.vl>i>i{flex:1;min-width:1px;border-radius:1px}
+#vide{text-align:center;padding:30px 16px}#vide p{margin:6px 0 14px;color:var(--soft)}
+#vide button{font:700 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.bar .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.res{display:grid;gap:12px}#carte{padding:10px;display:grid;gap:8px;align-content:start}.js #carte{display:none}.js .res.vc #carte{display:grid}.js .res.vc .lst{display:none}
+.fr{display:block;width:100%;height:auto;max-height:72vh}.deps path{fill:var(--panel);stroke:var(--line);stroke-width:1.5;stroke-linejoin:round}.deps path.on{fill:var(--m1)}
+.pin{fill:var(--sign);stroke:var(--ink);stroke-width:3.5}.pins a:hover .pin,.pins a:focus-visible .pin,.pins a.sel .pin{fill:#d8261c;r:17}.pins a[hidden]{display:none}.pins a:focus{outline:0}
+#pop{list-style:none;margin:0;padding:0}
+@media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
+
+MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V170 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V170 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V170 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
+CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
+
+
+def page(path, title, desc, css, body, crumbs, script=None):
+    """Gabarit commun : en-tête « Jouer | Les cols », pied de page, fil d'Ariane en JSON-LD."""
+    url = SITE + path
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(crumbs)]}
+    js = f'\n<script defer src="{script}"></script>' if script else ""
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<script>document.documentElement.classList.add("js");try{{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}}catch(e){{}}</script>
+<link rel="canonical" href="{url}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Le Col du jour">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="a54d19ba-81b2-4ab1-9a2e-e906a200ed41" data-domains="lecoldujour.fr" data-do-not-track="true" data-exclude-search="true"></script>{js}
+<link rel="preload" href="/fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>
+{CSS}
+{css}
+</style>
+</head>
+<body>
+<header class="nav"><div class="w">
+  <a class="logo big" href="/"><i aria-hidden="true"></i>Le Col du jour</a>
+  <nav aria-label="Navigation principale"><a href="/">Jouer</a><a href="/cols/" aria-current="page">Les cols</a></nav>
+</div></header>
+{body}
+<footer><div class="w">
+  <span class="big">Directeur de course : Kevin Massaloup</span>
+  <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour">Contact</a><a href="/mentions-legales.html">Mentions légales</a>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def crumb_html(crumbs):
+    *up, last = crumbs
+    return '<nav aria-label="Fil d\'Ariane"><p class="crumb">' + " › ".join(f'<a href="{p}">{e(n)}</a>' for n, p in up) + f' › <span aria-current="page">{e(last[0])}</span></p></nav>'
+
+
+def kms_html(c, v):
+    out, z = [], v["altitudeDepart"]
+    for i, g in enumerate(v["pentesKm"]):
+        last = i == len(v["pentesKm"]) - 1
+        z = c["altitude"] if last else z + g * 10
+        w = max(6, min(100, g / 12 * 100))
+        out.append(f'<li><span>km {i + 1}</span><i><i style="width:{w:.0f}%;height:100%;background:{color(g)}"></i></i><span><b>{fr(g)} %</b> <small>{sp(z)} m</small></span></li>')
+    return "".join(out)
+
+
+DROP = "M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z"
+
+
+def prat_html(c, v, P, start, route):
+    """Infos pratiques du versant : relevé de outils/pratique.py (eau, toilettes, parkings, commerces près de la route)."""
+    p, L = P[v["id"]], v["longueur"]
+    rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
+    if p["parking"]["noms"]:
+        rows.append(("Se garer au départ", e(", ".join(p["parking"]["noms"]))))
+    elif p["parking"]["n"]:
+        rows.append(("Se garer au départ", "Parking à moins de 1 km"))
+    if route:
+        rows.append(("Ouverture de la route", e(route["texte"])))
+    rows.append(("Sur la carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
+    h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
+    # Repères eau et toilettes, fusionnés à moins de 300 m
+    marks = []
+    for kind in ("eau", "wc"):
+        for km, z in p[kind]:
+            m = next((m for m in marks if abs(m[0] - km) < .3), None)
+            if m:
+                m[1].add(kind)
+            else:
+                marks.append([km, {kind}, z])
+    marks.sort(key=lambda m: m[0])
+    h += '<p class="fh"><b>Eau et toilettes sur la montée</b><span>à moins de 150 m de la route</span></p>'
+    if marks:
+        bar = "".join(f'<i style="flex:{min(1, L - n):.2f} 0 0;background:{color(g)}"></i>' for n, g in enumerate(v["pentesKm"]))
+        last, out = -100, []
+        for km, kinds, z in marks:
+            x = min(100, km / L * 100)
+            lab = x - last >= 14
+            if lab:
+                last = x
+            icon = (f'<path d="{DROP}" fill="#2f8fd8" stroke="var(--card)" stroke-width="2"/>' if "eau" in kinds else "") + (
+                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="#53616d" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
+            what = " et ".join(x for x in ("point d'eau" if "eau" in kinds else "", "toilettes" if "wc" in kinds else "") if x)
+            out.append(f'<li style="left:{x:.1f}%"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">{icon}</svg><span{"" if lab else " class=sr"}>{"Départ" if km < .3 else "km " + fr(km)}</span><span class="sr"> : {what}, {sp(z)} m</span></li>')
+        h += f'<div class="frise"><span class="fb" aria-hidden="true">{bar}</span><ol>{"".join(out)}</ol></div>'
+        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="#53616d"/></svg>toilettes</span></p>'
+    eau = p["eau"]
+    if not eau:
+        note = "Aucun point d'eau connu sur la montée : remplis tes bidons avant de partir."
+    elif L - eau[-1][0] < 1:
+        note = f"De l'eau jusqu'au sommet ou presque : dernier point d'eau connu au km {fr(eau[-1][0])}."
+    else:
+        note = f"Dernier point d'eau connu au km {fr(eau[-1][0])} ({sp(eau[-1][1])} m), à {fr(L - eau[-1][0])} km du sommet."
+    h += f'<p class="last">{note}</p><p class="fh"><b>Ravito sur la route</b></p>'
+    if p["ravito"]:
+        h += '<ul class="rav">' + "".join(f'<li><b class="big">km {km}</b><span><b>{e(lieu)}</b> · {", ".join(t)}</span></li>' if lieu else f'<li><b class="big">km {km}</b><span>{"<b>Au sommet</b> · " if km >= L - 1.5 else ""}{", ".join(t)}</span></li>' for km, lieu, t in p["ravito"]) + "</ul>"
+    else:
+        h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
+    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; commerces : Overture Maps{" ; ouverture de la route : Wikipédia" if route else ""}. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+
+
+def tour_html(t, y):
+    """Encart Tour de France et Tour Femmes, relevé sur Wikipédia ; une donnée absente n'est pas affichée."""
+    if not t:
+        return ""
+
+    def prog(p, nom):
+        if not p or p["date"] < y:
+            return ""
+        return (f'<p class="prog" data-fin="{p["date"]}"><b>Au programme du {nom} {p["annee"]} : {p["etape"]}<sup>e</sup> étape, {jour(p["date"])}</b>'
+                f'<small>{e(p["parcours"])}{" · arrivée au sommet" if p["arrivee"] else ""} · <a href="{e(p["source"])}">Source</a></small></p>')
+
+    def who(w):
+        return f'{e(w[1])} <span>({w[0]})</span>'
+
+    rows = [("Premier passage", t.get("premier")), ("Passages", t.get("passages")),
+            ("Dernier en tête au sommet", t.get("dernier") and who(t["dernier"])),
+            ("Dernier Français en tête", "aucun à ce jour" if t.get("francais") is False else t.get("francais") and who(t["francais"]))]
+    h = '<section class="card box tour" aria-labelledby="tdf"><h2 id="tdf" class="big">Dans le Tour de France</h2>' + prog(t.get("programme"), "Tour")
+    h += "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows if b) + "</dl>"
+    h += f'<p class="src"><a href="{e(t["source"])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
+    f = t.get("femmes")
+    if f:
+        ps = f.get("passages") or []
+        h += "<h3>Au Tour de France Femmes</h3>" + prog(f.get("programme"), "Tour Femmes")
+        if ps:
+            h += "<dl>" + "".join(f'<div><dt>{"Victoire au sommet" if p[2] else "En tête au sommet"} en {p[0]}</dt><dd>{e(p[1])}</dd></div>' for p in ps) + "</dl>"
+            h += f'<p class="src"><a href="{e(ps[-1][3])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
+    return h + "</section>"
+
+
+def col_page(c, cols, tours, depmap, today, P, X):
+    mid, vs = slug(c["massif"]), c["versants"]
+    d0 = deps(c)[0]
+    crumbs = [("Les cols", "/cols/"), (c["massif"], f"/cols/{mid}/")]
+    if (c["massif"], d0) in depmap:
+        crumbs.append((d0, f"/cols/{mid}/{slug(d0)}/"))
+    crumbs.append((c["nom"], f"/cols/{url(c)}/"))
+    t, x = tours[c["id"]], X[c["id"]]
+    route = x.get("route")
+    n = len(vs)
+    tags = [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
+    body = [f'<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<div class="hero-in">',
+            f'<div class="borne"><h1 class="big">{e(c["nom"])}</h1><p class="big">{sp(c["altitude"])} m</p><small>{e(c["departement"])}</small></div>',
+            f'<div class="intro"><p class="lede">{e(c["resume"])}</p><ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in tags) + "</ul></div></div></div></section>"]
+    body.append(f'<main class="w" data-id="{url(c)}" data-n="{e(c["nom"])}" data-a="{c["altitude"]}">')
+    vid = lambda v: v["id"][len(c["id"]) + 1:] if v["id"].startswith(c["id"] + "-") else v["id"]
+    if n > 1:
+        body.append('<section aria-labelledby="choix"><h2 id="choix" class="lab">Choisis ton versant</h2><nav class="tabs" aria-label="Versants">' + "".join(
+            f'<a href="#{vid(v)}" aria-current="{'true' if v is vs[0] else 'false'}"><b class="big">Depuis {e(v["depart"])}</b><span>{fr(v["longueur"])} km · {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span></a>' for v in vs) + "</nav></section>")
+    body.append('<div class="lay"><div class="main">')
+    starts = []
+    for v in vs:
+        k = v["pentesKm"]
+        hard = max(k)
+        steep = sum(g >= 8 for g in k)
+        figs = [(f"{fr(v['longueur'])} km", "longueur"), (f"{fr(v['pente'])} %", "pente moy."), (f"{sp(v['denivele'])} m", "D+"), (f"{fr(hard)} %", "pire km")]
+        phrase = (f"Départ de {e(v['depart'])} à {sp(v['altitudeDepart'])} m, arrivée au sommet à {sp(c['altitude'])} m. "
+                  f"Le kilomètre le plus dur est le {nth(k.index(hard) + 1)}, à {fr(hard)} %"
+                  + (f", et {steep} kilomètre{'s' if steep > 1 else ''} sur {len(k)} {'sont' if steep > 1 else 'est'} à 8 % ou plus." if steep else ", et aucun n'atteint 8 %.")
+                  + f" Difficulté : {LVL[lvl(c, v)].lower()}.")
+        fv = json.loads((ROOT / "data/versants" / f"{v['id']}.json").read_text())
+        bb, a0, a1 = fv["carte"]["bb"], fv["trace"][0], fv["trace"][-1]
+        starts.append([round(a0[1], 4), round(a0[0], 4), v["altitudeDepart"]])
+        r = math.pi / 180
+        cap = (math.atan2(math.sin((a1[0] - a0[0]) * r) * math.cos(a1[1] * r), math.cos(a0[1] * r) * math.sin(a1[1] * r) - math.sin(a0[1] * r) * math.cos(a1[1] * r) * math.cos((a1[0] - a0[0]) * r)) / r + 360) % 360
+        kx = math.cos((bb[1] + bb[3]) / 2 * math.pi / 180)
+        sc = 1000 / max((bb[2] - bb[0]) * kx, bb[3] - bb[1])
+        vb = f"0 0 {(bb[2] - bb[0]) * kx * sc:.0f} {(bb[3] - bb[1]) * sc:.0f}"
+        resume = f"{fr(v['longueur'])} km à {fr(v['pente'])} %, {v['denivele']} m D+"
+        body.append(f"""<article class="card v{' on' if v is vs[0] else ''}" id="{vid(v)}" data-id="{v['id']}" data-s="{e(v['depart'])}" data-l="{v['longueur']}" data-k="{json.dumps(k)}" data-f="{resume}" data-z0="{v['altitudeDepart']}" data-cap="{cap:.0f}">
+<div class="vh"><h2 class="big">{e(c['nom'])} depuis {e(v['depart'])}</h2><div class="figs">""" + "".join(f'<div><b class="big">{a}</b><span>{b}</span></div>' for a, b in figs) + f"""</div><p>{phrase}</p></div>
+<div class="vb"><svg class="map" viewBox="{vb}" role="img" aria-label="Carte du tracé de la montée depuis {e(v['depart'])}, colorée selon la pente"></svg>
+<p class="read" aria-hidden="true"><span>Fais glisser ton doigt ou ta souris sur le profil pour suivre la montée sur la carte.</span></p>
+<svg class="fprof" tabindex="0" role="slider" aria-label="Position sur la montée" aria-valuemin="0" aria-valuemax="{v['longueur']}" aria-valuenow="0"></svg>
+{LEG}<p class="nojs">La carte et le profil s'affichent avec JavaScript.</p></div>
+<details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
+<div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
+<p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
+{prat_html(c, v, P, a0, route)}
+</article>""")
+    pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
+    body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
+<h2 id="mt" class="big">Radio Tour : la météo</h2><p class="sub">Du pied au sommet, sur 7 jours</p>
+{f'<p class="hs" data-mois="{route["ferme"][0]},{route["ferme"][1]}" hidden><b>Hors saison.</b> La route est en général fermée de {route["texte"].split("(")[1].rstrip(")")}. Vérifie son ouverture avant de partir.</p>' if route and "ferme" in route else ""}
+<div class="mbody"><p class="nojs">La météo s'affiche avec JavaScript.</p></div>
+<p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
+</section>""")
+    body.append('</div><div class="side">' + tour_html(t, today))
+    body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p><p class="src"><a href="{e(c["source"])}">Source : Wikipédia</a></p></section></div></div>')
+    if n > 1:
+        body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
+                    + "".join(f'<tr><th scope="row"><a href="#{vid(v)}">{e(v["depart"])}</a></th><td>{fr(v["longueur"])} km</td><td>{fr(v["pente"])} %</td><td>{sp(v["denivele"])} m</td><td>{LVL[lvl(c, v)]}</td></tr>' for v in vs) + "</tbody></table></div></section>")
+    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"])
+                + f'<p class="src"><a href="{e(x["source"])}">Source : Wikipédia</a>, consulté en {X["_"]["consulte"]}. Texte rédigé par Le Col du jour.</p></section>')
+    near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
+    body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
+        f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])}</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
+                + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
+    body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
+    body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France, anecdote et présentation : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
+    title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
+    desc = f"{c['resume']} " + " ; ".join(f"depuis {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
+    if len(desc) > 160:
+        desc = f"{c['resume']} {n} versants mesurés kilomètre par kilomètre, avec carte, profil et trace GPX."
+    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js")
+
+
+def dp(pts, tol):
+    """Simplification de Douglas-Peucker d'une ligne en coordonnées planes."""
+    if len(pts) < 3:
+        return pts
+    (x0, y0), (x1, y1) = pts[0], pts[-1]
+    n = math.hypot(x1 - x0, y1 - y0)
+    d = [abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / n if n else math.hypot(x - x0, y - y0) for x, y in pts[1:-1]]
+    i = max(range(len(d)), key=d.__getitem__) + 1
+    if d[i - 1] <= tol:
+        return [pts[0], pts[-1]]
+    return dp(pts[:i + 1], tol)[:-1] + dp(pts[i:], tol)
+
+
+def carte(cols, FR, dep=None):
+    """Carte SVG des cols sur le fond des départements, cadrée sur les cols (toute la France pour la liste générale)."""
+    if len(cols) > 30:
+        bb = [-4.9, 42.3, 8.3, 51.1]
+    else:
+        lo, la = [c["lon"] for c in cols], [c["lat"] for c in cols]
+        bb = [min(lo), min(la), max(lo), max(la)]
+    k = math.cos(math.radians((bb[1] + bb[3]) / 2))
+    w, h = max((bb[2] - bb[0]) * k, .6), max(bb[3] - bb[1], .6)
+    w, h = max(w, h * .8), max(h, w * .55)  # ni trop étirée ni trop haute
+    cx, cy = (bb[0] + bb[2]) / 2 * k, (bb[1] + bb[3]) / 2
+    w, h = w * 1.25, h * 1.25
+    sc = 1000 / w
+    P = lambda lon, lat: ((lon * k - cx + w / 2) * sc, (cy + h / 2 - lat) * sc)
+    view = (cx - w / 2) / k, cy - h / 2, (cx + w / 2) / k, cy + h / 2
+    paths = []
+    for code, d in FR.items():
+        b = d["bb"]
+        if b[2] < view[0] or b[0] > view[2] or b[3] < view[1] or b[1] > view[3]:
+            continue
+        dd = ""
+        for r in d["p"]:
+            pts = dp([P(x, y) for x, y in r], 1.2)
+            if len(pts) < 4:
+                continue
+            q = [(round(x), round(y)) for x, y in pts]
+            dd += f"M{q[0][0]} {q[0][1]}" + "".join(f"l{x - a} {y - b}" for (a, b), (x, y) in zip(q, q[1:]) if (x, y) != (a, b)) + "z"
+        if dd:
+            paths.append(f'<path{" class=on" if d["nom"] == dep else ""} d="{dd}"><title>{e(d["nom"])}</title></path>')
+    pins = []
+    for c in sorted(cols, key=lambda c: -c["lat"]):
+        x, y = P(c["lon"], c["lat"])
+        pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle cx="{x:.0f}" cy="{y:.0f}" r="26" fill="transparent"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
+    return (f'<svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g></svg>'
+            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col.</p>')
+
+
+def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None):
+    year = min((p["annee"] for t in tours.values() if t for p in [t.get("programme"), (t.get("femmes") or {}).get("programme")] if p), default=None)
+    rows = []
+    for c in sorted(cols, key=lambda c: -c["altitude"]):
+        t = tours[c["id"]] or {}
+        hommes = (t.get("programme") or {}).get("annee") == year
+        femmes = ((t.get("femmes") or {}).get("programme") or {}).get("annee") == year
+        badge = "Tour" if hommes else "Tour Femmes" if femmes else ""
+        fl = sorted({str(lvl(c, v)) for v in c["versants"]}) + (["tour"] if badge else [])
+        q = norm(" ".join([c["nom"], c["departement"], c["massif"]] + [v["depart"] for v in c["versants"]]))
+        vl = "".join(
+            f'<span class="vl"><span><b style="color:var(--ink)">{e(v["depart"])}</b> {fr(v["longueur"])} km à {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span><i aria-hidden="true">'
+            + "".join(f'<i style="height:{max(12, min(100, g / 12 * 100)):.0f}%;background:{color(g)}"></i>' for g in v["pentesKm"]) + "</i></span>" for v in c["versants"])
+        rows.append(f'<li class="card" data-i="{c["id"]}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
+                    f'data-dur="{max(fiets(c, v) for v in c["versants"]):.2f}" data-pente="{max(v["pente"] for v in c["versants"])}" data-long="{max(v["longueur"] for v in c["versants"])}">'
+                    f'<a href="/cols/{url(c)}/"><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])}</b></span><span class="cb"><span><b class="big">{e(c["nom"])}</b>'
+                    + (f'<span class="badge">{badge} {year}</span>' if badge else "") + f'</span><span class="where">{e(c["massif"])} · {e(c["departement"])}</span>{vl}</span></a></li>')
+    nv = sum(len(c["versants"]) for c in cols)
+    # Navigation : massifs, puis départements du massif choisi
+    if massif:
+        subs = [(d, f"/cols/{slug(massif)}/{slug(d)}/", n) for (m, d), n in depmap.items() if m == massif]
+        nav = [("Tout le massif", f"/cols/{slug(massif)}/", sum(c["massif"] == massif for c in all_cols), dep is None)] + [(d, u, n, d == dep) for d, u, n in subs] if subs else []
+        top = [("Tous", "/cols/", len(all_cols), False)] + [(m, f"/cols/{slug(m)}/", sum(c["massif"] == m for c in all_cols), m == massif) for m in MASSIFS]
+    else:
+        nav = []
+        top = [("Tous", "/cols/", len(all_cols), True)] + [(m, f"/cols/{slug(m)}/", sum(c["massif"] == m for c in all_cols), False) for m in MASSIFS]
+    link = lambda x: f'<a href="{x[1]}"{" aria-current=page" if x[3] else ""}>{e(x[0])} <span>{x[2]}</span></a>'
+    fil = f'<nav class="row" aria-label="Massifs">{"".join(map(link, top))}</nav>'
+    if nav:
+        fil += f'<nav class="row" aria-label="Départements">{"".join(map(link, nav))}</nav>'
+    fil += '<div class="row js-only" role="group" aria-label="Difficulté et Tour">' + "".join(f'<button type="button" data-f="{i}" aria-pressed="false">{x}</button>' for i, x in enumerate(LVL))
+    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + "</div>"
+    body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
+<div class="intro"><p class="lede">{intro}</p>
+<label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
+<main class="w"><div class="fil">{fil}
+<div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label>
+<div class="seg js-only" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
+<div class="res"><div class="lst"><ul id="cols">{"".join(rows)}</ul>
+<div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
+<div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div>
+<p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
+<section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
+    desc = re.sub("<[^>]+>", "", intro)
+    return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js")
+
+
+def main():
+    data = json.loads((ROOT / "data/cols.json").read_text())
+    cols, today = data["cols"], date.today().isoformat()
+    P = json.loads((ROOT / "data/pratique.json").read_text())
+    X = json.loads((ROOT / "data/textes.json").read_text())
+    FR = json.loads((ROOT / "data/france.json").read_text())
+    assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
+    tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
+    urls = [url(c) for c in cols]
+    assert len(set(urls)) == len(urls) and not set(urls) & {slug(m) for m in MASSIFS}, "adresse de col en double ou en conflit avec un massif"
+    assert {c["massif"] for c in cols} <= set(MASSIFS), "massif inconnu : l'ajouter à DE"
+    depmap = {}
+    for m in MASSIFS:
+        for d in sorted({d for c in cols if c["massif"] == m for d in deps(c)}):
+            n = sum(c["massif"] == m and d in deps(c) for c in cols)
+            if n >= MIN_DEP:
+                depmap[(m, d)] = n
+    out = ROOT / "cols"
+    for p in out.iterdir():
+        if p.is_dir():
+            shutil.rmtree(p)
+    pages = {}
+    nv = sum(len(c["versants"]) for c in cols)
+    pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols",
+                                f"{len(cols)} cols de France et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif, ou cherche ta prochaine montée.",
+                                [("Les cols", "/cols/")], cols, cols, tours, depmap, FR)
+    for m in MASSIFS:
+        mc = [c for c in cols if c["massif"] == m]
+        if not mc:
+            continue
+        alts = [c["altitude"] for c in mc]
+        intro = f"{len(mc)} col{'s' if len(mc) > 1 else ''} {DE[m]} mesuré{'s' if len(mc) > 1 else ''} kilomètre par kilomètre" + (f", de {sp(min(alts))} à {sp(max(alts))} m d'altitude." if len(mc) > 1 else f", à {sp(alts[0])} m d'altitude.")
+        pages[f"/cols/{slug(m)}/"] = list_page(f"/cols/{slug(m)}/", f"Les cols {DE[m]} : profils, pentes et GPX | Le Col du jour", f"Les cols {DE[m]}", intro,
+                                               [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/")], mc, cols, tours, depmap, FR, massif=m)
+        for (mm, d), n in depmap.items():
+            if mm != m:
+                continue
+            dc = [c for c in mc if d in deps(c)]
+            alts = [c["altitude"] for c in dc]
+            assert d in DEP, f"préposition du département {d} à ajouter à DEP"
+            label = DEP[d] + d
+            pages[f"/cols/{slug(m)}/{slug(d)}/"] = list_page(f"/cols/{slug(m)}/{slug(d)}/", f"Les cols {label} : profils, pentes et GPX | Le Col du jour", f"Les cols {label}",
+                                                             f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
+                                                             [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, FR, massif=m, dep=d)
+    for c in cols:
+        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X)
+    for p, html in pages.items():
+        f = ROOT / p.strip("/") / "index.html"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(html)
+    urls = ["/"] + list(pages) + ["/mentions-legales.html"]
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{data['miseAJour']}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    print(f"{len(pages)} pages générées")
+
+
+if __name__ == "__main__":
+    main()
