@@ -1319,5 +1319,133 @@
    "Le Tour y passe de temps à autre : Jesús Aranzabal en tête en 1967, puis Sylvain Chavanel en 2009, Joaquim Rodríguez en 2014 et Felix Gall en 2023. Une montée discrète, toute en forêt, qui sait se faire oublier entre deux sommets plus célèbres."
   ],
   "source": "https://fr.wikipedia.org/wiki/Col_du_Platzerwasel"
+ },
+ "ax3domaines": {
+  "titre": "Ax 3 Domaines, le balcon de la Haute-Ariège",
+  "p": [
+   "Au-dessus d'Ax-les-Thermes, la station s'est installée sur le plateau du Bonascre, vers 1 400 m, d'où l'on embrasse les sommets de la Haute-Ariège. La route y grimpe sans détour depuis la ville thermale, dans une forêt qui ne laisse guère de répit.",
+   "Le Tour y a fait plusieurs arrivées. Christophe Riblon y a offert une victoire française en 2010, et Christopher Froome y a frappé fort en 2013, lors de la première étape pyrénéenne, pour s'emparer du maillot jaune."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Ax_3_Domaines"
+ },
+ "toussuire": {
+  "titre": "La Toussuire, la station de l'Arvan",
+  "p": [
+   "Posée sur les hauteurs de Fontcouverte, face aux sommets de la Maurienne, La Toussuire a vu passer ses premiers skieurs dès 1923. Elle fait aujourd'hui partie des Sybelles, avec Le Corbier voisin, et se rejoint par la D78 en lacets au-dessus de l'Arvan.",
+   "La montée part de Saint-Jean-de-Maurienne, partage quelques kilomètres avec la route de la Croix de Fer, puis bifurque vers Fontcouverte. En 2012, Pierre Rolland y a gagné en échappée, et Thibaut Pinot y a établi le record de l'ascension."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Toussuire"
+ },
+ "forclazmontmin": {
+  "titre": "La Forclaz de Montmin, le belvédère du lac d'Annecy",
+  "p": [
+   "Entre Talloires et le vallon de Montmin, ce col de 1 147 m offre l'une des plus belles vues sur le lac d'Annecy, avec les alpages de la Tournette en toile de fond. Les parapentistes le connaissent par cœur : la coupe du monde de distance y a posé ses voiles à plusieurs reprises.",
+   "Côté lac, la route s'élève depuis Talloires en lacets serrés et pentus, sur un peu plus de 8 km. Le Tour l'emprunte régulièrement : Thomas De Gendt en 2016 puis Alexey Lutsenko en 2023 y ont basculé en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Forclaz_(Talloires-Montmin)"
+ },
+ "markstein": {
+  "titre": "Le Markstein, sur la route des Crêtes",
+  "p": [
+   "Perché entre 1 040 et 1 265 m, le Markstein domine la plaine de Mulhouse depuis la route des Crêtes, entre le Florival et la vallée de la Thur. Ski de fond l'hiver, luge sur rails l'été, motards en procession aux beaux jours : le site vit toute l'année.",
+   "Le Tour l'a escaladé par l'est en 2014, quand Tony Martin y est passé seul avant de filer vers la victoire à Mulhouse. La station a depuis accueilli des arrivées, et Tadej Pogačar s'y est imposé."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Le_Markstein"
+ },
+ "avoriaz": {
+  "titre": "Avoriaz, la station-sculpture du Chablais",
+  "p": [
+   "Au-dessus de Morzine, Avoriaz a surgi dans les années 1960 avec ses immeubles habillés de bois qui épousent la falaise. Les rennes importés de Finlande aux débuts de la station ont même fini sur son blason.",
+   "La D338 y monte depuis Morzine avec une régularité de métronome, autour de 7 % sur une douzaine de kilomètres. En 2010, pour la première étape de montagne du Tour, Andy Schleck y a remporté l'étape."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Avoriaz"
+ },
+ "courchevel": {
+  "titre": "Courchevel, la longue route de Bozel",
+  "p": [
+   "Au cœur de la Vanoise, Courchevel est devenue l'une des stations les plus huppées des Alpes, alors que la route n'y est montée qu'en 1948. Elle s'étage en plusieurs villages, de Saint-Bon à Courchevel 1850.",
+   "Depuis Moûtiers, la montée dépasse les 20 km : un premier tronçon roulant vers Bozel, une petite descente, puis une longue ascension sans faiblir. En 2005, Alejandro Valverde y a devancé Lance Armstrong au sprint."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Courchevel"
+ },
+ "risoul": {
+  "titre": "Risoul, des lacets au-dessus de Guillestre",
+  "p": [
+   "Face au Queyras, Risoul 1850 a redonné vie à un vieux village de montagne qui se dépeuplait. La station forme avec Vars le domaine de la Forêt Blanche, et ses télésièges offrent une vue jusqu'au lac de Serre-Ponçon.",
+   "La route part de Guillestre, attaque par une rampe sèche puis enchaîne les épingles sur une pente assez régulière, une borne annonçant chaque kilomètre. En 2014, le Polonais Rafał Majka y a gagné l'étape."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Risoul"
+ },
+ "pratdalbis": {
+  "titre": "Le Prat d'Albis, la prairie qui domine Foix",
+  "p": [
+   "Ce plateau d'alpage culmine vers 1 200 m juste au-dessus de Foix, avec vue sur le Plantaurel et les hauts sommets pyrénéens. Pendant la guerre, la Résistance ariégeoise y recevait des parachutages.",
+   "La D421 y grimpe en serpentant sur une douzaine de kilomètres, avec quelques passages bien raides. Le Tour l'a découvert en 2019, et c'est Simon Yates qui y a levé les bras."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Prat_d%27Albis"
+ },
+ "chaussy": {
+  "titre": "Le Chaussy, un col d'alpage au-dessus de la Maurienne",
+  "p": [
+   "Entre la pointe de l'Armélaz et le crêt Lognan, le col du Chaussy relie Montpascal à Montaimont, au-dessus de la Maurienne. Une chapelle de 1707 veille sur l'alpage, et un foyer nordique y accueille les skieurs l'hiver.",
+   "Depuis Hermillon, la montée enchaîne près de 15 km de lacets, dont ceux, spectaculaires, du côté de Montvernier. Le Tour l'a placée dès le départ d'une étape alpine en 2015, et Joaquim Rodríguez y est passé en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Chaussy"
+ },
+ "revard": {
+  "titre": "Le Revard, le balcon d'Aix-les-Bains",
+  "p": [
+   "Au nord des Bauges, le mont Revard domine Aix-les-Bains et le lac du Bourget. La station thermale y a longtemps envoyé ses curistes prendre l'air, et son plateau accueille aujourd'hui le plus grand domaine de ski nordique de France.",
+   "Par le sud, depuis Saint-Jean-d'Arvey, la route s'élève sur plus de 15 km vers La Féclaz puis le Revard. Au Tour 2013, à la veille de l'arrivée à Paris, Jens Voigt y est passé en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Mont_Revard"
+ },
+ "rosiere": {
+  "titre": "La Rosière, en balcon sous le Petit-Saint-Bernard",
+  "p": [
+   "Exposée plein sud à 1 850 m, La Rosière est la dernière station avant le col du Petit-Saint-Bernard et l'Italie, avec laquelle elle partage son domaine skiable. L'hiver, la route s'arrête là.",
+   "Depuis Séez, la montée enchaîne les lacets de la route du col sur plus de 14 km. En 2018, Geraint Thomas y a gagné avec le maillot jaune sur les épaules, en route vers sa victoire finale."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Rosi%C3%A8re_(Montvalezan)"
+ },
+ "nore": {
+  "titre": "Le pic de Nore, le petit Ventoux de la montagne Noire",
+  "p": [
+   "Point culminant de la montagne Noire, le pic de Nore se dresse entre le Tarn et l'Aude. Le vent y souffle fort, la forêt s'arrête avant le sommet et un grand émetteur le coiffe : de quoi lui valoir le surnom de « petit Ventoux ».",
+   "Depuis Mazamet, la route grimpe par la forêt du Triby. Longtemps juge de paix du Critérium international, il a attendu 2018 pour découvrir le Tour, avec Rafał Majka en tête au sommet."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Pic_de_Nore"
+ },
+ "peyrataillade": {
+  "titre": "Peyra Taillade et le mur de Saint-Bérain",
+  "p": [
+   "Sur le plateau du Devès, à l'ouest du Puy-en-Velay, ce col de Haute-Loire se gagne depuis les gorges de l'Allier. On l'appelle aussi col de Pierre Taillée.",
+   "Sa montée cache un passage redoutable : le « mur de Saint-Bérain », plus d'un kilomètre autour de 14 %, avec des pointes à plus de 20 %. Pour sa première au Tour, en 2017, Warren Barguil y est passé en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Peyra_Taillade"
+ },
+ "laffrey": {
+  "titre": "La rampe de Laffrey, sur la route Napoléon",
+  "p": [
+   "Entre Vizille et le plateau de la Matheysine, ce tronçon de la route Napoléon est connu pour sa pente sévère, et tristement pour les accidents de cars survenus dans la descente. Jusque dans les années 1970, Berliet y testait ses camions.",
+   "Prise dans le sens de la montée, depuis la Romanche, la rampe aligne un peu plus de 7 km sans replat jusqu'au village de Laffrey. Le Tour et le Critérium du Dauphiné l'ont empruntée à plusieurs reprises."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Rampe_de_Laffrey"
+ },
+ "chevreres": {
+  "titre": "Les Chevrères, le raidillon des Vosges saônoises",
+  "p": [
+   "Dans la forêt entre Servance-Miellin et Plancher-les-Mines, le col des Chevrères relie la vallée de l'Ognon à celle du Rahin, à deux pas de la Planche des Belles Filles.",
+   "Sa montée depuis Miellin est courte mais féroce, autour de 9,5 % sur 3,5 km. En 2019, Giulio Ciccone y est passé en tête avant de s'emparer du maillot jaune à la Planche des Belles Filles."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_des_Chevr%C3%A8res"
+ },
+ "cucheron": {
+  "titre": "Le Grand Cucheron, entre Maurienne et vallée des Huiles",
+  "p": [
+   "Au nord de Belledonne, dans la chaîne des Hurtières, le Grand Cucheron fait passer de la Maurienne à la vallée des Huiles, avec vue sur le massif de la Lauzière. Son petit frère, le Petit Cucheron, se cache juste au nord.",
+   "Le Tour le fréquente depuis 1972, quand Eddy Merckx l'a franchi en tête. Longtemps rangé en 2e catégorie, il est passé en 1re en 2012, Robert Kišerlovski basculant en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Grand_Cucheron"
  }
 }
