@@ -17,8 +17,9 @@ const track = (name, data) => window.umami?.track(name, data);
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
    ci identifiant, n nom, a altitude, m massif, x secteur, d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
-   Versant : id fichier de sa fiche, s départ, l longueur (km), p pente moyenne (%), dp D+ (m), z0 altitude de départ, k pentes kilomètre par kilomètre. */
-const toGame = data => data.cols.map(c => ({
+   Versant : id fichier de sa fiche, s départ, l longueur (km), p pente moyenne (%), dp D+ (m), z0 altitude de départ, k pentes kilomètre par kilomètre.
+   Un col marqué "jeu": false (Bretagne…) a sa page dans « Les cols » mais n'est jamais tiré. */
+const toGame = data => data.cols.filter(c => c.jeu !== false).map(c => ({
   ci: c.id, n: c.nom, a: c.altitude, m: c.massif, x: c.secteur, d: c.departement, la: c.lat, lo: c.lon,
   t: c.resume, h: c.anecdote, src: c.source,
   v: c.versants.map(v => ({id: v.id, s: v.depart, l: v.longueur, p: v.pente, dp: v.denivele, z0: v.altitudeDepart, k: v.pentesKm}))
