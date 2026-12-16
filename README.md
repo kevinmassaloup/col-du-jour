@@ -5,7 +5,9 @@ Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France 
 Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur https://lecoldujour.fr/.
 
 - `index.html` (styles intégrés) et `app.js` : le jeu
-- `data/cols.json` : les cols et leurs versants
+- `data/cols.json` : les cols et leurs versants ; `data/versants/` : tracé et carte de chaque versant
+- `cols/` : l'onglet « Les cols » (liste, pages massif et département, une page par col), en HTML écrit d'avance pour Google ; `cols/col.js` et `cols/liste.js` pour la carte, le profil, le GPX et les filtres
+- `outils/pages.py` : génère `cols/` et `sitemap.xml` à partir des données. À relancer après chaque changement de `data/` : `python3 outils/pages.py`
 - `mentions-legales.html` : éditeur, hébergeur, données et sources
 - `fonts/` : Barlow et Barlow Condensed (SIL Open Font License 1.1)
 
