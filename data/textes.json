@@ -1016,6 +1016,102 @@
   ],
   "source": "https://fr.wikipedia.org/wiki/Col_de_Trévézel"
  },
+ "plagne": {
+  "titre": "La Plagne, vingt et un virages vers les sommets de Tarentaise",
+  "p": [
+   "Sortie de terre au début des années 1960 sur les pentes nord de la Vanoise, La Plagne est une station « intégrée » qui s'est éclatée en une dizaine de villages, de Plagne Centre à Belle Plagne. Depuis Aime, la D221 y grimpe en enchaînant vingt et un virages, chacun baptisé d'un nom.",
+   "La station a reçu des épreuves des Jeux de 1992, et le Tour y a signé quelques arrivées de légende : Laurent Fignon s'y est imposé deux fois, Alex Zülle y a mis plus de deux minutes à Miguel Indurain. Une montée longue et régulière, où le rythme compte plus que les à-coups."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Plagne"
+ },
+ "glieres": {
+  "titre": "Les Glières, un plateau chargé d'histoire",
+  "p": [
+   "Perché dans le massif des Bornes, à près de 1 450 m, le plateau des Glières est un vaste val d'alpages encadré par la montagne des Auges et celle des Frêtes. Il reste attaché aux maquisards de l'hiver 1944, dont le monument national de la Résistance garde la mémoire.",
+   "Depuis Le Petit-Bornand, la route grimpe sec, avec plusieurs kilomètres autour de 9 % avant de déboucher sur le plateau. Là-haut, le goudron s'arrête et un chemin de terre traverse les prairies : le Tour s'y est aventuré, et Julian Alaphilippe y a basculé en tête avant de s'imposer au Grand-Bornand."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_des_Gli%C3%A8res"
+ },
+ "valthorens": {
+  "titre": "Val Thorens, tout au bout des Belleville",
+  "p": [
+   "Bâtie à partir de 1969 au fond de la vallée des Belleville, Val Thorens revendique le titre de station la plus haute d'Europe, avec un village posé vers 2 300 m. Autour, la cime Caron, l'aiguille de Péclet et des glaciers ferment le cirque.",
+   "Pour y arriver depuis Moûtiers, il faut avaler plus de 30 kilomètres de montée, sans vrai répit mais sans mur non plus. Le Tour y a vu Nelson Rodríguez gagner au sprint en 1994, puis Vincenzo Nibali s'y imposer seul vingt-cinq ans plus tard."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Val_Thorens"
+ },
+ "montduchat": {
+  "titre": "Le mont du Chat, la griffe du Jura sur le lac du Bourget",
+  "p": [
+   "Dernière grande crête du Jura avant les Alpes, le mont du Chat domine le lac du Bourget de plus de 1 200 m. Son nom intrigue : les chroniqueurs du Moyen Âge parlaient d'un énorme chat qui terrorisait les voyageurs, jusqu'à ce que le roi Arthur en vienne à bout. La route du sommet date de 1965, ouverte pour l'émetteur qui coiffe toujours le signal.",
+   "Côté ouest, la pente ne pardonne rien : près de 9 km à 10 % de moyenne, sans le moindre palier. Le Tour l'a découverte en 2017, avec Warren Barguil en tête au sommet."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Signal_du_Mont_du_Chat"
+ },
+ "chamrousse": {
+  "titre": "Chamrousse, le balcon olympique de Grenoble",
+  "p": [
+   "Au bout de la chaîne de Belledonne, juste au-dessus de Grenoble, Chamrousse a accueilli le ski alpin des Jeux de 1968 et se présente comme le berceau du ski en France. Commune depuis 1989 seulement, elle étale ses pistes entre 1 400 et 2 250 m.",
+   "Depuis Uriage, la route s'élève dans la forêt pendant près de 20 km, sur une pente constante autour de 7 %. Le Tour y est venu deux fois en arrivée, pour un contre-la-montre en 2001 et pour une victoire en solitaire de Vincenzo Nibali en 2014, l'année de son maillot jaune final."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Chamrousse"
+ },
+ "semnoz": {
+  "titre": "Le Semnoz, la montagne des Annéciens",
+  "p": [
+   "Longue crête de 16 km au nord des Bauges, le Semnoz plonge directement sur Annecy, qui l'appelle « la montagne aux Annéciens ». Protégé de toute construction depuis les années 1970, il offre depuis le crêt de Châtillon un panorama qui va du mont Blanc aux lacs d'Annecy et du Bourget.",
+   "Par Quintal, la route grimpe presque jusqu'au sommet sur plus de 11 km, avec des passages bien raides dans la forêt. En 2013, pour le centième Tour, Nairo Quintana y a remporté l'avant-dernière étape."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Le_Semnoz"
+ },
+ "montcenis": {
+  "titre": "Le Mont-Cenis, la vieille porte vers l'Italie",
+  "p": [
+   "Entre la Maurienne et le val de Suse, le Mont-Cenis est l'un des grands passages historiques des Alpes. Frontière jusqu'en 1947, il est aujourd'hui entièrement français, et son sommet ne bascule pas tout de suite : il s'ouvre sur un large plateau occupé par le lac de barrage.",
+   "Depuis Lanslebourg, les lacets s'enchaînent sur une dizaine de kilomètres à une pente régulière. Le Tour l'a franchi à plusieurs époques, de Pierre Tacca à Dimitri Konyshev, et l'a classé hors catégorie à son dernier passage."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Mont-Cenis"
+ },
+ "ruchere": {
+  "titre": "La Ruchère, la petite station du grand contre-la-montre",
+  "p": [
+   "Ancienne commune rattachée à Saint-Christophe-sur-Guiers à la Révolution, La Ruchère s'étire en lacets sur l'arête ouest de la Chartreuse, entre son église et un centre de ski nordique sous le Petit Som.",
+   "En 1984, le Tour y a organisé un contre-la-montre en côte depuis Les Échelles, remporté par Laurent Fignon. Classée hors catégorie, la montée reste la moins haute jamais rangée à ce niveau dans l'histoire de la course."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Ruch%C3%A8re"
+ },
+ "pierrestmartin": {
+  "titre": "La Pierre Saint-Martin, au balcon des Pyrénées basques",
+  "p": [
+   "Sur la commune d'Arette, au fond de la vallée de Barétous, La Pierre Saint-Martin est une station familiale nichée dans les pins, avec vue sur la chaîne et, par temps clair, sur l'océan.",
+   "La route partage son pied avec celle du col du Soudet, puis file vers la station sur plus de 15 km. Le Tour n'y est arrivé qu'une fois, en 2015, pour une victoire de Christopher Froome."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Pierre_Saint-Martin"
+ },
+ "agnel": {
+  "titre": "Le col Agnel, sur le toit du Queyras",
+  "p": [
+   "Avec ses quelque 2 744 m, le col Agnel est le deuxième col routier des Alpes françaises, juste derrière l'Iseran. Il relie le Queyras au Piémont, entre le Pain de Sucre et la Punta dell'Alp, face aux Écrins et à la Meije.",
+   "Côté français, la route part de Ville-Vieille, passe Molines et s'élève sur plus de 20 km. Le Tour l'a découvert en 2008 presque par hasard : un risque sismique sur le col de Larche a fait changer le parcours trois mois avant le départ."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_Agnel"
+ },
+ "larrau": {
+  "titre": "Le port de Larrau, la porte de la Navarre",
+  "p": [
+   "Au bout de la Soule, le port de Larrau marque la frontière entre les Pyrénées-Atlantiques et la Navarre. Côté espagnol, la descente vers Ochagavia est douce ; côté français, c'est une autre histoire.",
+   "Les derniers kilomètres alignent de longues sections à 10 % jusqu'au sommet. Le Tour y est passé pour la première fois en 1996, Richard Virenque en tête avec son maillot à pois, puis en 2007, quand Mauricio Soler y a pris la tête du classement de la montagne."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Port_de_Larrau"
+ },
+ "lombarde": {
+  "titre": "La Lombarde, la longue route vers le Piémont",
+  "p": [
+   "Au-dessus de la station d'Isola 2000, le col de la Lombarde relie la vallée de la Tinée à celle de la Stura, en Italie. Le haut du val de Chastillon était italien jusqu'en 1947 : la route française n'a été construite qu'après le rattachement.",
+   "Depuis Isola, la montée dépasse les 20 km, avec une pente soutenue et quelques rampes qui frôlent les 10 %. Le Tour l'a franchie une fois, en 2008, et c'est l'Allemand Stefan Schumacher qui a basculé en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Lombarde"
+ },
  "romme": {
   "titre": "Romme, le raccourci qui pique",
   "p": [
