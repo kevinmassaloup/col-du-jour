@@ -153,10 +153,14 @@ function start(C) {
     const IN = {"Alpes du Nord": "dans les Alpes du Nord", "Alpes du Sud": "dans les Alpes du Sud", Jura: "dans le Jura", "Massif central": "dans le Massif central", Provence: "en Provence", "Pyrénées": "dans les Pyrénées", Vosges: "dans les Vosges"};
     const gm = g.filter(c => !c.out), ok = gm.find(c => c.m === T.m), nr = gm.find(c => alpes(c.m) && alpes(T.m));
     const out = [...new Set(gm.filter(c => c.m !== T.m && !(alpes(c.m) && alpes(T.m))).map(c => c.m))];
-    const mz = ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${out.map(m => esc(IN[m] || "dans le massif " + m)).join(",<br>ni ")}</b>` : "<b>aucun indice</b>";
+    /* Indices débloqués (massif après 2 essais, département après 3, départ après 5) : affichés comme acquis */
+    const miss = D.g.length;
+    const mz = miss >= 2 ? `<b class="hit">${esc(T.x)} ✓</b>` : ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${out.map(m => esc(IN[m] || "dans le massif " + m)).join(",<br>ni ")}</b>` : "<b>aucun indice</b>";
     const near = g.filter(c => c.la != null).map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}${row("Longueur", range("l", 4, 32, "km", 1))}${row("Pente moyenne", range("p", 3, 11, "%", 1))}
  <div class="kl"><span>Massif</span>${mz}</div>
+ ${miss >= 3 ? `<div class="kl"><span>Département</span><b class="hit">${esc(T.d)} ✓</b></div>` : ""}
+ ${miss >= 5 ? `<div class="kl"><span>Départ</span><b class="hit">${esc(T.s)} ✓</b></div>` : ""}
  ${near ? `<div class="kl"><span>Où ?</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>` : ""}`;
   };
 
