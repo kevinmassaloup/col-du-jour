@@ -62,6 +62,7 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 /* Col du jour */
 #daily .col{display:grid;gap:16px;padding-top:4px;padding-bottom:28px}
 .prof{background:var(--card);border-radius:18px;padding:12px 12px 4px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.prof .ask{margin:0;padding:2px 2px 0;font-size:15px;font-weight:600;color:var(--soft)}
 .prof svg{display:block;width:100%;height:clamp(190px,44vw,270px)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft);padding:6px 2px 8px}
 .legend span{white-space:nowrap}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -258,6 +259,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
 <section id="daily">
   <div class="col">
     <div class="prof">
+      <p class="ask">Devine le col à partir de son profil</p>
       <svg id="svg" role="img" aria-label="Profil altimétrique du col mystère, pente par kilomètre"></svg>
       <div class="legend">
         <span style="--c:#4aa3e0">&lt; 4 %</span><span style="--c:#f2c200">4 à 6 %</span><span style="--c:#f07a1a">6 à 8 %</span><span style="--c:#d8261c">8 à 10 %</span><span style="--c:var(--g10)">&gt; 10 %</span>
