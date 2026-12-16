@@ -725,5 +725,195 @@
    "C'est un haut lieu du cyclisme auvergnat, très fréquenté l'été. Depuis Mont-Dore, la montée est régulière et ombragée jusqu'au dernier kilomètre. Un télésiège y montait au puy de la Tache dès 1963 ; démonté dans les années 1990, il a laissé quelques bâtiments, dont un cabanon sur le parking du col."
   ],
   "source": "https://fr.wikipedia.org/wiki/Col_de_la_Croix-Morand"
+ },
+ "griffoul": {
+  "titre": "La Griffoul, le col au faux panneau",
+  "p": [
+   "À une trentaine de kilomètres à l'ouest de Saint-Flour, le col de la Griffoul (ou Grifoul) relie la vallée de Brezons à celle de l'Épie. C'est le quatrième col routier du Cantal par l'altitude, mais avec une petite ruse : le vrai point haut de la route se trouve un peu plus loin, à un col sans nom, d'où l'altitude affichée sur le panneau.",
+   "Chaque mois d'août, l'Étape Sanfloraine y fait passer ses cyclistes. Le Tour l'a découvert en 1975 sous un autre nom, « col du Plomb du Cantal », avec Eddy Merckx en tête. Au col, un chemin mène au buron de la Combe de la Saure, ouvert l'été, et au puy Gerbel, qui regarde le cirque de Grandval."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Griffoul"
+ },
+ "pratdebouc": {
+  "titre": "Prat-de-Bouc, le pré du Plomb du Cantal",
+  "p": [
+   "À l'est du Plomb du Cantal, le col de Prat-de-Bouc se monte par Murat et Albepierre-Bredons au nord, ou par Paulhac, Cézens et le col de la Griffoul au sud. Son nom se traduit volontiers par « pré de bouc », mais les spécialistes y lisent plutôt un « pré boisé » : le bouc, ici, serait un vieux mot pour le bois.",
+   "L'hiver, c'est une porte d'entrée de la station du Lioran, avec ses propres remontées vers le Plomb du Cantal et un domaine de ski nordique. L'été, place à la randonnée, au VTT, au trail et à l'escalade sur les rochers des alentours."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Prat-de-Bouc"
+ },
+ "perthus": {
+  "titre": "Le col du Perthus, le raccourci des monts du Cantal",
+  "p": [
+   "Dans le parc naturel régional des volcans d'Auvergne, le col du Perthus (ou Pertus) fait passer de la vallée de la Jordanne, à Mandailles, à celle de la Cère, à Saint-Jacques-des-Blats. Il se faufile à 1 309 m entre l'Élancèze et le puy de l'Usclade, et le GR 400 y passe.",
+   "Sa route, la D 317, est récente : jusqu'en 1979, ce n'était qu'un chemin vicinal entre les villages de Larmandie et de Fournol. Côté Mandailles, la montée est courte mais sèche, près de 8 % de moyenne sur un peu plus de 4 km. Le Tour l'a découvert en 2011, avec le Néerlandais Johnny Hoogerland en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Perthus_%28Massif_central%29"
+ },
+ "fontdecere": {
+  "titre": "Font-de-Cère, là où naît la Cère",
+  "p": [
+   "Entre le puy de Massebœuf et le puy Griou, le col de Font-de-Cère fait basculer de la vallée de l'Alagnon à celle de la Cère, qui prend sa source juste là : en auvergnat, Fònt de Cera, ce sont « les sources de la Cère ».",
+   "Avant le tunnel du Lioran, ouvert en 1843, le passage avait mauvaise réputation : neige et congères de trois mètres l'hiver, loups et brigands dans la forêt l'été, et des croix le long de la route en souvenir des malchanceux. Aujourd'hui, un restaurant attend au col, et les GR 4 et 400 y croisent les cyclistes."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Font-de-C%C3%A8re",
+  "route": {
+   "ferme": [
+    12,
+    5
+   ],
+   "texte": "Fermée l'hiver (décembre à mai)"
+  }
+ },
+ "ornon": {
+  "titre": "Le col d'Ornon, l'alternative en douceur",
+  "p": [
+   "Entre le massif du Taillefer et celui des Écrins, le col d'Ornon relie Le Bourg-d'Oisans, par Ornon, à Entraigues, par Chantelouve. Ses deux versants, peu pentus, se trouvent tous deux sur la commune de Chantepérier, en Isère.",
+   "Autour du col, une petite station de ski familiale propose des pistes de descente et, en forêt, un domaine nordique. Côté vélo, c'est une route roulante, où le Tour y a vu passer en tête Bernard Vallet, Axel Merckx ou Richard Carapaz."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Ornon",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "sarenne": {
+  "titre": "Sarenne, la face cachée de l'Alpe",
+  "p": [
+   "Dans le massif des Grandes Rousses, le col de Sarenne sépare le Haut-Oisans de l'Alpe d'Huez, et le GR 54 y passe. C'est l'autre façon de rejoindre la station : une petite route d'altitude, loin des 21 virages.",
+   "Le Tour le découvre en 2013, entre deux montées de l'Alpe, avec Tejay van Garderen en tête, mais sa descente, jugée dangereuse, fait polémique. Pour protéger le site, la caravane n'y passe pas et le public est interdit sur plusieurs kilomètres, comme au puy de Dôme : ici, pas de foule, juste la montagne."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Sarenne"
+ },
+ "coudons": {
+  "titre": "Le col de Coudons, la porte du pays de Sault",
+  "p": [
+   "Au-dessus de Quillan, dans l'Aude, le col de Coudons s'élève sur la commune du même nom, entouré par la forêt domaniale de Coume Frède-Picaussel. La route des cols l'emprunte, entre la vallée de l'Aude et le plateau de Sault, vers Espezel, Belcaire et l'Ariège.",
+   "Depuis Quillan, par le col du Portel, la montée est longue et régulière, autour de 5,5 % : un col de rouleur plus que de grimpeur. Pendant la Seconde Guerre mondiale, ses forêts et ses escarpements ont abrité le maquis de Picaussel. Le Tour l'a découvert dès 1955, et Paolo Bettini l'a passé en tête en 2001."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Coudons",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "montsegur": {
+  "titre": "Le col de Montségur, sous le château cathare",
+  "p": [
+   "Dans l'est de l'Ariège, au sud de Lavelanet, le col de Montségur s'étire juste sous le château du même nom, sur la D 9 qui relie Bélesta à Villeneuve-d'Olmes. Son altitude affichée sur les panneaux n'est d'ailleurs pas tout à fait la bonne.",
+   "Le village voisin et sa forteresse, assiégée en 1244 et devenue un symbole du catharisme, sont classés parmi les Grands Sites de France. Le col sert de départ aux randonnées vers le château, et le GR 107, le chemin des Bonhommes, y passe en route vers la Catalogne. Les montées restent douces, autour de 4 à 5 % : on a le temps de lever les yeux."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Monts%C3%A9gur"
+ },
+ "paradis": {
+  "titre": "Le col du Paradis, au fond des Corbières",
+  "p": [
+   "Dans le massif des Corbières, sur la commune d'Albières, le col du Paradis culmine à 626 m sur la D 613, l'ancienne route de Narbonne à Ax-les-Thermes, au milieu de la forêt domaniale du Rialsesse. On y monte par l'est, depuis le pont de l'Orbieu, ou par l'ouest, depuis Serres et la vallée de la Sals.",
+   "Près du col, en pleine forêt, Déodat Roché, magistrat passionné d'ésotérisme et fondateur des Cahiers des études cathares, avait fait bâtir une maison d'études. Côté vélo, c'est une montée tranquille, que le Tour a franchie en 2005 avec Juan Manuel Gárate en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Paradis",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "pres": {
+  "titre": "Le col des Prés, au cœur des Bauges",
+  "p": [
+   "Dans le sud du massif des Bauges, en Savoie, le col des Prés relie Thoiry à Aillon-le-Jeune par la D 206. Il s'allonge sur plusieurs kilomètres dans un vallon, entre le mont Margériaz à l'ouest et le mont de la Buffaz à l'est, avant de basculer vers la vallée des Aillons.",
+   "Le Tour y passe pour la première fois en 1998, sur une étape neutralisée de bout en bout. En 2013, Pierre Rolland le franchit en tête, avant d'être déclassé au profit d'Igor Antón : au Tour, même les points du maillot à pois peuvent se jouer après coup."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_des_Pr%C3%A9s"
+ },
+ "calvaire": {
+  "titre": "Le col du Calvaire, sur les hauts de Font-Romeu",
+  "p": [
+   "Au-dessus de Font-Romeu, en Cerdagne, la route grimpe sur un plateau de granit dominé par le pic Carlit. La station s'est construite à partir de 1900 autour du Grand Hôtel, à côté de l'Ermitage, lieu de pèlerinage à l'origine du village. Un calvaire se dresse d'ailleurs sur la route de Mont-Louis, près de l'Ermitage.",
+   "Font-Romeu est aussi une terre de sport : un site d'entraînement en altitude y a été créé pour préparer les Jeux de Mexico en 1968, devenu depuis le Centre national d'entraînement en altitude. Juste en dessous, le four solaire d'Odeillo, construit en 1962, concentre les rayons du soleil : de quoi chauffer les jambes avant la montée."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Font-Romeu-Odeillo-Via"
+ },
+ "gavarnie": {
+  "titre": "Gavarnie, la montée vers le cirque",
+  "p": [
+   "Au bout de la vallée, à environ 1 400 m d'altitude et à deux pas de l'Espagne, Gavarnie est le village du cirque du même nom. Le gave de Pau y prend sa source et dévale la Grande Cascade, haute de 422 m. Le cirque fait partie du massif du Mont-Perdu, classé au patrimoine mondial de l'Unesco en 1997.",
+   "Depuis Luz-Saint-Sauveur, la route remonte le gave jusqu'au village, que traverse aussi un chemin de Saint-Jacques-de-Compostelle. Autre curiosité : Gavarnie-Gèdre est la commune française la plus au sud traversée par le méridien de Greenwich. Au bout de l'effort, la récompense est l'un des plus grands décors des Pyrénées."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Gavarnie"
+ },
+ "savine": {
+  "titre": "La Savine, le col des Hirondelles",
+  "p": [
+   "Sur la commune de Morbier, au cœur des forêts du parc naturel régional du Haut-Jura, le col de la Savine fait passer de Saint-Laurent-en-Grandvaux à Morez par la route nationale 5, l'ancienne route de Paris à Saint-Gingolph. Sous le col, la voie ferrée des Hirondelles file dans un tunnel.",
+   "Le Tour de France l'a souvent emprunté sans même le compter au Grand prix de la montagne. Quand il l'a classé, de grands grimpeurs y sont passés en tête : Federico Bahamontes en 1954, Lucien Van Impe en 1972. Une montée de transition, en somme, mais sur une route chargée d'histoire."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Savine",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "eze": {
+  "titre": "Le col d'Èze, la Côte d'Azur à ses pieds",
+  "p": [
+   "Entre Nice et Monaco, sur la commune d'Èze, le col d'Èze se tient à deux pas de la côte. Du sommet, le panorama embrasse la Côte d'Azur, du cap Ferrat à l'ouest jusqu'à l'Italie à l'est.",
+   "C'est un grand classique de Paris-Nice, qui y a fait passer de nombreuses étapes. Le Tour de France y passe depuis 1919, et en 2020, sur le Tour des Alpes-Maritimes et du Var, une étape s'y est terminée, gagnée par Nairo Quintana. Avec cette vue, difficile de rester concentré sur le compteur."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d'Èze",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "lalouvesc": {
+  "titre": "Le col de Lalouvesc, sur la route des pèlerins",
+  "p": [
+   "Dans le nord de l'Ardèche, sur les contreforts du Massif central, le col de Lalouvesc grimpe vers le village du même nom, lieu de pèlerinage où repose saint Jean-François Régis, dans la basilique qui porte son nom. Le village est membre de l'association des villes sanctuaires.",
+   "Le passage est ancien : dans l'Antiquité, un poste de garde y aurait surveillé la voie romaine de Vienne à Saint-Agrève. Le nom viendrait d'ailleurs d'un mot gaulois désignant l'alouette, mêlé à l'occitan loubeto, le « bois aux loups ». Une longue montée régulière, au milieu de forêts qui couvrent près des trois quarts de la commune."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Lalouvesc"
+ },
+ "suzette": {
+  "titre": "Le col de Suzette, dans les Dentelles",
+  "p": [
+   "Au-dessus de Lafare et de Beaumes-de-Venise, une petite route sinueuse, la D 90, escalade les Dentelles de Montmirail jusqu'au village de Suzette, perché sur une colline à l'ouest du mont Ventoux. Plus loin, le col de la Chaîne mène vers Malaucène, avec une belle vue sur les Dentelles et la Drôme.",
+   "La montée est courte, un peu moins de 4 km à plus de 6 %, mais le décor fait oublier l'effort : les falaises découpées des Dentelles et, en toile de fond, le Géant de Provence qui attend son tour."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Suzette"
+ },
+ "gerbet": {
+  "titre": "Le col de Gerbet, dans le Haut Beaujolais",
+  "p": [
+   "Le village de Cenves, dans le Haut Beaujolais, est entouré de cols : le Carcan au nord, Boubon, la Sibérie et Gerbet au sud. Gerbet est aussi le nom d'un des quarante-sept hameaux de la commune, où la Petite Grosne, affluent de la Saône, prend sa source.",
+   "Une route de campagne entre forêts et prairies, qui couvrent presque toute la commune. Le Tour de France Femmes l'a fait découvrir en 2026, en deuxième catégorie : de quoi rappeler que le Beaujolais ne se résume pas à ses vignes."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Cenves"
+ },
+ "fontmartin": {
+  "titre": "Le col de Fontmartin, au-dessus de Vauxrenard",
+  "p": [
+   "Sur la commune de Vauxrenard, dans le Beaujolais, le col de Fontmartin domine un village de vignes et de forêts, dont les habitants s'appellent les Varnaudis. Le nom de la commune vient du latin Vallis Regnardi, « la vallée du sieur Regnard ».",
+   "Au nord du village, le château du Thil, ruiné à la Révolution puis rebâti, rappelle le passé seigneurial des lieux. Pour le cycliste, c'est une montée courte et sans excès, un peu plus de 3 km à moins de 6 %, idéale pour se mettre en jambes entre deux vignobles."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Vauxrenard"
+ },
+ "grandelimite": {
+  "titre": "Le col de la Grande Limite, aux portes de la Drôme provençale",
+  "p": [
+   "Sur la commune de Marsanne, en Drôme provençale, entre Valence et Montélimar, le col de la Grande Limite franchit les collines qui dominent la vallée du Rhône. Le sous-sol de la commune a longtemps été exploité pour une roche rare, le tripoli, une poudre fine utilisée pour polir.",
+   "La montée, longue d'environ 6,6 km à 5 % de moyenne, se fait au milieu des cultures et des bois. Un col discret, découvert par le Tour de France Femmes en 2026, qui mérite le détour quand on roule entre Drôme et Ardèche."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Marsanne_(Drôme)"
+ },
+ "colombierard": {
+  "titre": "Le col du Colombier, en Valdaine",
+  "p": [
+   "À ne pas confondre avec le Grand Colombier du Jura, ce col du Colombier se trouve sur la commune de Rochefort-en-Valdaine, dans la Drôme, au sud-est de Montélimar. Il tient son nom d'un hameau de la commune, réputé pour ses maisons pittoresques.",
+   "Au début des années 1990, la commune vivait de céréales, de lavande et d'élevage ovin, et le village conserve les traces d'un vieux château bâti sur un rocher. La montée est courte, un peu plus de 3 km à 6,4 %, mais au milieu de la lavande, on a vu pire comme décor."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Rochefort-en-Valdaine"
+ },
+ "toutesaures": {
+  "titre": "Le col de Toutes Aures, entre deux chapelles",
+  "p": [
+   "Dans les Alpes-de-Haute-Provence, le col de Toutes Aures coupe en deux la commune de Vergons, sur la route nationale 202 entre Digne-les-Bains et Nice. Le village est marqué par deux chapelles : Saint-Ferréol, perchée sur un rocher côté Digne, et Notre-Dame-de-Valvert, une chapelle romane remarquable côté Nice.",
+   "La montée est douce, un peu plus de 6 km à 3 % de moyenne, au-dessus du Verdon et de Saint-Julien-du-Verdon. Un col de rouleuse plus que de grimpeuse, où l'on a le temps de profiter du paysage."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Vergons"
  }
 }
