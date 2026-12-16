@@ -571,5 +571,159 @@
    "La montée part du pont de Corbière, avec une pente moyenne de 5,9 % et un dixième kilomètre plus raide, à 8,9 %. Le Tour la découvre en 1971 et y revient régulièrement depuis."
   ],
   "source": "https://fr.wikipedia.org/wiki/Orci%C3%A8res_Merlette_1850"
+ },
+ "berthiand": {
+  "titre": "Le Berthiand, balcon sur les gorges de l'Ain",
+  "p": [
+   "Dans le massif du Jura, le col du Berthiand traverse la montagne du même nom, qui domine les gorges de l'Ain. Il relie Serrières-sur-Ain à Nurieux-Volognat, dans le département de l'Ain.",
+   "Par Serrières-sur-Ain, la montée affiche 7,8 % de moyenne avec un passage à 15 %. Bien avant le Tour, le Luxembourgeois Charly Gaul s'y était déjà illustré au Circuit des Six-Provinces 1954."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Berthiand"
+ },
+ "richemond": {
+  "titre": "Le col de Richemond, la forêt et la mémoire",
+  "p": [
+   "Dans le massif du Jura, le col de Richemond relie le Valromey, dans la vallée du Séran, au Genevois français, côté vallée du Rhône. La route monte en forêt sur ses deux versants ; depuis Hotonnes, la pente moyenne ne dépasse pas 3,9 %, avec un maximum à 8,5 %.",
+   "Pendant la Seconde Guerre mondiale, le col a abrité l'un des plus importants maquis de l'Ain et du Haut-Jura. Le Tour de l'Ain l'a aussi au programme, comme en 2025."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Richemond"
+ },
+ "croisette": {
+  "titre": "La Croisette, le col du Salève",
+  "p": [
+   "Le col de la Croisette s'ouvre entre le Grand Salève et le massif des Pitons, sur la route départementale 45. Le Salève, montagne de loisirs des Genevois, attire grimpeurs, randonneurs, parapentistes et, l'hiver, skieurs au col même.",
+   "Tout près, le sentier du Pas de l'Échelle est cité dès 1320. Côté vélo, le Tour a franchi le Salève à plusieurs reprises, et la Croisette était aussi au programme du Critérium du Dauphiné 2024."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Le_Sal%C3%A8ve"
+ },
+ "solaison": {
+  "titre": "Solaison, le plateau des Bornes",
+  "p": [
+   "Sur la commune de Brizon, dans le massif des Bornes, le col de Solaison est d'abord un plateau de pâturages et de chalets, entre la pointe d'Andey et les rochers de Leschaux. Il domine les gorges du Bronze d'un côté et la cluse du Borne de l'autre.",
+   "On y fait du ski de fond et de la raquette l'hiver, de l'escalade, de la spéléo ou du parapente l'été. Côté vélo, c'est une arrivée réputée : Tour de l'Avenir en 2014, puis Critérium du Dauphiné, avec des victoires de Jakob Fuglsang en 2017 et de Jonas Vingegaard en 2022."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Solaison",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "croixfry": {
+  "titre": "La Croix Fry, le col du menhir",
+  "p": [
+   "Dans la chaîne des Aravis, le col de la Croix Fry relie Manigod à La Clusaz, entre le plateau de Beauregard et la tête de Cabeau. Son nom viendrait du latin Crux Ferit, et une petite station de ski s'est développée autour du col.",
+   "Le menhir du col est le plus ancien monument bâti par l'homme dans tout le massif des Aravis. Selon la légende, ses croix auraient été gravées par la crosse de saint François de Sales lorsqu'il l'a béni, le 11 octobre 1607. Le Tour le franchit depuis 1994."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Croix_Fry",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "forclazqueige": {
+  "titre": "La Forclaz de Queige, la porte du Beaufortain",
+  "p": [
+   "À ne pas confondre avec ses nombreux homonymes, ce col de la Forclaz se trouve tout entier sur la commune de Queige, en Savoie. Il sépare le mont Cornillon du reste du massif du Beaufortain et du signal de Bisanne.",
+   "La route départementale 67 le franchit pour relier le val d'Arly, entre Ugine et Albertville, à la vallée du Doron de Beaufort."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Forclaz_(Queige)",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "pre": {
+  "titre": "Le col du Pré, petite route, gros morceau",
+  "p": [
+   "Sur la commune de Beaufort, le col du Pré sépare la station d'Arêches-Beaufort du barrage et du lac de Roselend. La route d'accès est étroite des deux côtés, ce qui ajoute au caractère de l'ascension.",
+   "Le Tour l'a toujours classé hors catégorie, tout comme le Critérium du Dauphiné sur le versant de Beaufort, où Dario Cataldo passe en tête en 2018 et Lawson Craddock en 2021."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Pr%C3%A9"
+ },
+ "bisanne": {
+  "titre": "Bisanne, des lacets et des vaches",
+  "p": [
+   "Le signal de Bisanne est le point culminant de la station des Saisies, dans le Beaufortain, et un beau balcon sur les Aravis et le massif du Mont-Blanc. Son nom vient d'une villa romaine, celle de Bisius, devenue « Bizana » vers 1518.",
+   "La montée de Bisanne grimpe son versant sud par la D 123, depuis le carrefour sous Villard-sur-Doron : 8,2 % de moyenne, avec beaucoup de lacets jusqu'à Bisanne 1500, puis un tronçon encore plus raide. Le décor est bucolique, entre prairies d'estive et vaches de race Abondance."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Signal_de_Bisanne"
+ },
+ "lusette": {
+  "titre": "La Lusette, du rallye au vélo",
+  "p": [
+   "Dans les Cévennes, en lisière de la forêt domaniale de l'Aigoual et dans le parc national des Cévennes, le col de la Lusette relie la vallée de l'Arre et Mandagout à L'Espérou. On l'écrit parfois « Luzette ».",
+   "Ses heures de gloire, il les a d'abord connues en voiture, avec la Ronde cévenole, courue pour la dernière fois en 1998. Par son versant sud, depuis le château du Rey, c'est l'une des ascensions les plus difficiles du Massif central. Le Tour la découvre en 2020, avec Alexey Lutsenko en tête, vainqueur ensuite au mont Aigoual."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Lusette",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "croixneuve": {
+  "titre": "La Croix Neuve, la montée Jalabert",
+  "p": [
+   "La côte de la Croix Neuve monte sur le mont Mimat, qui domine Mende, en Lozère. Courte mais terrible : 3,1 km à 10,1 % de moyenne, avec deux kilomètres au-dessus de 10 %.",
+   "Le Tour y arrive régulièrement, sur l'aérodrome de Mende-Brenoux, un peu au-dessus. Marcos Serrano y gagne en 2005, Joaquim Rodríguez en 2010 et Steve Cummings en 2015, ce dernier coiffant au poteau Romain Bardet et Thibaut Pinot. On y court aussi à pied : une course contre la montre a lieu chaque année en soirée."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/C%C3%B4te_de_la_Croix_Neuve"
+ },
+ "ancizan": {
+  "titre": "La Hourquette d'Ancizan, la voisine d'Aspin",
+  "p": [
+   "La Hourquette d'Ancizan relie la vallée de Payolle à la vallée d'Aure, dans les Hautes-Pyrénées. « Hourquette » est un mot gascon dérivé de hourque, la fourche : il désigne souvent un col dans les Pyrénées. Ancizan est le village en contrebas.",
+   "Depuis Ancizan, la montée commence fort, avec un raidillon au passage de l'église et des pentes de 8,5 à 9,5 % en forêt. Elle s'adoucit ensuite sur des balcons qui regardent la vallée d'Aure, avant cinq derniers kilomètres réguliers. Le col ne se découvre qu'au tout dernier moment."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Hourquette_d%27Ancizan"
+ },
+ "burdin": {
+  "titre": "Burdincurutcheta, la croix de fer",
+  "p": [
+   "En Basse-Navarre, dans les Pyrénées-Atlantiques, le col de Burdincurutcheta est l'une des portes de la forêt d'Iraty. Son nom basque, qui se prononce « bourdinekouroutcheta », réunit burdin, le fer, et kurutxeta, la croix. Il est emprunté par la route des cols.",
+   "Il ouvre l'accès à Larrau et à la Soule par le col d'Organbidexka, « le petit chemin des charrettes », et à la Navarre par la rivière d'Irati."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Burdincurutcheta"
+ },
+ "bagargui": {
+  "titre": "Le col Bagargui, au cœur d'Iraty",
+  "p": [
+   "Bagargi en basque, ce col des Pyrénées-Atlantiques se trouve au milieu de la forêt d'Iraty. On y monte depuis Estérençuby, depuis Larrau ou depuis le col de Burdincurutcheta, entre Saint-Jean-Pied-de-Port et les chalets d'Iraty.",
+   "Longtemps inaccessible, la forêt a gardé une flore et une faune très riches, sous une grande futaie de hêtres. Le col est aussi sur le GR 10, le sentier qui traverse les Pyrénées d'un bout à l'autre."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_Bagargui"
+ },
+ "soudet": {
+  "titre": "Le Soudet, la tête dans les nuages",
+  "p": [
+   "Près de la frontière espagnole, à quelques kilomètres de la station de La Pierre Saint-Martin, le col du Soudet relie la vallée de Barétous à la Soule, le Béarn au Pays basque. Son nom vient du basque et parle d'« aspect nuageux » : son sommet est souvent dans la brume.",
+   "Très connu des cyclotouristes, il se monte depuis Arette par La Mouline, ou depuis Tardets-Sorholus par le col de Suscousse. Le Tour le découvre en 1987, Robert Forest en tête, et l'a souvent emprunté depuis, en route vers La Pierre Saint-Martin."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Soudet",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "logedesgardes": {
+  "titre": "La Loge des Gardes, le toit de l'Allier",
+  "p": [
+   "Sur la commune de Laprugne, à l'extrême sud-est de l'Allier, la Loge des Gardes est un parc de loisirs d'été au cœur de la forêt domaniale de l'Assise, dans les monts de la Madeleine. Son col est le seul du département à plus de 1 000 m.",
+   "Depuis le Moulin Gitenay, la montée offre jusqu'à 11 % dans ses cinq premiers kilomètres. Paris-Nice en a fait une arrivée : Tadej Pogačar y gagne en 2023, João Almeida en 2025, quand Jonas Vingegaard, battu à cinquante mètres de la ligne, prend tout de même le maillot jaune."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/La_Loge_des_Gardes"
+ },
+ "croixstrobert": {
+  "titre": "La Croix Saint-Robert, la discrète des monts Dore",
+  "p": [
+   "Entre Besse-et-Saint-Anastaise et Mont-Dore, le col de la Croix Saint-Robert est plus haut que sa voisine la Croix-Morand, mais bien moins fréquenté. L'hiver, la neige et les congères, parfois hautes de plusieurs mètres, le ferment à la circulation ; l'été, les troupeaux y montent en estive.",
+   "Depuis Mont-Dore, la montée est courte, avec un passage raide à la sortie de la ville. Depuis Chambon-sur-Lac, elle est plus longue, à 5,7 % de moyenne, et quitte la route de la Croix-Morand en chemin. Non loin du col, le rocher de l'Aigle offre une belle vue sur les monts Dore."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Croix_Saint-Robert",
+  "route": {
+   "texte": "Fermée l'hiver"
+  }
+ },
+ "croixmorand": {
+  "titre": "La Croix-Morand, un classique auvergnat",
+  "p": [
+   "Aussi appelé col de Dyane, le col de la Croix-Morand se trouve sur la commune de Chambon-sur-Lac, entre le puy de la Croix-Morand et le puy de la Tache. La D 996 le franchit pour relier la vallée de la Dordogne, côté Mont-Dore, à celle de la Couze Chambon.",
+   "C'est un haut lieu du cyclisme auvergnat, très fréquenté l'été. Depuis Mont-Dore, la montée est régulière et ombragée jusqu'au dernier kilomètre. Un télésiège y montait au puy de la Tache dès 1963 ; démonté dans les années 1990, il a laissé quelques bâtiments, dont un cabanon sur le parking du col."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Croix-Morand"
  }
 }

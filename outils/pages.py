@@ -20,7 +20,8 @@ DE = {"Pyrénées": "des Pyrénées", "Alpes du Nord": "des Alpes du Nord", "Alp
 MASSIFS = list(DE)
 # Préposition des départements qui ont leur page (« les cols de la Savoie »)
 DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Hautes-Pyrénées": "des ", "Haute-Garonne": "de la ", "Ariège": "de l'", "Isère": "de l'",
-       "Alpes-de-Haute-Provence": "des ", "Pyrénées-Atlantiques": "des ", "Ain": "de l'"}
+       "Alpes-de-Haute-Provence": "des ", "Pyrénées-Atlantiques": "des ", "Ain": "de l'", "Puy-de-Dôme": "du ", "Cantal": "du ", "Aude": "de l'",
+       "Gard": "du ", "Lozère": "de la ", "Allier": "de l'", "Vosges": "des ", "Haut-Rhin": "du ", "Corrèze": "de la ", "Pyrénées-Orientales": "des "}
 LVL = ["Accessible", "Costaud", "Très dur"]
 MIN_DEP = 3  # une page département à partir de 3 cols dans le massif
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -352,13 +353,20 @@ def tour_html(t, y):
     rows = [("Premier passage", t.get("premier")), ("Passages", t.get("passages")),
             ("Dernier en tête au sommet", t.get("dernier") and who(t["dernier"])),
             ("Dernier Français en tête", "aucun à ce jour" if t.get("francais") is False else t.get("francais") and who(t["francais"]))]
-    h = '<section class="card box tour" aria-labelledby="tdf"><h2 id="tdf" class="big">Dans le Tour de France</h2>' + prog(t.get("programme"), "Tour")
-    h += "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows if b) + "</dl>"
-    h += f'<p class="src"><a href="{e(t["source"])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
+    # Un col peut n'avoir que le Tour Femmes (Loge des Gardes), ou qu'un passage annoncé sans historique sur Wikipédia
+    men = t.get("source") or t.get("programme")
+    h = '<section class="card box tour" aria-labelledby="tdf"><h2 id="tdf" class="big">' + ("Dans le Tour de France" if men else "Au Tour de France Femmes") + "</h2>"
+    if men:
+        h += prog(t.get("programme"), "Tour")
+        rows = [r for r in rows if r[1]]
+        if rows:
+            h += "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
+        if t.get("source"):
+            h += f'<p class="src"><a href="{e(t["source"])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
     f = t.get("femmes")
     if f:
         ps = f.get("passages") or []
-        h += "<h3>Au Tour de France Femmes</h3>" + prog(f.get("programme"), "Tour Femmes")
+        h += ("<h3>Au Tour de France Femmes</h3>" if men else "") + prog(f.get("programme"), "Tour Femmes")
         if ps:
             h += "<dl>" + "".join(f'<div><dt>{"Victoire au sommet" if p[2] else "En tête au sommet"} en {p[0]}</dt><dd>{e(p[1])}</dd></div>' for p in ps) + "</dl>"
             h += f'<p class="src"><a href="{e(ps[-1][3])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
