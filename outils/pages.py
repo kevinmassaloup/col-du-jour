@@ -39,6 +39,11 @@ def url(c):
     return slug(re.sub(r"^(col (de la |de l'|du |des |de |d')?|la )", "", norm(c["nom"]).replace("’", "'")))
 
 
+def taille(nom):
+    """Corps du nom sur la grande borne : plus petit pour un mot très long ou un nom long, pour tenir sous l'arrondi."""
+    return " xl" if max(map(len, nom.split())) >= 13 else " l" if len(nom) >= 20 else ""
+
+
 def norm(s):
     return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
 
@@ -122,14 +127,14 @@ h2.big{font-size:28px}
 .yel h2{font-size:28px}.yel p{margin:4px 0 0;font-weight:600}
 .yel a{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px}
 .mb{width:52px;height:66px;flex:none;border-radius:26px 26px 7px 7px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
-.mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 16px/1 "Barlow Condensed",sans-serif}
+.mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 15px/1 "Barlow Condensed",sans-serif}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:22px 30px}
 footer .big{font-size:16px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
 
 CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}.hero-in .chips{justify-content:center}
 .borne{width:min(236px,66vw);text-align:center;flex:none;background:#fff;color:#13202c;border-radius:120px 120px 18px 18px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18),0 20px 40px -16px rgba(0,0,0,.4)}
-.borne h1{background:var(--sign);color:var(--signink);padding:26px 16px 12px;font-size:36px;line-height:.95}
+.borne h1{background:var(--sign);color:var(--signink);padding:40px 22px 12px;font-size:36px;line-height:.95}.borne h1.l{font-size:31px}.borne h1.xl{font-size:26px}
 .borne p{margin:0;padding:10px 16px 0;font-size:46px;line-height:1}.borne small{display:block;padding:4px 16px 16px;font-weight:600;color:#3f4d59}
 .intro{display:grid;gap:12px;max-width:560px;padding-bottom:10px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -391,7 +396,7 @@ def col_page(c, cols, tours, depmap, today, P, X):
     n = len(vs)
     tags = [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
     body = [f'<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<div class="hero-in">',
-            f'<div class="borne"><h1 class="big">{e(c["nom"])}</h1><p class="big">{sp(c["altitude"])} m</p><small>{e(c["departement"])}</small></div>',
+            f'<div class="borne"><h1 class="big{taille(c["nom"])}">{e(c["nom"])}</h1><p class="big">{sp(c["altitude"])} m</p><small>{e(c["departement"])}</small></div>',
             f'<div class="intro"><p class="lede">{e(c["resume"])}</p><ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in tags) + "</ul></div></div></div></section>"]
     body.append(f'<main class="w" data-id="{url(c)}" data-n="{e(c["nom"])}" data-a="{c["altitude"]}">')
     vid = lambda v: v["id"][len(c["id"]) + 1:] if v["id"].startswith(c["id"] + "-") else v["id"]
@@ -445,7 +450,7 @@ def col_page(c, cols, tours, depmap, today, P, X):
                 + f'<p class="src"><a href="{e(x["source"])}">Source : Wikipédia</a>, consulté en {X["_"]["consulte"]}. Texte rédigé par Le Col du jour.</p></section>')
     near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
-        f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])}</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
+        f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
     body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France, anecdote et présentation : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
@@ -522,7 +527,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
             + "".join(f'<i style="height:{max(12, min(100, g / 12 * 100)):.0f}%;background:{color(g)}"></i>' for g in v["pentesKm"]) + "</i></span>" for v in c["versants"])
         rows.append(f'<li class="card" data-i="{c["id"]}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
                     f'data-dur="{max(fiets(c, v) for v in c["versants"]):.2f}" data-pente="{max(v["pente"] for v in c["versants"])}" data-long="{max(v["longueur"] for v in c["versants"])}">'
-                    f'<a href="/cols/{url(c)}/"><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])}</b></span><span class="cb"><span><b class="big">{e(c["nom"])}</b>'
+                    f'<a href="/cols/{url(c)}/"><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])} m</b></span><span class="cb"><span><b class="big">{e(c["nom"])}</b>'
                     + (f'<span class="badge">{badge} {year}</span>' if badge else "") + f'</span><span class="where">{e(c["massif"])} · {e(c["departement"])}</span>{vl}</span></a></li>')
     nv = sum(len(c["versants"]) for c in cols)
     # Navigation : massifs, puis départements du massif choisi
