@@ -1,7 +1,8 @@
 """Génère les pages de l'onglet « Les cols » (HTML statique, pour le référencement).
 
 Entrées : data/cols.json et data/versants/<id>.json. Sorties : cols/index.html (liste), cols/<massif>/index.html,
-cols/<massif>/<département>/index.html (dès 3 cols), cols/<col>/index.html et sitemap.xml.
+cols/<massif>/<département>/index.html (dès 3 cols), cols/<col>/index.html et sitemap.xml ; met aussi à jour
+data/calendrier.json (outils/calendrier.py).
 À relancer après chaque changement de données : python3 outils/pages.py (depuis la racine du dépôt).
 """
 import json
@@ -12,6 +13,8 @@ import unicodedata
 from datetime import date
 from html import escape
 from pathlib import Path
+
+import calendrier
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://lecoldujour.fr"
@@ -560,6 +563,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
 
 
 def main():
+    calendrier.main()
     data = json.loads((ROOT / "data/cols.json").read_text())
     cols, today = data["cols"], date.today().isoformat()
     P = json.loads((ROOT / "data/pratique.json").read_text())

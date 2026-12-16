@@ -11,7 +11,8 @@ Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur
 - `data/textes.json` : texte de présentation de chaque col (rédigé à partir de Wikipédia, source en lien) et période de fermeture hivernale de la route quand Wikipédia la donne ; un col sans texte bloque la génération des pages
 - `outils/proximite.py` : vérifie qu'aucun texte de présentation ne reprend 12 mots de suite de son article Wikipédia ; à lancer après chaque nouveau texte
 - `outils/fond.py` : contours simplifiés des départements (IGN Admin Express, Géoplateforme) dans `data/france.json`, fond de la carte des listes ; à relancer seulement si le découpage change
-- `outils/pages.py` : génère `cols/` et `sitemap.xml` à partir des données. À relancer après chaque changement de `data/` : `python3 outils/pages.py`
+- `outils/pages.py` : génère `cols/` et `sitemap.xml` à partir des données et met à jour le calendrier. À relancer après chaque changement de `data/` : `python3 outils/pages.py`
+- `data/calendrier.json` et `outils/calendrier.py` : le versant de chaque jour depuis le col n°1 (15 décembre 2026). Les jours passés et les 30 prochains ne bougent plus ; un versant ajouté au jeu entre au-delà, un versant retiré est remplacé
 - `mentions-legales.html` : éditeur, hébergeur, données et sources
 - `fonts/` : Barlow et Barlow Condensed (SIL Open Font License 1.1)
 

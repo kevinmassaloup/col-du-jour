@@ -9,7 +9,6 @@ const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().spli
 const key = s => words(s).filter(w => w !== "col").join("");
 /* Adresse de la page d'un col (« Col du Tourmalet » → /cols/tourmalet/), même règle que outils/pages.py */
 const colUrl = n => "/cols/" + n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/’/g, "'").replace(/^(col (de la |de l'|du |des |de |d')?|la )/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "/";
-const rng = seed => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 /* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
@@ -25,21 +24,21 @@ const toGame = data => data.cols.filter(c => c.jeu !== false).map(c => ({
   v: c.versants.filter(v => v.jeu !== false).map(v => ({id: v.id, s: v.depart, l: v.longueur, p: v.pente, dp: v.denivele, z0: v.altitudeDepart, k: v.pentesKm}))
 }));
 
-fetch("data/cols.json")
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(data => start(toGame(data)))
+/* Calendrier (data/calendrier.json, tenu par outils/calendrier.py) : un identifiant de versant par jour depuis « debut », le col n°1 */
+const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+Promise.all([load("data/cols.json"), load("data/calendrier.json")])
+  .then(([data, cal]) => start(toGame(data), cal))
   .catch(() => { $("msg").textContent = "Les cols n'ont pas pu être chargés. Recharge la page."; });
 
-function start(C) {
-  const V = [];
-  C.forEach((c, i) => c.v.forEach((_, j) => V.push([i, j])));
-
-  /* Jour et col du jour */
+function start(C, cal) {
+  /* Jour et col du jour. Un col est désigné par son identifiant (ci) : IX donne sa place dans C */
+  const IX = new Map(C.map((c, i) => [c.ci, i]));
   const t0 = new Date(), today = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
-  const N = Math.max(1, Math.round((today - new Date(2026, 11, 15)) / 864e5) + 1);
-  const order = V.map((_, i) => i);
-  { const r = rng(7); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } }
-  const [ti, tv] = V[order[(N - 1) % V.length]];
+  const N = Math.max(1, Math.round((today - new Date(cal.debut + "T00:00")) / 864e5) + 1);
+  const vid = cal.versants[(N - 1) % cal.versants.length];
+  const ti = C.findIndex(c => c.v.some(v => v.id === vid));
+  if (ti < 0) throw new Error(vid);
+  const tv = C[ti].v.findIndex(v => v.id === vid);
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
   const FD = today.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"});
   const DAY = `Col n°${N} · ${FD}`, SUBD = "Un profil, six essais, zéro oreillette.", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
@@ -52,7 +51,11 @@ function start(C) {
   try { const r = localStorage.getItem("cdj-v4"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
   if (S.iWk !== WK) { S.iWk = WK; S.iWkBest = 0; }
   const save = () => { try { localStorage.setItem("cdj-v4", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
+  /* Essais (D.g) et cols de l'oreillette (D.qo) : identifiant d'un col du jeu, ou nom d'un col hors jeu.
+     Les parties d'avant le calendrier gardaient la place du col dans la liste : convertie avec la liste actuelle. */
   const D = S.days[N] || (S.days[N] = {g: [], done: false, win: false});
+  const cid = g => typeof g === "number" ? C[g]?.ci : g;
+  D.g = D.g.map(cid).filter(Boolean); if (D.qo) D.qo = D.qo.map(cid).filter(Boolean);
 
   /* Profil : une bande par kilomètre, colorée selon la pente */
   const segs = c => c.k.map((g, i) => ({g, w: i < c.k.length - 1 ? 1 : c.l - (c.k.length - 1)}));
@@ -105,7 +108,7 @@ function start(C) {
         .sort((a, b) => a.localeCompare(b, "fr")).map(n => ({n, w: words(n)}));
     }));
   /* Un col du jeu est comparé sur son premier versant, sauf si c'est le col du jour ; un col hors jeu est stocké par son nom */
-  const guess = i => typeof i === "string" ? OUT.get(key(i)) || {n: i, out: 1} : i === T.i ? T : Object.assign({}, C[i], C[i].v[0]);
+  const guess = g => g === T.ci ? T : IX.has(g) ? Object.assign({}, C[IX.get(g)], C[IX.get(g)].v[0]) : OUT.get(key(g)) || {n: g, out: 1};
   const UNK = {v: "?", x: "", k: ""};
   const cmp = c => {
     const dk = c.la == null ? null : Math.round(km(c, T)), b = dk ? bear(c, T) : 0;
@@ -170,9 +173,9 @@ function start(C) {
   const render = () => {
     const miss = D.g.length, on = D.qa != null, lice = on ? D.qo.filter(i => !D.g.includes(i)).length : 0;
     $("grid").innerHTML = (miss ? `<div class="head"><div>Altitude</div><div>Massif</div><div>Longueur</div><div>Pente</div><div>Distance</div></div>` : "") +
-      D.g.map((i, n) => {
-        const c = guess(i);
-        return `<div class="try${i === T.i ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}${c.out ? " · hors jeu" : ""}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && i !== T.i ? `<p class="say">${say(c)}</p>` : ""}</div>`;
+      D.g.map((g, n) => {
+        const c = guess(g);
+        return `<div class="try${g === T.ci ? " win" : ""}${fresh && n === miss - 1 ? " new" : ""}"><h3>${esc(c.n)} <em>essai ${n + 1}${c.out ? " · hors jeu" : ""}</em></h3><div class="cells">${cmp(c).map((z, k) => `<div class="cell ${z.k}" style="--i:${k}">${esc(z.v)}${z.x ? `<small>${z.t ? esc(z.x) : z.x}</small>` : ""}</div>`).join("")}</div>${n === miss - 1 && g !== T.ci ? `<p class="say">${say(c)}</p>` : ""}</div>`;
       }).reverse().join("");
     $("key").hidden = !miss;
     $("know").hidden = !miss || D.done;
@@ -197,14 +200,14 @@ function start(C) {
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
     $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : "Choisis parmi 4 cols";
-    if (on) $("qOpts").innerHTML = D.qo.map(i => `<button type="button" data-i="${i}"${D.g.includes(i) ? " disabled" : ""}>${esc(C[i].n)}</button>`).join("");
+    if (on) $("qOpts").innerHTML = D.qo.map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
   };
 
   /* Résumé partagé, une case par essai : ok = col trouvé, near = à moins de 100 km, vide = plus loin */
-  const trail = () => D.g.map(i => i === T.i ? "ok" : cmp(guess(i))[4].k ? "near" : "");
+  const trail = () => D.g.map(g => g === T.ci ? "ok" : cmp(guess(g))[4].k ? "near" : "");
   const end = () => {
     $("end").style.display = "block";
     const n = D.g.length;
@@ -282,19 +285,19 @@ function start(C) {
     close();
     const v = norm(q.value);
     if (!v || D.done) return;
-    let i = C.findIndex(c => key(c.n) === key(q.value));
-    if (i < 0) { const h = C.map((c, k) => [c, k]).filter(([c]) => norm(c.n).includes(v)); if (h.length === 1) i = h[0][1]; }
-    if (i < 0) { await loadNames(); i = OUT.get(key(q.value))?.n ?? -1; }
-    if (i === -1) { nope("Ce col n'est pas dans notre liste. Choisis-en un parmi les suggestions."); return; }
-    if (D.g.includes(i)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
-    q.value = ""; play(i);
+    let g = C.find(c => key(c.n) === key(q.value))?.ci;
+    if (!g) { const h = C.filter(c => norm(c.n).includes(v)); if (h.length === 1) g = h[0].ci; }
+    if (!g) { await loadNames(); g = OUT.get(key(q.value))?.n; }
+    if (!g) { nope("Ce col n'est pas dans notre liste. Choisis-en un parmi les suggestions."); return; }
+    if (D.g.includes(g)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
+    q.value = ""; play(g);
   });
   /* Essai, saisi ou choisi parmi les cols de l'oreillette */
-  const play = i => {
-    $("msg").textContent = ""; D.g.push(i);
-    const fin = i === T.i || D.g.length >= 6;
+  const play = g => {
+    $("msg").textContent = ""; D.g.push(g);
+    const fin = g === T.ci || D.g.length >= 6;
     if (fin) {
-      D.done = true; D.win = i === T.i; S.played++;
+      D.done = true; D.win = g === T.ci; S.played++;
       if (D.win) { S.streak = S.last === N - 1 ? S.streak + 1 : 1; S.won++; } else S.streak = 0;
       S.best = Math.max(S.best, S.streak); S.last = D.win ? N : S.last;
     }
@@ -303,7 +306,7 @@ function start(C) {
     if (fin) {
       /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
       const miss = D.g.length - (D.win ? 1 : 0);
-      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => typeof g === "string").length, oreillette: D.qa != null});
+      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => !IX.has(g)).length, oreillette: D.qa != null});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -316,9 +319,9 @@ function start(C) {
      Tirage fait une fois par partie (D.qo) : le même au rechargement, et rebrancher ne révèle pas d'autres leurres.
      D.qa : nombre d'essais au branchement, absent quand l'oreillette est débranchée. */
   const plug = () => {
-    const near = i => C[i].m === T.m ? 0 : alpes(C[i].m) && alpes(T.m) ? 1 : 2;
-    const pool = C.map((_, i) => i).filter(i => i !== T.i && !D.g.includes(i)).map(i => [near(i), Math.random(), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    D.qo ||= pool.slice(0, 3).map(p => p[2]).concat(T.i).map(i => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+    const near = c => c.m === T.m ? 0 : alpes(c.m) && alpes(T.m) ? 1 : 2;
+    const pool = C.filter(c => c.ci !== T.ci && !D.g.includes(c.ci)).map(c => [near(c), Math.random(), c.ci]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    D.qo ||= pool.slice(0, 3).map(p => p[2]).concat(T.ci).map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     D.qa = D.g.length;
     save(); close(); $("msg").textContent = ""; render();
     track("oreillette", {col: N, essais: D.g.length});
@@ -330,7 +333,7 @@ function start(C) {
   });
   $("qOpts").addEventListener("click", e => {
     const b = e.target.closest("button");
-    if (b && !b.disabled && !D.done) play(+b.dataset.i);
+    if (b && !b.disabled && !D.done) play(b.dataset.g);
   });
 
   $("copy").addEventListener("click", async () => {
@@ -350,7 +353,7 @@ function start(C) {
   });
 
   /* Mode illimité : duels entre versants */
-  const VV = V.map(([i, j]) => Object.assign({}, C[i], C[i].v[j], {i}));
+  const VV = C.flatMap((c, i) => c.v.map(v => Object.assign({}, c, v, {i})));
   /* k : clé comparée ; s : 1 = le plus grand gagne, -1 = le plus petit ; vs : la question porte sur le versant */
   const Q = [
     {k: "a", s: 1, q: "Lequel est le plus haut ?", f: v => v + " m"},
@@ -417,7 +420,7 @@ function start(C) {
   $("tInf").addEventListener("click", () => mode("i"));
 
   /* Une partie en cours avec des cols hors jeu attend leurs données avant d'être affichée */
-  if (D.g.some(i => typeof i === "string")) loadNames().then(render); else render();
+  if (D.g.some(g => !IX.has(g))) loadNames().then(render); else render();
 }
 
 /* Thème : système par défaut, le bouton force clair ou sombre */
