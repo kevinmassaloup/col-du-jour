@@ -915,5 +915,81 @@
    "La montée est douce, un peu plus de 6 km à 3 % de moyenne, au-dessus du Verdon et de Saint-Julien-du-Verdon. Un col de rouleuse plus que de grimpeuse, où l'on a le temps de profiter du paysage."
   ],
   "source": "https://fr.wikipedia.org/wiki/Vergons"
+ },
+ "vizzavona": {
+  "titre": "Vizzavona, la charnière de la Corse",
+  "p": [
+   "Sur la grande route entre Corte et Ajaccio, le col de Vizzavona fait passer de Vivario à Bocognano, du Deçà des Monts au Delà des Monts. C'est l'un des quatre « grands cols » qui traversent l'île par l'intérieur, et le plus fréquenté, coincé entre le Monte d'Oro et le Monte Renoso. Côté nord, la forêt de Vizzavona est réputée pour ses pins laricio ; côté sud, place au maquis, aux rochers et aux hêtres.",
+   "Le passage a toujours compté : en 1772, le général de Vaux y fait bâtir un fort pour surveiller la route entre le nord et le sud, dont les ruines dominent encore le col. Le train de Bastia à Ajaccio passe dessous en tunnel, et le GR 20 frôle le hameau de Vizzavona. Le Tour l'a découvert en 2013, avec Pierre Rolland en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Vizzavona"
+ },
+ "bavella": {
+  "titre": "Bavella, le plus méridional des grands cols",
+  "p": [
+   "Sous les célèbres aiguilles de Bavella, le col relie Sari-Solenzara, sur la côte est, à Zonza, dans l'Alta Rocca. Il est le plus au sud des quatre « grands cols » qui permettent de traverser la Corse par l'intérieur, entre Aléria et Sartène.",
+   "Côté est, depuis Solenzara, il passe pour la montée la plus ardue de l'île, avec une pente moyenne autour de 9 % et des passages à 11 %. Le décor des aiguilles compense largement : ici, on a rarement les yeux rivés sur le compteur."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Bavella"
+ },
+ "sorba": {
+  "titre": "Sorba, le col des pins couchés",
+  "p": [
+   "Au nord du massif du Monte Renoso, le col de Sorba fait passer de Vivario à Ghisoni, au cœur du parc naturel régional de Corse, dans la forêt de Rospa-Sorba. Il se trouve à la jonction de la Corse granitique, à l'ouest, et de la Corse alpine, à l'est.",
+   "Pas une maison au col, seulement des pins laricio, souvent penchés ou étêtés par le vent, branches courbées par la neige de l'hiver. Le versant de Muracciole garde encore les traces du grand incendie de l'été 2000. L'hiver, le col est parfois enneigé et soumis aux forts vents du nord."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Sorba",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "marsolino": {
+  "titre": "Marsolino, entre Balagne et Filosorma",
+  "p": [
+   "Sur la D 81, le seul grand axe de l'ouest de l'île, le col de Marsolino relie Calvi et Calenzana, en Balagne, à Galéria, dans le Filosorma. Il doit son nom à l'ancienne pieve d'Armito-Marsolino, et sa faible altitude lui permet de rester ouvert presque toute l'année.",
+   "Il marque aussi une des entrées du parc naturel régional de Corse, sur un chaînon du massif du Monte Cinto qui finit dans la mer, au nord du golfe de Galéria. Le Tour de France l'a découvert en 2013, avec Pierre Rolland en tête, en route vers Calvi."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Marsolino",
+  "route": {
+   "texte": "Ouverte presque toute l'année"
+  }
+ },
+ "vergio": {
+  "titre": "Vergio, le toit routier de la Corse",
+  "p": [
+   "Le col de Vergio est le plus haut col routier de l'île. Il relie Albertacce, dans le Niolo, à Évisa, et fait communiquer la vallée du Golo avec celle du Porto, entre le défilé de la Scala di Santa Regina et les gorges de Spelunca. Ses deux versants sont couverts par les forêts de Valdu Niellu et d'Aïtone, parmi les plus vastes de Corse.",
+   "Au sommet, balayé par le vent, se dresse depuis 1984 un Christ Roi en granit rose, œuvre du sculpteur corse Noël Bonardi. L'été, des groupes de cyclistes, surtout italiens, le montent volontiers par la forêt d'Aïtone, plus douce et ombragée, avant de redescendre sur Évisa. Le col reste franchissable toute l'année."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Vergio",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "teghime": {
+  "titre": "Teghime, le col des deux mers",
+  "p": [
+   "Sur la commune de Barbaggio, au sud du cap Corse, le col de Teghime fait passer de Bastia à Saint-Florent, entre la Serra di Pigno et la Serra d'Oletta. Du sommet, on voit les deux côtes de l'île : Bastia et la mer Tyrrhénienne d'un côté, Saint-Florent et le désert des Agriates de l'autre. On le surnomme le « col des Ardoises », car il se trouve dans la Corse schisteuse.",
+   "En octobre 1943, le col est le théâtre de durs combats pour la libération de Bastia : les goumiers marocains et les résistants corses y délogent les troupes allemandes. Un monument au col rend hommage aux goumiers. La neige y tombe parfois l'hiver, mais coupe rarement la route."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Teghime",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "bellagranajo": {
+  "titre": "Bellagranajo, au sud de Corte",
+  "p": [
+   "Au sud de Corte, le col de Bellagranajo est l'une des difficultés de la deuxième étape du Tour de France 2013, entre Bastia et Ajaccio. Cette année-là, pour sa centième édition, le Tour visite la Corse pour la première fois, avec trois étapes sur l'île.",
+   "Classé en troisième catégorie, il faisait partie d'une journée accidentée, avec aussi le col de la Serra, le col de Vizzavona et la côte du Salario avant l'arrivée à Ajaccio. Une mise en jambes, avant les choses sérieuses."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/2e_étape_du_Tour_de_France_2013"
+ },
+ "sanbastiano": {
+  "titre": "San Bastiano, au-dessus du golfe de Sagone",
+  "p": [
+   "Sur la D 81, la route côtière entre Ajaccio et Sagone, le col de San Bastiano fait partie du tout premier séjour corse du Tour de France, en 2013. Il ouvre la troisième étape, d'Ajaccio à Calvi, classé en quatrième catégorie.",
+   "L'Australien Simon Clarke y passe en tête, échappé avec quatre coureurs, avant d'enchaîner le col de San Martino, la côte de Porto et le col de Marsolino. Une petite bosse, certes, mais avec la Méditerranée à portée de vue."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/3e_étape_du_Tour_de_France_2013"
  }
 }
