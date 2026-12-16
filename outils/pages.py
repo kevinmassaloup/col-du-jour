@@ -121,7 +121,7 @@ h2.big{font-size:28px}
 .yel h2{font-size:28px}.yel p{margin:4px 0 0;font-weight:600}
 .yel a{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px}
 .mb{width:52px;height:66px;flex:none;border-radius:26px 26px 7px 7px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
-.mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed",sans-serif}
+.mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 16px/1 "Barlow Condensed",sans-serif}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:22px 30px}
 footer .big{font-size:16px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
@@ -188,7 +188,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .fc li:first-child{background:var(--panel);border-radius:10px;border-top:0}.fc li>span{display:grid}.fc li>span:last-child{text-align:right;font-size:13px}
 .fc i{font-style:normal;color:var(--soft)}
 .near{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
-.near a{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;height:100%}.near b{display:block;font-size:20px;line-height:1.05}.near span{font-size:14px;color:var(--soft)}
+.near a{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;height:100%}.near .big{display:block;font-size:20px;line-height:1.05}.near .big+span{font-size:14px;color:var(--soft)}
 @media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}}"""
 
 CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
