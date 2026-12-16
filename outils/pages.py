@@ -202,14 +202,20 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14
 .bar select{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .js-only{display:none}.js .js-only{display:revert}.js .row.js-only,.js .search.js-only,.js .bar .js-only{display:flex}
 #cols{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
-#cols>li>a{display:flex;gap:14px;padding:14px;text-decoration:none;height:100%}
+#cols>li>a,#pop>li>a{display:flex;gap:14px;padding:14px;text-decoration:none;height:100%}
 .cb{flex:1;display:grid;gap:4px;align-content:start}.cb>span:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .cb b.big{font-size:22px;line-height:1.05}.where{font-size:14px;color:var(--soft)}
 .badge{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--sign);color:var(--signink)}
 .vl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px;padding-top:4px;border-top:1px solid var(--line)}
 .vl span{color:var(--soft)}.vl>i{height:22px;display:flex;align-items:flex-end;gap:1px}.vl>i>i{flex:1;min-width:1px;border-radius:1px}
 #vide{text-align:center;padding:30px 16px}#vide p{margin:6px 0 14px;color:var(--soft)}
-#vide button{font:700 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}"""
+#vide button{font:700 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.bar .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.res{display:grid;gap:12px}#carte{padding:10px;display:grid;gap:8px;align-content:start}.js #carte{display:none}.js .res.vc #carte{display:grid}.js .res.vc .lst{display:none}
+.fr{display:block;width:100%;height:auto;max-height:72vh}.deps path{fill:var(--panel);stroke:var(--line);stroke-width:1.5;stroke-linejoin:round}.deps path.on{fill:var(--m1)}
+.pin{fill:var(--sign);stroke:var(--ink);stroke-width:3.5}.pins a:hover .pin,.pins a:focus-visible .pin,.pins a.sel .pin{fill:#d8261c;r:17}.pins a[hidden]{display:none}.pins a:focus{outline:0}
+#pop{list-style:none;margin:0;padding:0}
+@media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
 MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V170 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V170 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V170 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
@@ -436,7 +442,57 @@ def col_page(c, cols, tours, depmap, today, P, X):
     return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js")
 
 
-def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, massif=None, dep=None):
+def dp(pts, tol):
+    """Simplification de Douglas-Peucker d'une ligne en coordonnées planes."""
+    if len(pts) < 3:
+        return pts
+    (x0, y0), (x1, y1) = pts[0], pts[-1]
+    n = math.hypot(x1 - x0, y1 - y0)
+    d = [abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / n if n else math.hypot(x - x0, y - y0) for x, y in pts[1:-1]]
+    i = max(range(len(d)), key=d.__getitem__) + 1
+    if d[i - 1] <= tol:
+        return [pts[0], pts[-1]]
+    return dp(pts[:i + 1], tol)[:-1] + dp(pts[i:], tol)
+
+
+def carte(cols, FR, dep=None):
+    """Carte SVG des cols sur le fond des départements, cadrée sur les cols (toute la France pour la liste générale)."""
+    if len(cols) > 30:
+        bb = [-4.9, 42.3, 8.3, 51.1]
+    else:
+        lo, la = [c["lon"] for c in cols], [c["lat"] for c in cols]
+        bb = [min(lo), min(la), max(lo), max(la)]
+    k = math.cos(math.radians((bb[1] + bb[3]) / 2))
+    w, h = max((bb[2] - bb[0]) * k, .6), max(bb[3] - bb[1], .6)
+    w, h = max(w, h * .8), max(h, w * .55)  # ni trop étirée ni trop haute
+    cx, cy = (bb[0] + bb[2]) / 2 * k, (bb[1] + bb[3]) / 2
+    w, h = w * 1.25, h * 1.25
+    sc = 1000 / w
+    P = lambda lon, lat: ((lon * k - cx + w / 2) * sc, (cy + h / 2 - lat) * sc)
+    view = (cx - w / 2) / k, cy - h / 2, (cx + w / 2) / k, cy + h / 2
+    paths = []
+    for code, d in FR.items():
+        b = d["bb"]
+        if b[2] < view[0] or b[0] > view[2] or b[3] < view[1] or b[1] > view[3]:
+            continue
+        dd = ""
+        for r in d["p"]:
+            pts = dp([P(x, y) for x, y in r], 1.2)
+            if len(pts) < 4:
+                continue
+            q = [(round(x), round(y)) for x, y in pts]
+            dd += f"M{q[0][0]} {q[0][1]}" + "".join(f"l{x - a} {y - b}" for (a, b), (x, y) in zip(q, q[1:]) if (x, y) != (a, b)) + "z"
+        if dd:
+            paths.append(f'<path{" class=on" if d["nom"] == dep else ""} d="{dd}"><title>{e(d["nom"])}</title></path>')
+    pins = []
+    for c in sorted(cols, key=lambda c: -c["lat"]):
+        x, y = P(c["lon"], c["lat"])
+        pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle cx="{x:.0f}" cy="{y:.0f}" r="26" fill="transparent"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
+    return (f'<svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g></svg>'
+            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col.</p>')
+
+
+def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None):
     year = min((p["annee"] for t in tours.values() if t for p in [t.get("programme"), (t.get("femmes") or {}).get("programme")] if p), default=None)
     rows = []
     for c in sorted(cols, key=lambda c: -c["altitude"]):
@@ -449,7 +505,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, mas
         vl = "".join(
             f'<span class="vl"><span><b style="color:var(--ink)">{e(v["depart"])}</b> {fr(v["longueur"])} km à {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span><i aria-hidden="true">'
             + "".join(f'<i style="height:{max(12, min(100, g / 12 * 100)):.0f}%;background:{color(g)}"></i>' for g in v["pentesKm"]) + "</i></span>" for v in c["versants"])
-        rows.append(f'<li class="card" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
+        rows.append(f'<li class="card" data-i="{c["id"]}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
                     f'data-dur="{max(fiets(c, v) for v in c["versants"]):.2f}" data-pente="{max(v["pente"] for v in c["versants"])}" data-long="{max(v["longueur"] for v in c["versants"])}">'
                     f'<a href="/cols/{url(c)}/"><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])}</b></span><span class="cb"><span><b class="big">{e(c["nom"])}</b>'
                     + (f'<span class="badge">{badge} {year}</span>' if badge else "") + f'</span><span class="where">{e(c["massif"])} · {e(c["departement"])}</span>{vl}</span></a></li>')
@@ -472,9 +528,11 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, mas
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
 <main class="w"><div class="fil">{fil}
-<div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label></div></div>
-<ul id="cols">{"".join(rows)}</ul>
-<div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div>
+<div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label>
+<div class="seg js-only" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
+<div class="res"><div class="lst"><ul id="cols">{"".join(rows)}</ul>
+<div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
+<div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div>
 <p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
 <section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
@@ -486,6 +544,7 @@ def main():
     cols, today = data["cols"], date.today().isoformat()
     P = json.loads((ROOT / "data/pratique.json").read_text())
     X = json.loads((ROOT / "data/textes.json").read_text())
+    FR = json.loads((ROOT / "data/france.json").read_text())
     assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
     tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
     urls = [url(c) for c in cols]
@@ -505,7 +564,7 @@ def main():
     nv = sum(len(c["versants"]) for c in cols)
     pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols",
                                 f"{len(cols)} cols de France et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif, ou cherche ta prochaine montée.",
-                                [("Les cols", "/cols/")], cols, cols, tours, depmap)
+                                [("Les cols", "/cols/")], cols, cols, tours, depmap, FR)
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
         if not mc:
@@ -513,7 +572,7 @@ def main():
         alts = [c["altitude"] for c in mc]
         intro = f"{len(mc)} col{'s' if len(mc) > 1 else ''} {DE[m]} mesuré{'s' if len(mc) > 1 else ''} kilomètre par kilomètre" + (f", de {sp(min(alts))} à {sp(max(alts))} m d'altitude." if len(mc) > 1 else f", à {sp(alts[0])} m d'altitude.")
         pages[f"/cols/{slug(m)}/"] = list_page(f"/cols/{slug(m)}/", f"Les cols {DE[m]} : profils, pentes et GPX | Le Col du jour", f"Les cols {DE[m]}", intro,
-                                               [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/")], mc, cols, tours, depmap, massif=m)
+                                               [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/")], mc, cols, tours, depmap, FR, massif=m)
         for (mm, d), n in depmap.items():
             if mm != m:
                 continue
@@ -523,7 +582,7 @@ def main():
             label = DEP[d] + d
             pages[f"/cols/{slug(m)}/{slug(d)}/"] = list_page(f"/cols/{slug(m)}/{slug(d)}/", f"Les cols {label} : profils, pentes et GPX | Le Col du jour", f"Les cols {label}",
                                                              f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
-                                                             [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, massif=m, dep=d)
+                                                             [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, FR, massif=m, dep=d)
     for c in cols:
         pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X)
     for p, html in pages.items():
