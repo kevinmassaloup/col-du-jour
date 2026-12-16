@@ -1,0 +1,575 @@
+{
+ "_": {
+  "source": "Wikipédia (CC BY-SA), textes rédigés par Le Col du jour",
+  "consulte": "décembre 2026"
+ },
+ "galibier": {
+  "titre": "Le Galibier, toute une histoire",
+  "p": [
+   "Entre Savoie et Hautes-Alpes, le Galibier marque traditionnellement la frontière entre Alpes du Nord et Alpes du Sud. Il relie Saint-Michel-de-Maurienne, par le col du Télégraphe, à Briançon et La Grave, par le col du Lautaret. Un tunnel le traverse une centaine de mètres sous le sommet, mais il est interdit aux cyclistes : pour passer, il faut aller tout en haut. Son nom apparaît dès 1183 dans un document dauphinois, sous la forme « in collo Galaubiae ».",
+   "Lors du premier passage du Tour, Émile Georget est le seul à le franchir sans mettre pied à terre dans la neige. Il lance aux témoins « Ça vous en bouche un coin » et traite de « bandits » les organisateurs. Depuis, le Galibier est le col alpestre le plus souvent emprunté par l'épreuve, et souvent son toit."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Galibier",
+  "route": {
+   "ferme": [
+    10,
+    5
+   ],
+   "texte": "Fermée l'hiver (mi-octobre à fin mai)"
+  }
+ },
+ "alpe": {
+  "titre": "L'Alpe d'Huez, toute une histoire",
+  "p": [
+   "Station de ski des Grandes Rousses, en Isère, l'Alpe d'Huez s'est installée sur les anciens alpages du village d'Huez. Bien avant les skieurs, on y exploitait au Moyen Âge une mine d'argent pour le compte des dauphins de Viennois : le village minier de Brandes, fouillé depuis 1977 par le CNRS, est classé monument historique.",
+   "Ce n'est pas la montée la plus dure des Alpes, mais c'est sans doute la plus célèbre, grâce aux arrivées souvent décisives du Tour de France. Ses 21 virages sont numérotés à rebours, du bas vers le haut, et chacun offre un petit replat. Près de 300 cyclotouristes la gravissent chaque jour en moyenne, et la cyclosportive La Marmotte y termine sa route chaque mois de juillet."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Alpe_d%27Huez"
+ },
+ "ventoux": {
+  "titre": "Le Ventoux, toute une histoire",
+  "p": [
+   "Point culminant du Vaucluse, le « Géant de Provence » ou « mont Chauve » se voit de très loin, seul au-dessus de la plaine. Son nom vient d'une divinité celte, Vintur, mais on l'a longtemps compris comme « mont venteux », et pour cause : le mistral y souffle souvent très fort. Le poète Pétrarque raconte en avoir fait l'ascension depuis Malaucène, la première connue jusqu'au sommet. La tour coiffée d'une antenne, elle, n'y trône que depuis 1966.",
+   "Le peloton du Tour le franchit pour la première fois en 1951, entre Montpellier et Avignon. Charly Gaul, Raymond Poulidor et Eddy Merckx s'y sont illustrés, mais le Ventoux a aussi son drame : en 1967, le Britannique Tom Simpson y meurt sous une chaleur étouffante. Des trois routes, celle de Bédoin est la plus emblématique, celle de Sault la plus douce."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Mont_Ventoux"
+ },
+ "tourmalet": {
+  "titre": "Le Tourmalet, toute une histoire",
+  "p": [
+   "Troisième plus haut col routier des Pyrénées françaises, derrière le col de Tentes et le col de Portet, le Tourmalet relie la vallée du gave de Pau, côté Luz-Saint-Sauveur, à la haute vallée de l'Adour, côté Sainte-Marie-de-Campan. Le pic du Midi de Bigorre le surveille au nord. Bien avant les cuissards, Madame de Maintenon le franchit en 1675 pour aller prendre les eaux à Barèges. La route actuelle, voulue par Napoléon III, est inaugurée au col le 30 août 1864.",
+   "Le Tour de France y passe pour la première fois en 1910. Trois ans plus tard, Eugène Christophe casse sa fourche dans la descente, marche 14 km jusqu'à Sainte-Marie-de-Campan et la répare lui-même dans une forge du village. Côté Luz, l'ancienne route du pont de Gaubie est aujourd'hui réservée aux cyclistes : on l'appelle la « voie Laurent Fignon »."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Tourmalet",
+  "route": {
+   "ferme": [
+    12,
+    5
+   ],
+   "texte": "Fermée l'hiver (décembre à mai)"
+  }
+ },
+ "izoard": {
+  "titre": "L'Izoard, toute une histoire",
+  "p": [
+   "Au nord-ouest du Queyras, l'Izoard relie Briançon à Château-Ville-Vieille. Son nom est discuté : peut-être un guerrier germanique, Isoward, peut-être un ancien mot gaulois qui désignerait un passage de frontière. La route est construite entre 1893 et 1897 par le général baron Berge, à qui un mémorial rend hommage au col depuis 1934.",
+   "Côté sud, la route traverse la Casse déserte, un chaos de pitons rocheux que beaucoup décrivent comme lunaire, devenu l'un des décors les plus photographiés du Tour de France. Côté Briançon, les derniers kilomètres en lacets grimpent dans une forêt de mélèzes avant de sortir à découvert près du refuge Napoléon, à un kilomètre du sommet."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Izoard",
+  "route": {
+   "ferme": [
+    10,
+    6
+   ],
+   "texte": "Fermée l'hiver (octobre à juin)"
+  }
+ },
+ "noyer": {
+  "titre": "Le Noyer, toute une histoire",
+  "p": [
+   "Entre Champsaur et Dévoluy, le col du Noyer franchit l'arête orientale du massif calcaire du Dévoluy. Sa route, construite dans les années 1850 à la place d'un sentier muletier, fut la première à desservir le Dévoluy. Au sommet, l'un des six refuges Napoléon bâtis en 1858 est devenu un bar-restaurant. Jusqu'en 1900, des porteurs faisaient chaque jour l'aller-retour à pied entre Saint-Bonnet et Saint-Étienne-en-Dévoluy, environ 50 km, même l'hiver.",
+   "Le contraste entre ses deux versants est saisissant : côté Champsaur, une pente très abrupte qui ne lâche rien jusqu'au col ; côté Dévoluy, une montée bien plus douce. Le Tour de France l'a franchi en 1970, 1971, 1982, 2010, 2024 et 2026, avec Luis Ocaña, Richard Carapaz ou Valentin Paret-Peintre en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Noyer",
+  "route": {
+   "ferme": [
+    10,
+    5
+   ],
+   "texte": "Fermée l'hiver (octobre à mai)"
+  }
+ },
+ "madeleine": {
+  "titre": "La Madeleine, toute une histoire",
+  "p": [
+   "Entre Maurienne et Tarentaise, le col de la Madeleine marque la rencontre de la Vanoise et du massif de la Lauzière. Longtemps, ce fut un bout du monde : la route moderne ne date que de 1968. En 1793, les troupes du général Kellermann, le vainqueur de Valmy, l'empruntent pour repousser les coalisés austro-sardes ; la tradition place la bataille à la « Combe des morts ».",
+   "Au sommet, des chalets vendent du beaufort et des tommes de brebis, de quoi récompenser la grimpée. Le Tour de France l'a inscrit à son programme dès l'ouverture de la route, et le classe hors catégorie depuis 1995."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Madeleine",
+  "route": {
+   "ferme": [
+    11,
+    6
+   ],
+   "texte": "Fermée l'hiver (novembre à juin)"
+  }
+ },
+ "aubisque": {
+  "titre": "L'Aubisque, toute une histoire",
+  "p": [
+   "Dominé par le pic de Ger, l'Aubisque doit son nom à un mot gascon qui désigne la fétuque, une herbe des pâturages. Sa route thermale, voulue par l'impératrice Eugénie pour relier les Eaux-Bonnes aux villes d'eaux de la vallée d'Argelès, est achevée en 1864 après un chantier de 500 ouvriers. Elle passe aujourd'hui tout près de la station de Gourette.",
+   "Il fait partie de la première grande étape pyrénéenne du Tour, en 1910, et l'épreuve l'a ensuite emprunté chaque année jusqu'en 1958. Il est classé hors catégorie depuis 2002, quel que soit le versant. En 2007, Michael Rasmussen s'y impose au sommet, au terme d'une étape partie d'Orthez."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Aubisque",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "colombier": {
+  "titre": "Le Grand Colombier, toute une histoire",
+  "p": [
+   "Dans l'extrême sud du massif du Jura, le col du Grand Colombier se glisse entre le sommet du Grand Colombier et la croix du Colombier, au-dessus d'Anglefort. La vue y est immense : la vallée du Rhône 1 250 mètres plus bas, le lac du Bourget et, par temps clair, les sommets des Alpes à l'est.",
+   "Le Tour de France ne l'a découvert qu'en 2012, mais les cyclistes le rangent depuis longtemps parmi les cols les plus durs de France, avec des pentes qui dépassent nettement 10 % pendant de longs kilomètres. Quatre routes y mènent. Depuis 1992, la confrérie des « Fêlés du Grand Colombier » réunit ceux qui en ont enchaîné deux, trois ou quatre dans la même journée."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Grand_Colombier",
+  "route": {
+   "ferme": [
+    11,
+    4
+   ],
+   "texte": "Fermée l'hiver (novembre à avril)"
+  }
+ },
+ "croixdefer": {
+  "titre": "La Croix de Fer, toute une histoire",
+  "p": [
+   "Le col doit son nom à la croix de fer plantée à son sommet, sur la commune de Saint-Sorlin-d'Arves. On l'appelait autrefois col d'Olle, car il reliait la vallée des Arves à la combe d'Olle. Le chemin muletier devient une route en 1900 jusqu'au col, puis en 1912 jusqu'au col du Glandon voisin.",
+   "Le versant de Rochetaillée, en Isère, est long et irrégulier : des cascades au bord de la route, des passages à 10 %, quelques descentes pour souffler, puis une ligne droite à 11 % qui oblige à changer de braquet avant le barrage de Grand'Maison. Le Tour de France l'a classé hors catégorie à partir de 1989."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Croix-de-Fer",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "pbf": {
+  "titre": "La Planche des Belles Filles, toute une histoire",
+  "p": [
+   "Au sud des Vosges, entre Haute-Saône et Territoire de Belfort, la Planche des Belles Filles domine Plancher-les-Mines. Une légende raconte que les jeunes filles du village s'y seraient jetées dans le vide pour échapper aux mercenaires suédois pendant la guerre de Trente Ans. L'explication la plus probable est moins tragique : le lieu était peuplé de « belles fahys », c'est-à-dire de beaux hêtres.",
+   "Ses flancs ont été creusés de mines de cuivre et de plomb, et un millier de maquisards s'y sont réfugiés pendant la Seconde Guerre mondiale. Aujourd'hui, c'est une petite station de ski et une arrivée bien connue du Tour de France."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Planche_des_Belles_Filles"
+ },
+ "ballon": {
+  "titre": "Le ballon d'Alsace, toute une histoire",
+  "p": [
+   "Au sud du massif vosgien, le ballon d'Alsace se dresse aux confins du Haut-Rhin, des Vosges et du Territoire de Belfort. Selon l'historien Alban Fournier, on l'appelait plutôt autrefois « ballon de Lorraine » ; son nom actuel viendrait d'une erreur de transcription. En 1618, le duc Henri II de Lorraine y installe un élevage de chevaux, à l'origine du cheval lorrain.",
+   "La route qui franchit le col, voulue par Louis XV, relie la vallée de la Moselle à celles de la Savoureuse et de la Doller. Le site, classé pour son caractère pittoresque, a longtemps été une barrière entre la Lorraine, la Franche-Comté et la Suisse."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Ballon_d%27Alsace"
+ },
+ "bonette": {
+  "titre": "La Bonette, toute une histoire",
+  "p": [
+   "Entre l'Ubaye et la Tinée, la route de la Bonette franchit le col de la Bonette puis fait le tour complet de la cime pour atteindre 2 802 m : c'est la route goudronnée la plus haute de France. Elle relie les Alpes-de-Haute-Provence aux Alpes-Maritimes, aux portes du Mercantour.",
+   "En haut de la route, un petit sentier mène à pied jusqu'à la cime, à 2 860 m. Une table d'orientation y attend les plus courageux, avec un panorama qui porte jusqu'au mont Viso."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Cime_de_la_Bonette"
+ },
+ "peyresourde": {
+  "titre": "Peyresourde, toute une histoire",
+  "p": [
+   "Entre Arreau et Bagnères-de-Luchon, le col de Peyresourde marque la limite entre la Haute-Garonne et les Hautes-Pyrénées. Son nom signifie littéralement « pierre sourde ». Il a toujours été le passage principal entre le Louron, le Larboust et Luchon ; côté Larboust, la route a été tracée sur ordre de l'intendant de Gascogne Antoine Mégret d'Étigny.",
+   "Franchi par le Tour de France dès 1910, Peyresourde est devenu un grand classique de l'épreuve. Côté Louron, la route offre une jolie vue sur Vielle-Louron et le plan d'eau d'Avajan, avant des sept derniers kilomètres réguliers jusqu'au col."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Peyresourde"
+ },
+ "aigoual": {
+  "titre": "L'Aigoual, toute une histoire",
+  "p": [
+   "Point culminant du Gard, à la limite de la Lozère, le mont Aigoual est le bastion sud-est du Massif central, réputé pour son panorama et son climat. Son nom apparaît dès 1228, quand une route est appelée « ad stratam Aigoaldi » ; en occitan, on dit Augal.",
+   "Ses forêts et ses pâturages, surexploités, se sont dégradés au point de provoquer des crues catastrophiques en 1844, 1856, 1861 et 1868. C'est là qu'a été menée ensuite la première grande opération de reboisement contre l'érosion en France. Le Tour de France y est passé pour la première fois en 1987."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Mont_Aigoual"
+ },
+ "loze": {
+  "titre": "La Loze, toute une histoire",
+  "p": [
+   "Au cœur de la Vanoise, entre Méribel et Courchevel, le col de la Loze doit son nom à la pierre schisteuse, la lauze. Côté Méribel, la route finale est réservée aux vélos, et ses rampes atteignent 24 % : de quoi faire passer n'importe quel grimpeur au plus petit braquet.",
+   "Depuis Brides-les-Bains, la montée passe par Les Allues et Méribel avant d'attaquer la partie la plus raide. C'est une découverte récente du Tour de France, qui y est arrivé pour la première fois en 2020 et y est revenu depuis."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Loze",
+  "route": {
+   "texte": "Fermée l'hiver"
+  }
+ },
+ "manse": {
+  "titre": "Le col de Manse, toute une histoire",
+  "p": [
+   "Juste au-dessus de Gap, le col de Manse est le principal passage entre le bassin gapençais et le haut Champsaur. Il doit son nom à un hameau de Forest-Saint-Julien, sur son versant nord.",
+   "Le passage est ancien : sans preuve formelle d'une voie romaine, il semble que les Romains le franchissaient couramment, et un chemin dit « voie romaine » existe encore côté nord. Le Tour de France l'a franchi pour la première fois en 1972, souvent juste avant une arrivée à Gap."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Manse",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "aspin": {
+  "titre": "L'Aspin, toute une histoire",
+  "p": [
+   "Sur la route des cols des Pyrénées, l'Aspin relie la vallée d'Aure, côté Arreau, à la vallée de Campan, côté Sainte-Marie-de-Campan, dans les Hautes-Pyrénées. Bien connu des cyclotouristes, il sert souvent de mise en jambes avant le Tourmalet ou après Peyresourde.",
+   "Il fait partie de la première grande étape pyrénéenne du Tour en 1910 et compte parmi les cols les plus empruntés par l'épreuve. Le Tour de France Femmes l'a découvert en 2023, avec la Polonaise Katarzyna Niewiadoma en tête au sommet."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Aspin",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "soulor": {
+  "titre": "Le Soulor, toute une histoire",
+  "p": [
+   "Entre la vallée d'Arrens et celle de l'Ouzom, le Soulor tient son nom d'un mot pyrénéen, « eth soulor », qui désigne les versants exposés au soleil. L'hiver, il accueille l'espace nordique Soulor-Couraduque du Val d'Azun ; l'été, les pistes redeviennent des estives, et le parking du col se transforme en petit marché de fromages et de miel.",
+   "Le Tour de France le franchit très souvent, généralement en route vers l'Aubisque, avec lequel il partage la célèbre route en balcon du cirque du Litor. Il sera de nouveau au programme du Tour 2027."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Soulor"
+ },
+ "portetaspet": {
+  "titre": "Portet-d'Aspet, toute une histoire",
+  "p": [
+   "En Haute-Garonne, le col de Portet-d'Aspet porte un nom qui serait une simple redite, une sorte de « col du col ». Il est le point haut du GR78, le chemin du piémont pyrénéen, une variante du pèlerinage vers Saint-Jacques-de-Compostelle.",
+   "Sa descente côté Aspet a marqué l'histoire du Tour : Raymond Poulidor y chute et abandonne en 1973. Une stèle et un monument y rappellent aujourd'hui l'accident de Fabio Casartelli, et une cyclosportive partie de Saint-Girons lui rend hommage chaque année."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Portet-d%27Aspet"
+ },
+ "telegraphe": {
+  "titre": "Le Télégraphe, toute une histoire",
+  "p": [
+   "Au-dessus de Saint-Michel-de-Maurienne, le Télégraphe tient son nom d'une tour du télégraphe Chappe construite en 1807 au bord de la falaise. Le fort du Télégraphe, tout proche, surveillait la vallée de la Maurienne.",
+   "Jusqu'en 1944, un tunnel reliait ses deux versants ; quatre Français y furent assassinés par l'armée allemande, qui le détruisit en se retirant. Aujourd'hui, le col sert surtout de rampe de lancement vers le Galibier : après une courte descente sur Valloire, la vraie montée commence."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_T%C3%A9l%C3%A9graphe",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "aravis": {
+  "titre": "Les Aravis, toute une histoire",
+  "p": [
+   "Entre La Clusaz, en Haute-Savoie, et La Giettaz, en Savoie, le col des Aravis est le passage le plus bas pour traverser la chaîne du même nom. Il part d'une altitude modeste, mais la route est escarpée, avec le massif du Mont-Blanc en ligne de mire.",
+   "Le Tour de France l'emprunte dès 1911 et revient régulièrement, souvent pour l'enchaîner avec la Colombière. Chaque année, les cyclosportifs de la Time Megève Mont Blanc le franchissent à leur tour."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_des_Aravis"
+ },
+ "faucille": {
+  "titre": "La Faucille, toute une histoire",
+  "p": [
+   "Dans le Pays de Gex, à deux pas de la Suisse, la Faucille relie Gex à Morez par Les Rousses, et à Saint-Claude par Mijoux. Au XIXe siècle, la diligence de Paris y passait encore, avec les dernières nouvelles. En 1823, un banquier genevois, Laviron, s'était fait installer une lunette braquée sur le col : si la rente avait monté à Paris, le cocher accrochait un chiffon blanc à son fouet, et le banquier achetait avant tout le monde.",
+   "Le Tour de France l'emprunte régulièrement depuis 1911, et le Tour de France Femmes l'a gravi depuis Gex en 2026."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Faucille"
+ },
+ "vars": {
+  "titre": "Vars, toute une histoire",
+  "p": [
+   "Entre l'Ubaye et l'Embrunais, à la limite des Hautes-Alpes et des Alpes-de-Haute-Provence, le col de Vars se faufile entre les massifs du Parpaillon et d'Escreins. C'est le plus haut col routier de France ouvert tout l'hiver, sauf conditions exceptionnelles. Un refuge Napoléon a été bâti en 1855 à deux kilomètres au nord du col.",
+   "Sa route doit beaucoup à l'armée, qui l'a construite pour des raisons stratégiques à l'initiative du général Berge, l'homme de l'Izoard. Le Tour de France l'a franchi plus de trente fois, et l'a même classé hors catégorie en 2024."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Vars",
+  "route": {
+   "texte": "Fermetures occasionnelles l'hiver"
+  }
+ },
+ "allos": {
+  "titre": "Allos, toute une histoire",
+  "p": [
+   "Dans les Alpes-de-Haute-Provence, le col d'Allos relie la vallée de l'Ubaye, côté Barcelonnette, au haut Verdon, côté Colmars. Sa route est ouverte à la circulation en 1891.",
+   "Le Tour de France l'a franchi plus de trente fois, surtout dans ses premières décennies, quand les étapes traversaient les Alpes du Sud de vallée en vallée. Depuis la guerre, il se fait plus rare, ce qui rend chaque passage d'autant plus attendu."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Allos",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "port": {
+  "titre": "Le col de Port, toute une histoire",
+  "p": [
+   "En Ariège, entre Massat et Tarascon-sur-Ariège, le col de Port se trouve dans le parc naturel régional des Pyrénées ariégeoises. Son nom tient du pléonasme, puisque « port » signifie déjà « col » en gascon. Depuis 2022, une sculpture de 2,80 m faite de granite et de schiste, les Fenestrelles du col de Port, marie la pierre sèche et l'art contemporain.",
+   "Depuis Tarascon, la montée commence en douceur, puis se durcit après Saurat avec plus de 5 km très réguliers entre 7 et 8 %. Le Tour de France l'a franchi dès 1910."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Port",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "colombiere": {
+  "titre": "La Colombière, toute une histoire",
+  "p": [
+   "Dans le massif des Bornes, en Haute-Savoie, la Colombière relie le Grand-Bornand, La Clusaz et Thônes à la vallée de l'Arve, côté Cluses. Elle n'est pas déneigée l'hiver : la route ferme, et les randonneurs la retrouvent au printemps.",
+   "Le Tour de France l'a classée en première catégorie depuis 1978. Elle fait le plus de dégâts en fin d'étape, enchaînée entre les Aravis et Joux Plane. Les amateurs la retrouvent sur la Time Megève Mont Blanc et la Grand Bô, et le Tour 2027 y repassera."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Colombi%C3%A8re",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "mente": {
+  "titre": "Menté, toute une histoire",
+  "p": [
+   "Dans le Comminges, en Haute-Garonne, le col de Menté relie la vallée de la Garonne, côté Saint-Béat, à la vallée du Ger. Il se trouve sur l'estive du Mourtis, 690 hectares de pâturages sur la commune de Boutx.",
+   "Le Tour de France le découvre en 1966. En 2012, Thomas Voeckler y signe une performance restée célèbre : 442 watts de moyenne pendant 28 minutes et 20 secondes pour défendre son maillot à pois face à Fredrik Kessiakoff."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Ment%C3%A9"
+ },
+ "marieblanque": {
+  "titre": "Marie-Blanque, toute une histoire",
+  "p": [
+   "Entre la vallée d'Aspe et la vallée d'Ossau, dans les Pyrénées-Atlantiques, Marie-Blanque doit son nom à l'occitan béarnais « Maria Blanca », qui désigne le vautour percnoptère. La légende d'une pleureuse surnommée Marie Blanque est, elle, peu probable.",
+   "Sur la route, une stèle rend hommage aux guérilleros républicains espagnols qui combattirent l'occupant allemand aux côtés du maquis Guy-Môquet d'Oloron. Malgré une altitude modeste, ses derniers kilomètres comptent parmi les plus raides des Pyrénées. Le Tour 2027 y repassera."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Marie-Blanque"
+ },
+ "glandon": {
+  "titre": "Le Glandon, toute une histoire",
+  "p": [
+   "Entre la chaîne de Belledonne et le massif des Arves, à trois kilomètres de la Croix de Fer, le Glandon relie la vallée de la Romanche à la Maurienne. Son nom vient d'un lieu-dit de Saint-Colomban-des-Villards. Déjà à l'époque romaine, une voie secondaire y passait : un objet en bronze et une pièce de Caligula ont été retrouvés près du col.",
+   "À l'été 1944, des groupes du maquis de l'Oisans y combattent une unité allemande et font sauter les routes du Glandon et de la Croix de Fer avant de se replier. Un mémorial au col rappelle ces combats. Côté Saint-Étienne-de-Cuines, les derniers kilomètres sont parmi les plus raides des Alpes."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Glandon",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "roselend": {
+  "titre": "Roselend, toute une histoire",
+  "p": [
+   "Entre le Beaufortain au sud et le massif du Mont-Blanc au nord, tout près de l'Italie, le cormet de Roselend tient son nom d'un mot qui viendrait du latin et signifierait « faîte » ou « sommet ». Côté Beaufort, la route longe le lac du barrage de Roselend, l'un des décors les plus photogéniques des Alpes.",
+   "Le Tour de France l'a découvert en 1979. Selon le parcours, il est parfois précédé du col du Pré, qui en fait une ascension bien plus corsée."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Cormet_de_Roselend",
+  "route": {
+   "ferme": [
+    10,
+    5
+   ],
+   "texte": "Fermée l'hiver (mi-octobre à mi-mai)"
+  }
+ },
+ "saisies": {
+  "titre": "Les Saisies, toute une histoire",
+  "p": [
+   "Entre le Beaufortain et le val d'Arly, le col des Saisies est avant tout un alpage, exploité depuis le Moyen Âge. Une chapelle y devient un lieu de pèlerinage local, puis les échanges entre les deux vallées donnent naissance à une foire. Aujourd'hui, la station de ski au sommet est réputée pour le ski nordique.",
+   "Depuis Flumet, la montée paraît douce sur le papier, mais elle alterne replats et passages à 7 ou 8 %. Le Tour 2027 y arrivera au sommet, au terme d'une étape partie de Cluses."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_des_Saisies"
+ },
+ "puydedome": {
+  "titre": "Le puy de Dôme, toute une histoire",
+  "p": [
+   "À dix kilomètres de Clermont-Ferrand, le puy de Dôme est un volcan d'environ 11 000 ans, l'un des plus jeunes de la chaîne des Puys, qui a donné son nom au département. Son nom est un pléonasme : « puy » vient du latin « podium », « dôme » d'un mot gaulois, et tous deux veulent dire « colline ». Un temple dédié à Mercure se dressait déjà à son sommet à l'époque romaine.",
+   "La route du sommet est aujourd'hui fermée aux vélos hors événements, ce qui rend chaque arrivée du Tour unique. La première, en 1952, revient à Fausto Coppi. C'est la seule ascension du Massif central classée hors catégorie, en 1983, 1986 et 2023. Le Tour de France Femmes y arrivera en 2027."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Puy_de_D%C3%B4me"
+ },
+ "republique": {
+  "titre": "Le col de la République, toute une histoire",
+  "p": [
+   "Dans les monts du Pilat, sur la route de Saint-Étienne à l'Ardèche, le col de la République est aussi appelé col du Grand Bois. Sa route est achevée en 1830. Son nom viendrait d'une secte qui tenta de fonder en 1794 une « République de Jésus-Christ », ou d'une déformation d'« arrêt public », car les diligences de Saint-Étienne à Annonay y faisaient halte.",
+   "C'est le premier col de plus de 1 000 m franchi par le Tour de France, dès la deuxième étape de la toute première édition, en 1903. Depuis 1922, une montée chronométrée y honore chaque année la mémoire de Vélocio, figure du cyclotourisme."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_R%C3%A9publique_%28Massif_central%29"
+ },
+ "lautaret": {
+  "titre": "Le Lautaret, toute une histoire",
+  "p": [
+   "Entre la vallée de la Guisane et celle de la Romanche, le Lautaret ouvre la route du Galibier, qui débouche juste à côté. Du col, on voit la Meije au sud-ouest, le Grand Galibier au nord et plusieurs sommets des Écrins. Son nom viendrait de l'occitan pour « petit autel », ou d'une très vieille racine qui exprime l'idée de hauteur.",
+   "Il est célèbre pour ses paysages, sa flore et son jardin botanique alpin, aux portes du parc national des Écrins et de la réserve des pics de Combeynot. Les coureurs du Tour y passent souvent, en route vers le Galibier ou Briançon."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Lautaret",
+  "route": {
+   "texte": "Fermetures occasionnelles l'hiver"
+  }
+ },
+ "schlucht": {
+  "titre": "La Schlucht, toute une histoire",
+  "p": [
+   "Entre Le Valtin, dans les Vosges, et Stosswihr, dans le Haut-Rhin, la Schlucht tient son nom d'un mot allemand qui signifie « la gorge » ou « le défilé ». Son versant alsacien, trop escarpé, a longtemps fait préférer le passage par le Hohneck.",
+   "La route est créée entre 1842 et 1869 pour relier Colmar à Gérardmer. Elle est d'abord l'œuvre d'une famille d'industriels de Munster, les Hartmann, qui y font bâtir un grand chalet pour recevoir Napoléon III venu inaugurer la route à l'été 1860."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_la_Schlucht",
+  "route": {
+   "texte": "Fermetures occasionnelles l'hiver"
+  }
+ },
+ "peyrol": {
+  "titre": "Le pas de Peyrol, toute une histoire",
+  "p": [
+   "Dans les monts du Cantal, entre le puy Mary et le puy de la Tourte, le pas de Peyrol est le plus haut col routier du Massif central. Les derniers lacets sous le puy Mary offrent l'un des plus beaux balcons d'Auvergne.",
+   "Le Tour de France l'a franchi pour la première fois en 1959. En 2020, précédé du col de Néronne, il accueille pour la première fois une arrivée d'étape."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Pas_de_Peyrol"
+ },
+ "montgenevre": {
+  "titre": "Montgenèvre, la vieille porte de l'Italie",
+  "p": [
+   "À 2,5 km de la frontière, le col de Montgenèvre relie Briançon, dans la vallée de la Durance, à Cesana Torinese, côté italien. Il se glisse entre le massif des Cerces et le Queyras, et porte le nom du village voisin, devenu station de ski.",
+   "C'est l'un des passages les plus anciens des Alpes : il fait partie des hypothèses sur le franchissement d'Hannibal, et une voie romaine y passait, aménagée par Cottius, roi de Suse, allié d'Auguste. Au Tour, une arrivée s'y est jugée en 1976, et en 1996 le peloton l'a gravi deux jours de suite, par la France puis par l'Italie."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Montgen%C3%A8vre",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "jouxplane": {
+  "titre": "Joux Plane, court mais redoutable",
+  "p": [
+   "En Haute-Savoie, sur la commune de Verchaix, le col de Joux Plane relie Samoëns, dans la vallée du Giffre, à Morzine. Son nom est trompeur : « joux » désigne la forêt de montagne et « plane » un espace plat. À l'origine, c'était donc un plateau boisé.",
+   "Rien de plat, en revanche, dans le versant de Samoëns, celui du Tour : 11,7 km à 8,5 % de moyenne, classés hors catégorie malgré une longueur modeste. Le premier kilomètre, raide d'entrée, donne le ton jusqu'au sommet. Côté Morzine, la pente est plus douce (6,5 %)."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Joux_Plane"
+ },
+ "pladadet": {
+  "titre": "Le Pla d'Adet, le balcon de Saint-Lary",
+  "p": [
+   "Le Pla d'Adet, c'est la station de Saint-Lary-Soulan 1700, dans la vallée d'Aure (Hautes-Pyrénées). La route y monte depuis Vignec, au pied de Saint-Lary : 10,3 km à 8,3 % de moyenne, classés hors catégorie.",
+   "La station sert régulièrement d'arrivée au Tour de France. Elle est aussi la porte d'une montée encore plus haute : le col de Portet, sur le même domaine skiable, prolonge la route jusqu'à 2 215 m."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Saint-Lary-Soulan_%28station%29"
+ },
+ "azet": {
+  "titre": "Le col d'Azet, entre Aure et Louron",
+  "p": [
+   "Appelé aussi col de Val-Louron-Azet, ce col des Hautes-Pyrénées relie Saint-Lary-Soulan, dans la vallée d'Aure, à Génos et Loudenvielle, dans la vallée du Louron. Son nom vient du village d'Azet, sur le versant ouest, et de la station de Val-Louron, toute proche du sommet.",
+   "Il est emprunté par la route des cols, et ses deux versants ont une pente moyenne soutenue, au-dessus de 7 %."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_d%27Azet"
+ },
+ "luzardiden": {
+  "titre": "Luz Ardiden, une station née pour la montagne",
+  "p": [
+   "Luz Ardiden est une station de ski de la commune de Grust, au-dessus de Luz-Saint-Sauveur, dans les Hautes-Pyrénées. Elle est imaginée en 1966 par les élus de cinq communes, Luz-Saint-Sauveur, Grust, Sazos, Sassis et Viscos, et la route depuis Grust est ouverte en 1970.",
+   "Elle compte deux secteurs reliés, Béderet et Aulian. La longue montée en lacets, classée hors catégorie, en fait une arrivée très convoitée du Tour depuis 1985."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Luz-Ardiden"
+ },
+ "iseran": {
+  "titre": "L'Iseran, le toit routier des Alpes",
+  "p": [
+   "À 2 764 m, le col de l'Iseran est le plus haut col routier des Alpes. Il relie la Maurienne, par Bonneval-sur-Arc, à la Tarentaise, par Val-d'Isère, aux portes du parc national de la Vanoise. Fermée l'hiver, la route se retrouve alors au milieu des pistes de ski. Son nom est sans doute lié à l'Isère, qui naît à six kilomètres de là.",
+   "Avant la route, c'était un sentier muletier qui menait les fromages du Beaufortain vers les marchés du Piémont. Inscrit à la route des Grandes Alpes en 1912, le tracé de 29 km est construit à partir de 1929 par 600 ouvriers. Pour Christian Prudhomme, la fin de la montée depuis Bonneval ressemble à l'Alpe d'Huez, mais en partant de 1 800 m d'altitude."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_l%27Iseran",
+  "route": {
+   "ferme": [
+    10,
+    5
+   ],
+   "texte": "Fermée l'hiver (octobre à mai)"
+  }
+ },
+ "grandballon": {
+  "titre": "Le Grand Ballon, sur la route des Crêtes",
+  "p": [
+   "Le col du Grand Ballon, à 1 341 m, est posé sur la route des Crêtes. Il doit son nom au Grand Ballon, le plus haut sommet du massif des Vosges, qu'il contourne par l'est. Le col est marqué par un restaurant et le chalet-hôtel du Grand Ballon.",
+   "Les versants ne manquent pas. Depuis Willer-sur-Thur, la montée fait 15,9 km à 6,1 %, avec un final plus dur après le col Amic : deux courtes portions pavées en forêt, puis le passage le plus raide, à plus de 9 %, juste après la ferme-auberge, quand la route sort sur les chaumes."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_du_Grand_Ballon",
+  "route": {
+   "texte": "Fermée l'hiver"
+  }
+ },
+ "beille": {
+  "titre": "Le plateau de Beille, des vaches aux grimpeurs",
+  "p": [
+   "Au-dessus des Cabannes, entre Tarascon-sur-Ariège et Ax-les-Thermes, le plateau de Beille a longtemps été une terre d'élevage, surtout de bovins. Il est devenu une grande station de ski de fond des Pyrénées, et le GR 10 y passe.",
+   "La route d'accès, la D 522, part des Cabannes. Découverte par la Route du Sud en 1995, puis par le Tour en 1998, la montée sert aussi d'arrivée à la cyclosportive l'Ariégeoise une année sur deux."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Plateau_de_Beille"
+ },
+ "hautacam": {
+  "titre": "Le Hautacam, au-dessus du pays des Gaves",
+  "p": [
+   "Le Hautacam est une station de ski de la commune de Beaucens, près d'Argelès-Gazost et de Lourdes, dans les Hautes-Pyrénées. Elle tire son nom du sommet du Hautacam (1 746 m), aussi appelé Soum de Davantaygue, dans le massif du Montaigu.",
+   "Son arrivée a longtemps été associée aux affaires de dopage. Vincenzo Nibali y a gagné en 2014, Tadej Pogačar en 2025."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Hautacam"
+ },
+ "superbagneres": {
+  "titre": "Superbagnères, d'abord par le train",
+  "p": [
+   "Au-dessus de Bagnères-de-Luchon, sur la commune de Saint-Aventin, Superbagnères naît au début du XXe siècle comme station de cure d'air, portée par le Luchonnais Ludovic Dardenne. On y monte d'abord par un train à crémaillère, mis en service en 1912, et le Grand Hôtel est achevé en 1922.",
+   "La route, inaugurée en 1960, a raison du train, arrêté en 1966. Elle fait 18,4 km à 6,3 % depuis Luchon, et le Tour y arrive dès 1961. En 1971, l'étape Luchon-Superbagnères, 19,6 km, reste la plus courte étape en ligne de l'histoire du Tour."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Luchon-Superbagn%C3%A8res"
+ },
+ "bales": {
+  "titre": "Le port de Balès, la route qui manquait",
+  "p": [
+   "Entre les Hautes-Pyrénées et la Haute-Garonne, le port de Balès relie Ferrère, dans la vallée de la Barousse, à Bourg-d'Oueil, côté Luchonnais, par une petite route fermée l'hiver. « Port » veut dire col en gascon, et « Balès » viendrait peut-être de balç, « escarpé ». Le nom n'apparaît même pas sur les cartes IGN de 1950.",
+   "Découvert en course par la Route du Sud, il est devenu un habitué du Tour et sert aussi à la Vuelta. Le Tour y passe pour la première fois en 2007, avec Kim Kirchen en tête."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Port_de_Bal%C3%A8s",
+  "route": {
+   "texte": "Fermée l'hiver"
+  }
+ },
+ "pailheres": {
+  "titre": "Pailhères, le géant de l'Ariège",
+  "p": [
+   "Le port de Pailhères est un col de l'Ariège qui atteint 2 001 m sur la D 25, entre Ascou à l'ouest et Mijanès, dans le Donezan, au sud-est. « Port » vient du latin porta, la porte, un mot courant dans les Pyrénées pour désigner un col. Une station de ski se trouve de chaque côté.",
+   "Classé hors catégorie, il est connu pour ses passages très pentus. Le Tour l'enchaîne avec l'arrivée au plateau de Bonascre ou au plateau de Beille, et Nairo Quintana y est passé en tête en 2013."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Port_de_Pailh%C3%A8res"
+ },
+ "granon": {
+  "titre": "Le Granon, cul-de-sac et grande histoire",
+  "p": [
+   "Au-dessus de Saint-Chaffrey et de la vallée de Serre-Chevalier, le col de Granon culmine à 2 404 m, même si son panneau annonce 2 413 m. Un ouvrage militaire y est construit dans les années 1930 pour protéger Briançon ; le col sert encore de terrain d'exercice aux chasseurs alpins.",
+   "Depuis Saint-Chaffrey, la montée fait 11,5 km à 9 % de moyenne, avec un court passage à 15 % et six épingles qui regardent Briançon. En 1986, sa première arrivée du Tour, gagnée par Eduardo Chozas, est la plus haute de la course jusqu'en 2011."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Granon",
+  "route": {
+   "ferme": [
+    11,
+    5
+   ],
+   "texte": "Fermée l'hiver (novembre à mai)"
+  }
+ },
+ "portet": {
+  "titre": "Le col de Portet, l'arrivée qui a attendu 36 ans",
+  "p": [
+   "Au cœur du domaine skiable de Saint-Lary, le col de Portet est en été une porte d'entrée vers le massif du Néouvielle et le parc national des Pyrénées, d'où part un sentier vers le refuge du Bastan. Son nom serait un pléonasme, quelque chose comme « le col du col ».",
+   "Depuis Vignec, la montée fait 17,8 km à 7,9 % de moyenne, classés hors catégorie. Elle prolonge celle du Pla d'Adet et grimpe encore plus de 500 m au-dessus de la station."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Portet"
+ },
+ "bayard": {
+  "titre": "Le col Bayard, au nord de Gap",
+  "p": [
+   "À huit kilomètres au nord de Gap, le col Bayard sépare le bassin de la Durance de celui de l'Isère, par le Drac. Franchi par la N 85, dite « route Napoléon », il fait passer du Gapençais au Champsaur.",
+   "Son nom viendrait du bas latin baya, « lieu boisé », et figure dès 1319 sous la forme « Montanea di Bayardo ». Au XIXe siècle, le prestige du chevalier sans peur et sans reproche a fait le reste : on l'a cru nommé en son honneur."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_Bayard",
+  "route": {
+   "texte": "Ouverte toute l'année"
+  }
+ },
+ "moissiere": {
+  "titre": "Le col de Moissière, la route d'Ancelle",
+  "p": [
+   "Sur la commune d'Ancelle, dans les Hautes-Alpes, le col de Moissière culmine à 1 571 m. Il relie le Gapençais, côté La Bâtie-Neuve, au haut Champsaur, par la D 213.",
+   "La route est fermée l'hiver. L'été, c'est une alternative tranquille à la route Napoléon et au col Bayard voisin pour monter de Gap vers le Champsaur."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Col_de_Moissi%C3%A8re",
+  "route": {
+   "texte": "Fermée l'hiver"
+  }
+ },
+ "orcieres": {
+  "titre": "Orcières-Merlette, la station du haut Champsaur",
+  "p": [
+   "Orcières-Merlette 1850 est la station de la commune d'Orcières, dans le haut Champsaur. Elle naît à l'initiative du maire de l'époque et de quelques habitants entreprenants, puis se développe avec le Plan neige de 1964 : en 1970, elle compte déjà 14 remontées mécaniques.",
+   "La montée part du pont de Corbière, avec une pente moyenne de 5,9 % et un dixième kilomètre plus raide, à 8,9 %. Le Tour la découvre en 1971 et y revient régulièrement depuis."
+  ],
+  "source": "https://fr.wikipedia.org/wiki/Orci%C3%A8res_Merlette_1850"
+ }
+}

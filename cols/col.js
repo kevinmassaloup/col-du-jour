@@ -201,4 +201,7 @@ new ResizeObserver(() => { if (V) draw(V); }).observe(main);
 show(location.hash.slice(1));
 
 /* Passage annoncé au prochain Tour : affiché jusqu'au soir de l'étape */
+/* Bandeau « Hors saison » : mois de fermeture hivernale habituelle (Wikipédia), ex. 10,5 = d'octobre à mai */
+const hs = $(".hs", met);
+if (hs) { const [d, f] = hs.dataset.mois.split(",").map(Number), m = new Date().getMonth() + 1; hs.hidden = !(d <= f ? m >= d && m <= f : m >= d || m <= f); }
 document.querySelectorAll("[data-fin]").forEach(p => { if (new Date(p.dataset.fin + "T23:59:59") < new Date()) p.remove(); });

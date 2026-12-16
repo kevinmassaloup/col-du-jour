@@ -174,6 +174,8 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .leg2{margin:0;display:flex;gap:14px;font-size:12px;color:var(--soft)}.leg2 span{display:flex;align-items:center;gap:4px}
 .last{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px}
 .rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rav li:first-child{border-top:0}
+.hs{margin:0;padding:10px 12px;border-radius:12px;background:var(--sign);color:var(--signink);font-size:14px}
+.txt{display:grid;gap:10px;max-width:760px}.txt h2{font-size:28px}.txt p{margin:0}
 .met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
 .mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -275,7 +277,7 @@ def kms_html(c, v):
 DROP = "M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z"
 
 
-def prat_html(c, v, P, start):
+def prat_html(c, v, P, start, route):
     """Infos pratiques du versant : relevé de outils/pratique.py (eau, toilettes, parkings, commerces près de la route)."""
     p, L = P[v["id"]], v["longueur"]
     rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
@@ -283,6 +285,8 @@ def prat_html(c, v, P, start):
         rows.append(("Se garer au départ", e(", ".join(p["parking"]["noms"]))))
     elif p["parking"]["n"]:
         rows.append(("Se garer au départ", "Parking à moins de 1 km"))
+    if route:
+        rows.append(("Ouverture de la route", e(route["texte"])))
     rows.append(("Sur la carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
     h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
     # Repères eau et toilettes, fusionnés à moins de 300 m
@@ -322,7 +326,7 @@ def prat_html(c, v, P, start):
         h += '<ul class="rav">' + "".join(f'<li><b class="big">km {km}</b><span><b>{e(lieu)}</b> · {", ".join(t)}</span></li>' if lieu else f'<li><b class="big">km {km}</b><span>{"<b>Au sommet</b> · " if km >= L - 1.5 else ""}{", ".join(t)}</span></li>' for km, lieu, t in p["ravito"]) + "</ul>"
     else:
         h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
-    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; commerces : Overture Maps. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; commerces : Overture Maps{" ; ouverture de la route : Wikipédia" if route else ""}. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
 
 
 def tour_html(t, y):
@@ -355,14 +359,15 @@ def tour_html(t, y):
     return h + "</section>"
 
 
-def col_page(c, cols, tours, depmap, today, P):
+def col_page(c, cols, tours, depmap, today, P, X):
     mid, vs = slug(c["massif"]), c["versants"]
     d0 = deps(c)[0]
     crumbs = [("Les cols", "/cols/"), (c["massif"], f"/cols/{mid}/")]
     if (c["massif"], d0) in depmap:
         crumbs.append((d0, f"/cols/{mid}/{slug(d0)}/"))
     crumbs.append((c["nom"], f"/cols/{url(c)}/"))
-    t = tours[c["id"]]
+    t, x = tours[c["id"]], X[c["id"]]
+    route = x.get("route")
     n = len(vs)
     tags = [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
     body = [f'<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<div class="hero-in">',
@@ -402,11 +407,12 @@ def col_page(c, cols, tours, depmap, today, P):
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
-{prat_html(c, v, P, a0)}
+{prat_html(c, v, P, a0, route)}
 </article>""")
     pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
     body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
 <h2 id="mt" class="big">Radio Tour : la météo</h2><p class="sub">Du pied au sommet, sur 7 jours</p>
+{f'<p class="hs" data-mois="{route["ferme"][0]},{route["ferme"][1]}" hidden><b>Hors saison.</b> La route est en général fermée de {route["texte"].split("(")[1].rstrip(")")}. Vérifie son ouverture avant de partir.</p>' if route and "ferme" in route else ""}
 <div class="mbody"><p class="nojs">La météo s'affiche avec JavaScript.</p></div>
 <p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
 </section>""")
@@ -415,12 +421,14 @@ def col_page(c, cols, tours, depmap, today, P):
     if n > 1:
         body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
                     + "".join(f'<tr><th scope="row"><a href="#{vid(v)}">{e(v["depart"])}</a></th><td>{fr(v["longueur"])} km</td><td>{fr(v["pente"])} %</td><td>{sp(v["denivele"])} m</td><td>{LVL[lvl(c, v)]}</td></tr>' for v in vs) + "</tbody></table></div></section>")
-    near = sorted((x for x in cols if x is not c), key=lambda x: dist(c, x))[:4]
+    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"])
+                + f'<p class="src"><a href="{e(x["source"])}">Source : Wikipédia</a>, consulté en {X["_"]["consulte"]}. Texte rédigé par Le Col du jour.</p></section>')
+    near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])}</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
-    body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France et anecdote : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
+    body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France, anecdote et présentation : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
     desc = f"{c['resume']} " + " ; ".join(f"depuis {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
@@ -477,6 +485,8 @@ def main():
     data = json.loads((ROOT / "data/cols.json").read_text())
     cols, today = data["cols"], date.today().isoformat()
     P = json.loads((ROOT / "data/pratique.json").read_text())
+    X = json.loads((ROOT / "data/textes.json").read_text())
+    assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
     tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
     urls = [url(c) for c in cols]
     assert len(set(urls)) == len(urls) and not set(urls) & {slug(m) for m in MASSIFS}, "adresse de col en double ou en conflit avec un massif"
@@ -515,7 +525,7 @@ def main():
                                                              f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
                                                              [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, massif=m, dep=d)
     for c in cols:
-        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P)
+        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X)
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
