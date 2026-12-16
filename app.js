@@ -324,15 +324,22 @@ function start(C) {
     const hard = Math.max(...T.k), at = T.k.indexOf(hard) + 1, steep = T.k.filter(g => g >= 8).length;
     $("fFigs").innerHTML = [[sp(T.z0) + " m", "au départ"], [fmt(hard.toFixed(1)) + " %", `au pire, ${at === 1 ? "1er" : at + "e"} km`], [steep, "km à 8 % et plus"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
     /* Le col dans le Tour de France, relevé sur Wikipédia ; une donnée absente n'est pas affichée */
-    const tr = F.tour, who = w => `${esc(w[1])} <span>(${w[0]})</span>`;
+    const tr = F.tour, fe = tr && tr.femmes, who = w => `${esc(w[1])} <span>(${w[0]})</span>`;
+    const src = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+    /* Passage annoncé au prochain Tour, affiché jusqu'au soir de l'étape */
+    const prog = (pg, nom) => pg && new Date(pg.date + "T23:59:59") >= new Date() ? `<p class="prog"><span>Au programme du ${nom} ${pg.annee}</span><b>${pg.etape}<sup>e</sup> étape, ${new Date(pg.date).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"})}</b><small>${esc(pg.parcours)}${pg.arrivee ? " · arrivée au sommet" : ""} · ${src(pg.source, "Source")}</small></p>` : "";
+    const fp = fe && fe.passages || [];
     $("fTour").hidden = !tr;
-    if (tr) $("fTour").innerHTML = "<h3>Dans le Tour de France</h3>" + [
+    if (tr) $("fTour").innerHTML = "<h3>Dans le Tour de France</h3>" + prog(tr.programme, "Tour") + [
       ["Premier passage", tr.premier],
       ["Passages", tr.passages],
       ["Dernier en tête au sommet", tr.dernier && who(tr.dernier)],
       ["Dernier Français en tête", tr.francais === false ? "aucun à ce jour" : tr.francais && who(tr.francais)]
     ].filter(r => r[1]).map(r => `<p><span>${r[0]}</span><b>${r[1]}</b></p>`).join("") +
-      `<a href="${esc(tr.source)}" target="_blank" rel="noopener">Source : Wikipédia, relevé en décembre 2026</a>`;
+      src(tr.source, "Source : Wikipédia, relevé en décembre 2026") +
+      (fe ? "<h3>Au Tour de France Femmes</h3>" + prog(fe.programme, "Tour Femmes") +
+        fp.map(p => `<p><span>${p[2] ? "Victoire au sommet" : "En tête au sommet"} en ${p[0]}</span><b>${esc(p[1])}</b></p>`).join("") +
+        (fp.length ? src(fp[fp.length - 1][3], "Source : Wikipédia, relevé en décembre 2026") : "") : "");
     const vs = C[T.i].v.filter((_, j) => j !== T.j);
     $("fOther").className = vs.length ? "vers" : "";
     $("fOther").innerHTML = vs.length ? `<h3>${vs.length > 1 ? "Les autres versants" : "L'autre versant"}</h3>` + vs.map(v => `<p><b>Depuis ${esc(v.s)}</b><span>${fmt(v.l)} km · ${fmt(v.p.toFixed(1))} % · ${sp(v.dp)} m D+</span></p>`).join("") : "";
