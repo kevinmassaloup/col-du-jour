@@ -22,6 +22,91 @@ views.forEach(b => b.addEventListener("click", () => {
   res.classList.toggle("vc", b.dataset.v === "carte");
   views.forEach(x => x.setAttribute("aria-pressed", x === b));
 }));
+/* Carte : zoom (boutons, pastilles, glisser pour se déplacer) et regroupement des points proches en pastilles chiffrées */
+const svg = document.querySelector(".fr"), ns = "http://www.w3.org/2000/svg", cl = svg.querySelector(".cl"), [zIn, zOut] = document.querySelectorAll("[data-z]");
+const B = svg.viewBox.baseVal, V0 = {x: B.x, y: B.y, w: B.width, h: B.height}, ZMAX = 12;
+const xy = a => { const c = a.lastChild; return [+c.getAttribute("cx"), +c.getAttribute("cy")]; };
+let V = {...V0}, anim = 0;
+const clamp = v => {
+  const w = Math.min(V0.w, Math.max(V0.w / ZMAX, v.w)), h = w * V0.h / V0.w;
+  return {w, h, x: Math.min(V0.x + V0.w - w, Math.max(V0.x, v.x)), y: Math.min(V0.y + V0.h - h, Math.max(V0.y, v.y))};
+};
+const set = v => {
+  V = clamp(v);
+  svg.setAttribute("viewBox", `${V.x} ${V.y} ${V.w} ${V.h}`);
+  svg.style.setProperty("--k", V.w / (svg.clientWidth || 1));
+  svg.classList.toggle("zoom", V.w < V0.w);
+  zIn.disabled = V.w <= V0.w / ZMAX + 1e-6;
+  zOut.disabled = V.w >= V0.w - 1e-6;
+};
+const go = v => {
+  const a = {...V}, b = clamp(v), t0 = performance.now(), d = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+  cancelAnimationFrame(anim);
+  const step = t => {
+    const u = d ? Math.min(1, (t - t0) / d) : 1, e = 1 - (1 - u) ** 3;
+    set({x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, w: a.w + (b.w - a.w) * e});
+    if (u < 1) anim = requestAnimationFrame(step); else group();
+  };
+  anim = requestAnimationFrame(step);
+};
+const zoom = (f, cx = V.x + V.w / 2, cy = V.y + V.h / 2) => { const w = V.w / f, h = w * V0.h / V0.w; go({x: cx - (cx - V.x) * w / V.w, y: cy - (cy - V.y) * h / V.h, w}); };
+/* Regroupement : deux points à moins de 30 px à l'écran partagent une pastille ; --k = unités de la carte par pixel, pour des tailles fixes à l'écran */
+const group = () => {
+  const u = V.w / (svg.clientWidth || 1), D = 30 * u, vis = [...pins.values()].filter(a => !a.hasAttribute("hidden"));
+  const left = new Set(vis), out = [];
+  vis.forEach(a => {
+    if (!left.has(a)) return;
+    const [x, y] = xy(a), g = vis.filter(b => left.has(b) && Math.hypot(xy(b)[0] - x, xy(b)[1] - y) < D);
+    g.forEach(b => left.delete(b));
+    out.push(g);
+  });
+  /* Deux pastilles dont les centres se touchent fusionnent, jusqu'à ce qu'aucune ne chevauche */
+  const mid = g => g.map(xy).reduce((s, p) => [s[0] + p[0] / g.length, s[1] + p[1] / g.length], [0, 0]);
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+    const a = mid(out[i]), b = mid(out[j]);
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < D) { out[i] = out[i].concat(out.splice(j, 1)[0]); i = -1; break; }
+  }
+  svg.style.setProperty("--k", u);
+  cl.replaceChildren();
+  pins.forEach(a => a.classList.remove("in"));
+  out.filter(g => g.length > 1).forEach(g => {
+    g.forEach(a => a.classList.add("in"));
+    const P = g.map(xy), [cx, cy] = mid(g);
+    const el = document.createElementNS(ns, "g"), c = document.createElementNS(ns, "circle"), t = document.createElementNS(ns, "text");
+    c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", (g.length < 10 ? 14 : 16) * u);
+    t.setAttribute("x", cx); t.setAttribute("y", cy); t.textContent = g.length;
+    el.setAttribute("tabindex", 0); el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `${g.length} cols : ${g.map(a => a.getAttribute("aria-label").split(",")[0]).join(", ")}. Zoomer`);
+    el.append(c, t);
+    const open = () => {
+      const xs = P.map(p => p[0]), ys = P.map(p => p[1]), m = 60 * u;
+      const w = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * V0.w / V0.h) + 2 * m;
+      if (V.w <= V0.w / ZMAX + 1e-6) return show(g[0]);
+      go({x: cx - w / 2, y: cy - w * V0.h / V0.w / 2, w});
+    };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    cl.append(el);
+  });
+};
+zIn.addEventListener("click", () => zoom(2));
+zOut.addEventListener("click", () => zoom(.5));
+/* Glisser pour se déplacer quand la carte est zoomée ; un glissement n'ouvre pas le point sous le doigt */
+let drag = null, moved = false;
+svg.addEventListener("pointerdown", ev => { if (V.w < V0.w) { drag = {x: ev.clientX, y: ev.clientY, v: {...V}}; moved = false; } });
+svg.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const u = V.w / svg.clientWidth, dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!moved && Math.hypot(dx, dy) < 6) return;
+  if (!moved) svg.setPointerCapture(ev.pointerId);
+  moved = true;
+  set({x: drag.v.x - dx * u, y: drag.v.y - dy * u, w: drag.v.w});
+});
+const stop = () => { drag = null; };
+svg.addEventListener("pointerup", stop);
+svg.addEventListener("pointercancel", stop);
+svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; } }, true);
+new ResizeObserver(group).observe(svg);
 const run = () => {
   const t = norm(q.value.trim());
   let n = 0, v = 0;
@@ -34,6 +119,7 @@ const run = () => {
   count.textContent = `${n} col${n > 1 ? "s" : ""}, ${v} versant${v > 1 ? "s" : ""}`;
   empty.hidden = n > 0;
   if (cur && cur.hasAttribute("hidden")) show(null);
+  group();
 };
 chips.forEach(b => b.addEventListener("click", () => {
   f = f === b.dataset.f ? null : b.dataset.f;
