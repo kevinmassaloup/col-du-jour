@@ -213,8 +213,13 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14
 #vide button{font:700 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .bar .seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{font:600 15px Barlow,sans-serif;min-height:40px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .res{display:grid;gap:12px}#carte{padding:10px;display:grid;gap:8px;align-content:start}.js #carte{display:none}.js .res.vc #carte{display:grid}.js .res.vc .lst{display:none}
-.fr{display:block;width:100%;height:auto;max-height:72vh}.deps path{fill:var(--panel);stroke:var(--line);stroke-width:1.5;stroke-linejoin:round}.deps path.on{fill:var(--m1)}
-.pin{fill:var(--sign);stroke:var(--ink);stroke-width:3.5}.pins a:hover .pin,.pins a:focus-visible .pin,.pins a.sel .pin{fill:#d8261c;r:17}.pins a[hidden]{display:none}.pins a:focus{outline:0}
+.mw{position:relative}.fr{--k:2.5;display:block;width:100%;height:auto;max-height:72vh;user-select:none}.fr.zoom{touch-action:none;cursor:grab}
+.deps path{fill:var(--panel);stroke:var(--line);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.deps path.on{fill:var(--m1)}
+.hit{fill:transparent;r:calc(22px*var(--k))}.pin{fill:var(--sign);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;r:calc(7px*var(--k))}
+.pins a:hover .pin,.pins a:focus-visible .pin,.pins a.sel .pin{fill:#d8261c;r:calc(9px*var(--k))}.pins a[hidden],.pins a.in{display:none}.pins a:focus,.cl g:focus{outline:0}
+.cl g{cursor:pointer}.cl circle{fill:var(--ink);stroke:var(--sign);stroke-width:2.5;vector-effect:non-scaling-stroke}.cl text{fill:var(--bg);font:700 calc(13px*var(--k)) Barlow,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.cl g:hover circle,.cl g:focus-visible circle{fill:#d8261c}
+.js .zc.js-only{display:flex}.zc{position:absolute;top:8px;right:8px;flex-direction:column;gap:6px}.zc button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 22px/1 Barlow,sans-serif;cursor:pointer;box-shadow:var(--shadow)}.zc button:disabled{opacity:.4;cursor:default}
 #pop{list-style:none;margin:0;padding:0}
 @media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
@@ -495,9 +500,10 @@ def carte(cols, FR, dep=None):
     pins = []
     for c in sorted(cols, key=lambda c: -c["lat"]):
         x, y = P(c["lon"], c["lat"])
-        pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle cx="{x:.0f}" cy="{y:.0f}" r="26" fill="transparent"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
-    return (f'<svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g></svg>'
-            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col.</p>')
+        pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle class="hit" cx="{x:.0f}" cy="{y:.0f}" r="26"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
+    return (f'<div class="mw"><svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g><g class="cl"></g></svg>'
+            '<div class="zc js-only" role="group" aria-label="Zoom de la carte"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer" disabled>−</button></div></div>'
+            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col, une pastille pour zoomer.</p>')
 
 
 def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None):
