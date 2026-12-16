@@ -325,8 +325,10 @@ function start(C) {
     $("fFigs").innerHTML = [[sp(T.z0) + " m", "au départ"], [fmt(hard.toFixed(1)) + " %", `au pire, ${at === 1 ? "1er" : at + "e"} km`], [steep, "km à 8 % et plus"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
     /* Le col dans le Tour de France, relevé sur Wikipédia ; une donnée absente n'est pas affichée */
     const tr = F.tour, who = w => `${esc(w[1])} <span>(${w[0]})</span>`;
+    /* Passage annoncé au prochain Tour, affiché jusqu'au soir de l'étape */
+    const pg = tr && tr.programme, pgOn = pg && new Date(pg.date + "T23:59:59") >= new Date();
     $("fTour").hidden = !tr;
-    if (tr) $("fTour").innerHTML = "<h3>Dans le Tour de France</h3>" + [
+    if (tr) $("fTour").innerHTML = "<h3>Dans le Tour de France</h3>" + (pgOn ? `<p class="prog"><span>Au programme du Tour ${pg.annee}</span><b>${pg.etape}<sup>e</sup> étape, ${new Date(pg.date).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"})}</b><small>${esc(pg.parcours)}${pg.arrivee ? " · arrivée au sommet" : ""} · <a href="${esc(pg.source)}" target="_blank" rel="noopener">Source</a></small></p>` : "") + [
       ["Premier passage", tr.premier],
       ["Passages", tr.passages],
       ["Dernier en tête au sommet", tr.dernier && who(tr.dernier)],
