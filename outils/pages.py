@@ -562,8 +562,8 @@ def main():
             shutil.rmtree(p)
     pages = {}
     nv = sum(len(c["versants"]) for c in cols)
-    pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols",
-                                f"{len(cols)} cols de France et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif, ou cherche ta prochaine montée.",
+    pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols de France",
+                                f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
                                 [("Les cols", "/cols/")], cols, cols, tours, depmap, FR)
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
