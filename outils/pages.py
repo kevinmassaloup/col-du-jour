@@ -16,7 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://lecoldujour.fr"
 DE = {"Pyrénées": "des Pyrénées", "Alpes du Nord": "des Alpes du Nord", "Alpes du Sud": "des Alpes du Sud",
-      "Massif central": "du Massif central", "Vosges": "des Vosges", "Jura": "du Jura", "Provence": "de Provence", "Corse": "de Corse"}
+      "Massif central": "du Massif central", "Vosges": "des Vosges", "Jura": "du Jura", "Provence": "de Provence", "Corse": "de Corse",
+      "Massif armoricain": "du Massif armoricain"}
 MASSIFS = list(DE)
 # Préposition des départements qui ont leur page (« les cols de la Savoie »)
 DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Hautes-Pyrénées": "des ", "Haute-Garonne": "de la ", "Ariège": "de l'", "Isère": "de l'",
