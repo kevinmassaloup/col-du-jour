@@ -330,13 +330,14 @@ function start(C) {
     const prog = (pg, nom) => pg && new Date(pg.date + "T23:59:59") >= new Date() ? `<p class="prog"><span>Au programme du ${nom} ${pg.annee}</span><b>${pg.etape}<sup>e</sup> étape, ${new Date(pg.date).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"})}</b><small>${esc(pg.parcours)}${pg.arrivee ? " · arrivée au sommet" : ""} · ${src(pg.source, "Source")}</small></p>` : "";
     const fp = fe && fe.passages || [];
     $("fTour").hidden = !tr;
-    if (tr) $("fTour").innerHTML = "<h3>Dans le Tour de France</h3>" + prog(tr.programme, "Tour") + [
+    /* Un col peut n'avoir que le Tour Femmes, ou qu'un passage annoncé sans historique sur Wikipédia */
+    if (tr) $("fTour").innerHTML = (tr.source || tr.programme ? "<h3>Dans le Tour de France</h3>" + prog(tr.programme, "Tour") + [
       ["Premier passage", tr.premier],
       ["Passages", tr.passages],
       ["Dernier en tête au sommet", tr.dernier && who(tr.dernier)],
       ["Dernier Français en tête", tr.francais === false ? "aucun à ce jour" : tr.francais && who(tr.francais)]
     ].filter(r => r[1]).map(r => `<p><span>${r[0]}</span><b>${r[1]}</b></p>`).join("") +
-      src(tr.source, "Source : Wikipédia, relevé en décembre 2026") +
+      (tr.source ? src(tr.source, "Source : Wikipédia, relevé en décembre 2026") : "") : "") +
       (fe ? "<h3>Au Tour de France Femmes</h3>" + prog(fe.programme, "Tour Femmes") +
         fp.map(p => `<p><span>${p[2] ? "Victoire au sommet" : "En tête au sommet"} en ${p[0]}</span><b>${esc(p[1])}</b></p>`).join("") +
         (fp.length ? src(fp[fp.length - 1][3], "Source : Wikipédia, relevé en décembre 2026") : "") : "");
