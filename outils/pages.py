@@ -135,7 +135,7 @@ CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:
 .tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs b{display:block;font-size:21px;line-height:1.05}.tabs span{display:block;font-size:14px;font-weight:600;opacity:.8;margin-top:3px}
 .lay{display:grid;gap:20px}.side{display:grid;gap:18px;align-content:start}
-.v{overflow:hidden;scroll-margin-top:12px}.js .v:not(.on){display:none}.v+.v{margin-top:18px}.js .v+.v{margin-top:0}
+.v{overflow:hidden;scroll-margin-top:12px}.js .v:not(.on){display:none}
 .vh{padding:16px 16px 6px;display:grid;gap:12px}.vh h2{font-size:30px;line-height:1}.vh p{margin:0}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .figs div{background:var(--panel);border-radius:12px;padding:8px 4px}.figs b{display:block;font-size:23px;line-height:1.05;white-space:nowrap}.figs span{font-size:13px;color:var(--soft)}
@@ -162,6 +162,17 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .tour dt{color:var(--soft)}.tour dd{margin:0;font-weight:700;text-align:right}.tour dd span{font-weight:400}
 .prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
 .box .src{margin-top:8px}
+.main{display:grid;gap:18px}
+.met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
+.mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.now div{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:4px}.now small{font-size:13px;color:var(--soft)}
+.now span{display:flex;align-items:center;gap:8px}.now b{font-size:38px;line-height:1}.now em{font-style:normal;font-size:14px;font-weight:600}
+.feel{margin:0;font-size:15px}.feel span{color:var(--soft);font-size:13px}
+.fc{list-style:none;margin:0;padding:0;display:grid}
+.fc li{display:grid;grid-template-columns:52px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.3}
+.fc li:first-child{background:var(--panel);border-radius:10px;border-top:0}.fc li>span{display:grid}.fc li>span:last-child{text-align:right;font-size:13px}
+.fc i{font-style:normal;color:var(--soft)}
 .near{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
 .near a{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;height:100%}.near b{display:block;font-size:20px;line-height:1.05}.near span{font-size:14px;color:var(--soft)}
 @media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}}"""
@@ -298,7 +309,8 @@ def col_page(c, cols, tours, depmap, today):
     if n > 1:
         body.append('<section aria-labelledby="choix"><h2 id="choix" class="lab">Choisis ton versant</h2><nav class="tabs" aria-label="Versants">' + "".join(
             f'<a href="#{vid(v)}" aria-current="{'true' if v is vs[0] else 'false'}"><b class="big">Depuis {e(v["depart"])}</b><span>{fr(v["longueur"])} km · {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span></a>' for v in vs) + "</nav></section>")
-    body.append('<div class="lay"><div>')
+    body.append('<div class="lay"><div class="main">')
+    starts = []
     for v in vs:
         k = v["pentesKm"]
         hard = max(k)
@@ -308,12 +320,16 @@ def col_page(c, cols, tours, depmap, today):
                   f"Le kilomètre le plus dur est le {nth(k.index(hard) + 1)}, à {fr(hard)} %"
                   + (f", et {steep} kilomètre{'s' if steep > 1 else ''} sur {len(k)} {'sont' if steep > 1 else 'est'} à 8 % ou plus." if steep else ", et aucun n'atteint 8 %.")
                   + f" Difficulté : {LVL[lvl(c, v)].lower()}.")
-        bb = json.loads((ROOT / "data/versants" / f"{v['id']}.json").read_text())["carte"]["bb"]
+        fv = json.loads((ROOT / "data/versants" / f"{v['id']}.json").read_text())
+        bb, a0, a1 = fv["carte"]["bb"], fv["trace"][0], fv["trace"][-1]
+        starts.append([round(a0[1], 4), round(a0[0], 4), v["altitudeDepart"]])
+        r = math.pi / 180
+        cap = (math.atan2(math.sin((a1[0] - a0[0]) * r) * math.cos(a1[1] * r), math.cos(a0[1] * r) * math.sin(a1[1] * r) - math.sin(a0[1] * r) * math.cos(a1[1] * r) * math.cos((a1[0] - a0[0]) * r)) / r + 360) % 360
         kx = math.cos((bb[1] + bb[3]) / 2 * math.pi / 180)
         sc = 1000 / max((bb[2] - bb[0]) * kx, bb[3] - bb[1])
         vb = f"0 0 {(bb[2] - bb[0]) * kx * sc:.0f} {(bb[3] - bb[1]) * sc:.0f}"
         resume = f"{fr(v['longueur'])} km à {fr(v['pente'])} %, {v['denivele']} m D+"
-        body.append(f"""<article class="card v{' on' if v is vs[0] else ''}" id="{vid(v)}" data-id="{v['id']}" data-s="{e(v['depart'])}" data-l="{v['longueur']}" data-k="{json.dumps(k)}" data-f="{resume}">
+        body.append(f"""<article class="card v{' on' if v is vs[0] else ''}" id="{vid(v)}" data-id="{v['id']}" data-s="{e(v['depart'])}" data-l="{v['longueur']}" data-k="{json.dumps(k)}" data-f="{resume}" data-z0="{v['altitudeDepart']}" data-cap="{cap:.0f}">
 <div class="vh"><h2 class="big">{e(c['nom'])} depuis {e(v['depart'])}</h2><div class="figs">""" + "".join(f'<div><b class="big">{a}</b><span>{b}</span></div>' for a, b in figs) + f"""</div><p>{phrase}</p></div>
 <div class="vb"><svg class="map" viewBox="{vb}" role="img" aria-label="Carte du tracé de la montée depuis {e(v['depart'])}, colorée selon la pente"></svg>
 <p class="read" aria-hidden="true"><span>Fais glisser ton doigt ou ta souris sur le profil pour suivre la montée sur la carte.</span></p>
@@ -323,6 +339,12 @@ def col_page(c, cols, tours, depmap, today):
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
 </article>""")
+    pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
+    body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
+<h2 id="mt" class="big">Radio Tour : la météo</h2><p class="sub">Du pied au sommet, sur 7 jours</p>
+<div class="mbody"><p class="nojs">La météo s'affiche avec JavaScript.</p></div>
+<p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
+</section>""")
     body.append('</div><div class="side">' + tour_html(t, today))
     body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p><p class="src"><a href="{e(c["source"])}">Source : Wikipédia</a></p></section></div></div>')
     if n > 1:

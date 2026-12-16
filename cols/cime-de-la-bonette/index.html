@@ -65,7 +65,7 @@ footer .big{font-size:16px;color:var(--ink)}
 .tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs b{display:block;font-size:21px;line-height:1.05}.tabs span{display:block;font-size:14px;font-weight:600;opacity:.8;margin-top:3px}
 .lay{display:grid;gap:20px}.side{display:grid;gap:18px;align-content:start}
-.v{overflow:hidden;scroll-margin-top:12px}.js .v:not(.on){display:none}.v+.v{margin-top:18px}.js .v+.v{margin-top:0}
+.v{overflow:hidden;scroll-margin-top:12px}.js .v:not(.on){display:none}
 .vh{padding:16px 16px 6px;display:grid;gap:12px}.vh h2{font-size:30px;line-height:1}.vh p{margin:0}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .figs div{background:var(--panel);border-radius:12px;padding:8px 4px}.figs b{display:block;font-size:23px;line-height:1.05;white-space:nowrap}.figs span{font-size:13px;color:var(--soft)}
@@ -92,6 +92,17 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .tour dt{color:var(--soft)}.tour dd{margin:0;font-weight:700;text-align:right}.tour dd span{font-weight:400}
 .prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
 .box .src{margin-top:8px}
+.main{display:grid;gap:18px}
+.met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
+.mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.now div{background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:4px}.now small{font-size:13px;color:var(--soft)}
+.now span{display:flex;align-items:center;gap:8px}.now b{font-size:38px;line-height:1}.now em{font-style:normal;font-size:14px;font-weight:600}
+.feel{margin:0;font-size:15px}.feel span{color:var(--soft);font-size:13px}
+.fc{list-style:none;margin:0;padding:0;display:grid}
+.fc li{display:grid;grid-template-columns:52px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--line);font-size:14px;line-height:1.3}
+.fc li:first-child{background:var(--panel);border-radius:10px;border-top:0}.fc li>span{display:grid}.fc li>span:last-child{text-align:right;font-size:13px}
+.fc i{font-style:normal;color:var(--soft)}
 .near{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
 .near a{display:flex;gap:12px;align-items:center;padding:12px;text-decoration:none;height:100%}.near b{display:block;font-size:20px;line-height:1.05}.near span{font-size:14px;color:var(--soft)}
 @media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}}
@@ -106,8 +117,8 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 <div class="borne"><h1 class="big">Cime de la Bonette</h1><p class="big">2 802 m</p><small>Alpes-de-Haute-Provence</small></div>
 <div class="intro"><p class="lede">Une des routes asphaltées les plus hautes d&#x27;Europe.</p><ul class="chips"><li class="tag">Entre Ubaye et Tinée</li><li class="tag">1 versant</li><li class="tag">Au Tour depuis 1962</li></ul></div></div></div></section>
 <main class="w" data-id="cime-de-la-bonette" data-n="Cime de la Bonette" data-a="2802">
-<div class="lay"><div>
-<article class="card v on" id="jausiers" data-id="bonette-jausiers" data-s="Jausiers" data-l="23.3" data-k="[2.3, 5.5, 7.1, 7.3, 6.3, 7.6, 7.6, 8.0, 7.6, 7.8, 8.7, 7.9, 5.1, 8.3, 8.5, 6.9, 5.5, 7.9, 8.1, 6.2, 6.0, 3.4, 7.2, 8.4]" data-f="23,3 km à 6,8 %, 1604 m D+">
+<div class="lay"><div class="main">
+<article class="card v on" id="jausiers" data-id="bonette-jausiers" data-s="Jausiers" data-l="23.3" data-k="[2.3, 5.5, 7.1, 7.3, 6.3, 7.6, 7.6, 8.0, 7.6, 7.8, 8.7, 7.9, 5.1, 8.3, 8.5, 6.9, 5.5, 7.9, 8.1, 6.2, 6.0, 3.4, 7.2, 8.4]" data-f="23,3 km à 6,8 %, 1604 m D+" data-z0="1213" data-cap="152">
 <div class="vh"><h2 class="big">Cime de la Bonette depuis Jausiers</h2><div class="figs"><div><b class="big">23,3 km</b><span>longueur</span></div><div><b class="big">6,8 %</b><span>pente moy.</span></div><div><b class="big">1 604 m</b><span>D+</span></div><div><b class="big">8,7 %</b><span>pire km</span></div></div><p>Départ de Jausiers à 1 213 m, arrivée au sommet à 2 802 m. Le kilomètre le plus dur est le 11e, à 8,7 %, et 6 kilomètres sur 24 sont à 8 % ou plus. Difficulté : très dur.</p></div>
 <div class="vb"><svg class="map" viewBox="0 0 1000 1000" role="img" aria-label="Carte du tracé de la montée depuis Jausiers, colorée selon la pente"></svg>
 <p class="read" aria-hidden="true"><span>Fais glisser ton doigt ou ta souris sur le profil pour suivre la montée sur la carte.</span></p>
@@ -117,6 +128,11 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
 </article>
+<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="[[44.3216, 6.8068, 2802], [44.4195, 6.7339, 1213]]">
+<h2 id="mt" class="big">Radio Tour : la météo</h2><p class="sub">Du pied au sommet, sur 7 jours</p>
+<div class="mbody"><p class="nojs">La météo s'affiche avec JavaScript.</p></div>
+<p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
+</section>
 </div><div class="side"><section class="card box tour" aria-labelledby="tdf"><h2 id="tdf" class="big">Dans le Tour de France</h2><dl><div><dt>Premier passage</dt><dd>1962</dd></div><div><dt>Passages</dt><dd>5</dd></div><div><dt>Dernier en tête au sommet</dt><dd>Richard Carapaz <span>(2024)</span></dd></div><div><dt>Dernier Français en tête</dt><dd>aucun à ce jour</dd></div></dl><p class="src"><a href="https://fr.wikipedia.org/wiki/Col_de_la_Bonette">Source : Wikipédia</a>, relevé en décembre 2026</p></section>
 <section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>Au-dessus du col, la route fait une boucle autour de la Cime : c&#x27;est le point le plus haut jamais atteint par le Tour de France.</p><p class="src"><a href="https://en.wikipedia.org/wiki/Cime_de_la_Bonette">Source : Wikipédia</a></p></section></div></div>
 <section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px"><li class="card"><a href="/cols/allos/"><span class="mb" aria-hidden="true"><b>2 240</b></span><span><b class="big">Col d&#x27;Allos</b><span>à 17 km · 2 versants</span></span></a></li><li class="card"><a href="/cols/vars/"><span class="mb" aria-hidden="true"><b>2 108</b></span><span><b class="big">Col de Vars</b><span>à 26 km · 2 versants</span></span></a></li><li class="card"><a href="/cols/izoard/"><span class="mb" aria-hidden="true"><b>2 360</b></span><span><b class="big">Col d&#x27;Izoard</b><span>à 56 km · 2 versants</span></span></a></li><li class="card"><a href="/cols/moissiere/"><span class="mb" aria-hidden="true"><b>1 571</b></span><span><b class="big">Col de Moissière</b><span>à 56 km · 2 versants</span></span></a></li></ul><p class="src" style="margin-top:8px">Distances à vol d'oiseau entre les sommets.</p></section>

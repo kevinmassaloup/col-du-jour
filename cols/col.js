@@ -102,6 +102,46 @@ const seek = (V, v) => {
   read.innerHTML = `km ${fmt(kk.toFixed(1))} · ${sp(Math.round(p[2]))} m · ${fmt(g.toFixed(1))} % <span>sur ce kilomètre</span>`;
   prof.setAttribute("aria-valuenow", kk); prof.setAttribute("aria-valuetext", `kilomètre ${fmt(kk)}, ${Math.round(p[2])} mètres`);
 };
+/* Météo « Radio Tour » : Open-Meteo au sommet et au pied de chaque versant, chargée à l'approche du bloc */
+const met = $("#meteo"), mbody = $(".mbody", met);
+let W = null;
+const CLOUD = "M7 14h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z";
+const ICON = {
+  sun: "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  cloud: "M7 18h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z",
+  fog: "M4 9h16M6 13h12M4 17h16",
+  rain: CLOUD + "M8 17l-1 3M12 17l-1 3M16 17l-1 3",
+  snow: CLOUD + "M8 18v.01M12 18v.01M16 18v.01M10 21v.01M14 21v.01",
+  storm: CLOUD + "M12 15l-2 4h4l-2 3"
+};
+/* Codes météo de l'OMS utilisés par Open-Meteo */
+const sky = c => c === 0 ? ["Ciel dégagé", "sun"] : c === 1 ? ["Plutôt dégagé", "sun"] : c === 2 ? ["Nuageux", "cloud"] : c === 3 ? ["Couvert", "cloud"] : c < 50 ? ["Brouillard", "fog"] : c < 60 ? ["Bruine", "rain"] : c < 70 ? ["Pluie", "rain"] : c < 80 ? ["Neige", "snow"] : c < 85 ? ["Averses", "rain"] : c < 90 ? ["Averses de neige", "snow"] : ["Orage", "storm"];
+const icon = (k, n, label) => `<svg ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
+const deg = t => String(Math.round(t)).replace("-", "\u2212") + "°";
+const FROM = ["du nord", "du nord-est", "d'est", "du sud-est", "du sud", "du sud-ouest", "d'ouest", "du nord-ouest"];
+const from = d => FROM[Math.round(d / 45) % 8];
+const meteo = () => {
+  if (!W || !V) return;
+  const i = secs.indexOf(V.el), som = W[0], pied = W[i + 1], cap = +V.el.dataset.cap;
+  /* Vent rapporté à l'axe général de la montée : il souffle de wd, le coureur va vers cap */
+  const x = Math.abs(((som.current.wind_direction_10m - cap) % 360 + 540) % 360 - 180);
+  const feel = som.current.wind_speed_10m < 2 ? "Pas un souffle" : x <= 45 ? "Vent de face" : x >= 135 ? "Vent dans le dos" : "Vent de côté";
+  const card = (where, m) => { const k = sky(m.current.weather_code); return `<div><small>${where}</small><span>${icon(k[1], 30)}<b class="big">${deg(m.current.temperature_2m)}</b></span><em>${k[0]}</em><small>${m.current.wind_speed_10m < 2 ? "Pas de vent" : `${Math.round(m.current.wind_speed_10m)} km/h, vent ${from(m.current.wind_direction_10m)}`}</small></div>`; };
+  const d = som.daily, q = pied.daily;
+  mbody.innerHTML = `<div class="now">${card(`Au pied, ${esc(V.s)}, ${sp(V.el.dataset.z0)} m`, pied)}${card(`Au sommet, ${sp(A)} m`, som)}</div>
+<p class="feel"><b>${feel}</b> <span>au sommet en ce moment, sur l'axe général de la montée depuis ${esc(V.s)}.</span></p>
+<ol class="fc">${d.time.map((t, j) => { const k = sky(d.weather_code[j]), day = new Date(t + "T12:00"); return `<li><b>${j ? day.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"}).replace(/^./, c => c.toUpperCase()) : "Auj."}</b>${icon(k[1], 24, k[0])}<span><span><i>Pied</i> ${deg(q.temperature_2m_min[j])} / ${deg(q.temperature_2m_max[j])}</span><span><i>Sommet</i> <b>${deg(d.temperature_2m_min[j])} / ${deg(d.temperature_2m_max[j])}</b></span></span><span><span>${d.precipitation_sum[j] >= .1 ? fmt(d.precipitation_sum[j].toFixed(1)) + " mm" : "Sec"}</span><i>${Math.round(d.wind_speed_10m_max[j])} km/h (${Math.round(d.wind_gusts_10m_max[j])})</i></span></li>`; }).join("")}</ol>`;
+};
+new IntersectionObserver((es, o) => {
+  if (!es[0].isIntersecting) return;
+  o.disconnect();
+  const P = JSON.parse(met.dataset.pts), list = k => P.map(p => p[k]).join(",");
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${list(0)}&longitude=${list(1)}&elevation=${list(2)}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max&timezone=Europe%2FParis&forecast_days=7`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { W = j; meteo(); })
+    .catch(() => { mbody.classList.add("err"); mbody.innerHTML = "<p>Radio Tour ne répond pas pour le moment. Réessaie un peu plus tard.</p>"; });
+}, {rootMargin: "400px"}).observe(met);
+
 const draw = V => { mapDraw(V); profDraw(V); if (V.v != null) seek(V, V.v); };
 
 /* Versant affiché : tracé chargé une fois, recalé sur la longueur officielle du versant */
@@ -110,7 +150,7 @@ const show = (id, push) => {
   secs.forEach(s => s.classList.toggle("on", s === el));
   tabs.forEach(t => t.setAttribute("aria-current", t.hash === "#" + el.id ? "true" : "false"));
   if (push) history.replaceState(null, "", "#" + el.id);
-  if (cache[el.id]) { V = cache[el.id]; draw(V); return; }
+  if (cache[el.id]) { V = cache[el.id]; draw(V); meteo(); return; }
   const v = {el, id: el.dataset.id, s: el.dataset.s, l: +el.dataset.l, k: JSON.parse(el.dataset.k), map: $(".map", el), prof: $(".fprof", el), read: $(".read", el)};
   fetch(`/data/versants/${v.id}.json`)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -120,7 +160,7 @@ const show = (id, push) => {
       const f = v.l * 1000 / d[d.length - 1];
       v.F = Object.assign(j, {d: d.map(x => x * f)});
       cache[el.id] = v;
-      if (el.classList.contains("on")) { V = v; draw(v); }
+      if (el.classList.contains("on")) { V = v; draw(v); meteo(); }
     })
     .catch(() => { v.read.textContent = "La carte n'a pas pu être chargée. Recharge la page."; });
 };
