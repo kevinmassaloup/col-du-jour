@@ -163,6 +163,17 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
 .box .src{margin-top:8px}
 .main{display:grid;gap:18px}
+.prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
+.prat dl{margin:0}.prat dl div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.prat dt{color:var(--soft)}.prat dd{margin:0;font-weight:700;text-align:right}
+.fh{margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fh span{font-size:13px;color:var(--soft)}
+.frise{position:relative;height:62px;margin:0 12px}.fb{position:absolute;inset:22px 0 auto;height:6px;border-radius:3px;overflow:hidden;display:flex}
+.frise ol{list-style:none;margin:0;padding:0}.frise li{position:absolute;top:0;transform:translateX(-50%);text-align:center}
+.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;font-weight:700;white-space:nowrap;margin-top:10px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.leg2{margin:0;display:flex;gap:14px;font-size:12px;color:var(--soft)}.leg2 span{display:flex;align-items:center;gap:4px}
+.last{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px}
+.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rav li:first-child{border-top:0}
 .met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
 .mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -261,6 +272,59 @@ def kms_html(c, v):
     return "".join(out)
 
 
+DROP = "M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z"
+
+
+def prat_html(c, v, P, start):
+    """Infos pratiques du versant : relevé de outils/pratique.py (eau, toilettes, parkings, commerces près de la route)."""
+    p, L = P[v["id"]], v["longueur"]
+    rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
+    if p["parking"]["noms"]:
+        rows.append(("Se garer au départ", e(", ".join(p["parking"]["noms"]))))
+    elif p["parking"]["n"]:
+        rows.append(("Se garer au départ", "Parking à moins de 1 km"))
+    rows.append(("Sur la carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
+    h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
+    # Repères eau et toilettes, fusionnés à moins de 300 m
+    marks = []
+    for kind in ("eau", "wc"):
+        for km, z in p[kind]:
+            m = next((m for m in marks if abs(m[0] - km) < .3), None)
+            if m:
+                m[1].add(kind)
+            else:
+                marks.append([km, {kind}, z])
+    marks.sort(key=lambda m: m[0])
+    h += '<p class="fh"><b>Eau et toilettes sur la montée</b><span>à moins de 150 m de la route</span></p>'
+    if marks:
+        bar = "".join(f'<i style="flex:{min(1, L - n):.2f} 0 0;background:{color(g)}"></i>' for n, g in enumerate(v["pentesKm"]))
+        last, out = -100, []
+        for km, kinds, z in marks:
+            x = min(100, km / L * 100)
+            lab = x - last >= 14
+            if lab:
+                last = x
+            icon = (f'<path d="{DROP}" fill="#2f8fd8" stroke="var(--card)" stroke-width="2"/>' if "eau" in kinds else "") + (
+                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="#53616d" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
+            what = " et ".join(x for x in ("point d'eau" if "eau" in kinds else "", "toilettes" if "wc" in kinds else "") if x)
+            out.append(f'<li style="left:{x:.1f}%"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">{icon}</svg><span{"" if lab else " class=sr"}>{"Départ" if km < .3 else "km " + fr(km)}</span><span class="sr"> : {what}, {sp(z)} m</span></li>')
+        h += f'<div class="frise"><span class="fb" aria-hidden="true">{bar}</span><ol>{"".join(out)}</ol></div>'
+        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="#53616d"/></svg>toilettes</span></p>'
+    eau = p["eau"]
+    if not eau:
+        note = "Aucun point d'eau connu sur la montée : remplis tes bidons avant de partir."
+    elif L - eau[-1][0] < 1:
+        note = f"De l'eau jusqu'au sommet ou presque : dernier point d'eau connu au km {fr(eau[-1][0])}."
+    else:
+        note = f"Dernier point d'eau connu au km {fr(eau[-1][0])} ({sp(eau[-1][1])} m), à {fr(L - eau[-1][0])} km du sommet."
+    h += f'<p class="last">{note}</p><p class="fh"><b>Ravito sur la route</b></p>'
+    if p["ravito"]:
+        h += '<ul class="rav">' + "".join(f'<li><b class="big">km {km}</b><span><b>{e(lieu)}</b> · {", ".join(t)}</span></li>' if lieu else f'<li><b class="big">km {km}</b><span>{"<b>Au sommet</b> · " if km >= L - 1.5 else ""}{", ".join(t)}</span></li>' for km, lieu, t in p["ravito"]) + "</ul>"
+    else:
+        h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
+    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; commerces : Overture Maps. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+
+
 def tour_html(t, y):
     """Encart Tour de France et Tour Femmes, relevé sur Wikipédia ; une donnée absente n'est pas affichée."""
     if not t:
@@ -291,7 +355,7 @@ def tour_html(t, y):
     return h + "</section>"
 
 
-def col_page(c, cols, tours, depmap, today):
+def col_page(c, cols, tours, depmap, today, P):
     mid, vs = slug(c["massif"]), c["versants"]
     d0 = deps(c)[0]
     crumbs = [("Les cols", "/cols/"), (c["massif"], f"/cols/{mid}/")]
@@ -338,6 +402,7 @@ def col_page(c, cols, tours, depmap, today):
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
+{prat_html(c, v, P, a0)}
 </article>""")
     pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
     body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
@@ -411,6 +476,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, mas
 def main():
     data = json.loads((ROOT / "data/cols.json").read_text())
     cols, today = data["cols"], date.today().isoformat()
+    P = json.loads((ROOT / "data/pratique.json").read_text())
     tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
     urls = [url(c) for c in cols]
     assert len(set(urls)) == len(urls) and not set(urls) & {slug(m) for m in MASSIFS}, "adresse de col en double ou en conflit avec un massif"
@@ -449,7 +515,7 @@ def main():
                                                              f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
                                                              [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, massif=m, dep=d)
     for c in cols:
-        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today)
+        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P)
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
