@@ -1,0 +1,84 @@
+# Publication automatique sur Instagram (@lecoldujour), voir outils/instagram/publier.py
+# Marche à suivre : variable de dépôt INSTAGRAM_ACTIF = oui pour les lancements programmés ;
+# secrets INSTAGRAM_TOKEN et INSTAGRAM_USER_ID ; SECRETS_PAT (jeton GitHub, droit « Secrets » en écriture
+# sur ce dépôt) pour que le jeton Instagram soit prolongé chaque lundi.
+name: Instagram
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 7 h l'hiver, 8 h l'été : réponse d'hier et question du jour en story
+    - cron: "0 11 * * *"  # midi l'hiver, 13 h l'été : posts du fil prévus dans file-attente.json
+  workflow_dispatch:
+    inputs:
+      moment:
+        description: "matin = stories, midi = posts du fil"
+        type: choice
+        options: [matin, midi]
+        default: matin
+      publier:
+        description: "Publier pour de vrai (sinon : images en pièce jointe du lancement seulement)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: instagram
+
+jobs:
+  instagram:
+    if: github.event_name == 'workflow_dispatch' || vars.INSTAGRAM_ACTIF == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Europe/Paris
+      MOMENT: ${{ inputs.moment || (github.event.schedule == '0 6 * * *' && 'matin' || 'midi') }}
+      PUBLIER: ${{ github.event_name == 'schedule' || inputs.publier }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Préparer les images du jour
+        id: preparer
+        run: |
+          pip install --quiet playwright==1.66.0
+          python -m playwright install --with-deps chromium
+          python outils/instagram/publier.py preparer "$MOMENT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.preparer.outputs.nombre != '0'
+        with:
+          name: instagram-${{ env.MOMENT }}
+          path: media/
+          retention-days: 7
+
+      - name: Mettre les images en ligne (branche instagram-media)
+        if: steps.preparer.outputs.nombre != '0' && env.PUBLIER == 'true'
+        working-directory: media
+        run: |
+          git init --quiet --initial-branch instagram-media
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Images Instagram du $(date +%F)"
+          git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" instagram-media
+
+      - name: Publier
+        if: steps.preparer.outputs.nombre != '0' && env.PUBLIER == 'true'
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          MEDIA_URL: https://raw.githubusercontent.com/${{ github.repository }}/instagram-media
+        run: python outils/instagram/publier.py publier
+
+      - name: Prolonger le jeton Instagram (chaque lundi matin)
+        if: github.event_name == 'schedule' && env.MOMENT == 'matin'
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          [ "$(date +%u)" = 1 ] || exit 0
+          nouveau=$(python outils/instagram/publier.py jeton)
+          echo "::add-mask::$nouveau"
+          gh secret set INSTAGRAM_TOKEN --body "$nouveau" --repo "${{ github.repository }}"
