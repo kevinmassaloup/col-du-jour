@@ -238,3 +238,5 @@ show(location.hash.slice(1));
 const hs = $(".hs", met);
 if (hs) { const [d, f] = hs.dataset.mois.split(",").map(Number), m = new Date().getMonth() + 1; hs.hidden = !(d <= f ? m >= d && m <= f : m >= d || m <= f); }
 document.querySelectorAll("[data-fin]").forEach(p => { if (new Date(p.dataset.fin + "T23:59:59") < new Date()) p.remove(); });
+/* Safari iOS n'applique :active (retour visuel au toucher des cartes) que si la page écoute le toucher */
+document.addEventListener("touchstart", () => {}, {passive: true});
