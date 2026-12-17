@@ -48,9 +48,9 @@ function start(C, cal) {
 
   /* Stockage local */
   let S = {days: {}, streak: 0, best: 0, played: 0, won: 0, last: 0, iBest: 0, iCur: 0, iWk: "", iWkBest: 0};
-  try { const r = localStorage.getItem("cdj-v4"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
+  try { const r = localStorage.getItem("cdj-v5"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
   if (S.iWk !== WK) { S.iWk = WK; S.iWkBest = 0; }
-  const save = () => { try { localStorage.setItem("cdj-v4", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
+  const save = () => { try { localStorage.setItem("cdj-v5", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
   /* Essais (D.g) et cols de l'oreillette (D.qo) : identifiant d'un col du jeu, ou nom d'un col hors jeu.
      Les parties d'avant le calendrier gardaient la place du col dans la liste : convertie avec la liste actuelle. */
   const D = S.days[N] || (S.days[N] = {g: [], done: false, win: false});
