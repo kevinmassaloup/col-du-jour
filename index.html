@@ -57,6 +57,7 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 .seg button[aria-pressed=true]{background:var(--sign);color:var(--signink);box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .th{margin-left:auto;align-self:flex-start;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1));color:light-dark(#0f2b45,#dbe6ef);display:grid;place-items:center}
 .th svg{width:20px;height:20px}
+.th+.ig{margin-left:-6px}
 .site{background:#13202c;color:#fff}.site .col{display:flex;justify-content:flex-end;gap:4px;padding-block:6px}
 .site a{padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:600;color:inherit;min-height:40px}
 .site a[aria-current=page]{background:var(--sign);color:var(--signink);font-weight:700}
@@ -162,6 +163,7 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .mgrid i.ok{background:var(--ok)}.mgrid i.near{background:var(--near)}
 #copy{background:var(--ink);color:var(--bg);width:100%;min-height:52px;font-size:17px}
 .count{text-align:center;color:var(--soft);font-size:15px;margin:0}
+.count a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
 .stats b{display:block;font-size:30px;line-height:1.05}.stats span{font-size:13px;color:var(--soft)}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
@@ -233,6 +235,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       <div class="borne" aria-hidden="true"><i></i><b id="num">? m</b></div>
       <div><h1>Le Col du jour</h1><p id="day"></p><p id="sub">Un profil, six essais, zéro oreillette.</p></div>
       <button id="th" class="th" type="button" aria-label="Changer de thème"></button>
+      <a class="th ig" href="https://www.instagram.com/lecoldujour/" rel="me" aria-label="Le Col du jour sur Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
     </div>
     <nav class="seg" aria-label="Modes de jeu">
       <button id="tDaily" type="button" aria-pressed="true">Col du jour</button>
@@ -290,6 +293,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       <button id="copy" type="button">Copier mon résultat</button>
       <p class="count" id="count"></p>
       <div class="stats" id="stats"></div>
+      <p class="count"><a href="https://www.instagram.com/lecoldujour/" rel="me">Chaque matin, le nouveau profil t'attend aussi en story sur Instagram</a></p>
     </div>
   </div>
 </section>
