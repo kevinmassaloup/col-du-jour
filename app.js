@@ -13,6 +13,8 @@ const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 /* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
 const track = (name, data) => window.umami?.track(name, data);
+/* Arrivée par un résultat partagé (lien « ?partage ») : comptée, puis retirée de l'adresse */
+if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage"); history.replaceState(null, "", location.pathname + location.hash); }
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
    ci identifiant, n nom, a altitude, m massif, x secteur, d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
@@ -230,7 +232,7 @@ function start(C, cal) {
     draw(mini, 1);
     tick();
   };
-  $("fOpen").addEventListener("click", () => track("fiche-ouverte", {col: N, versant: T.s, gagne: D.win}));
+  $("fOpen").addEventListener("click", () => track("fiche-ouverte"));
   const tick = () => {
     const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
     $("count").textContent = `Prochain col dans ${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}. D'ici là, récupère.`;
@@ -302,11 +304,12 @@ function start(C, cal) {
       S.best = Math.max(S.best, S.streak); S.last = D.win ? N : S.last;
     }
     save(); fresh = true; render();
-    if (D.g.length === 1) track("partie-commencee", {col: N});
+    if (D.g.length === 1) track("partie-commencee");
+    /* Col tapé hors jeu, par son nom (toujours tiré de notre liste de cols) : la liste des ajouts demandés par les joueurs */
+    if (!IX.has(g)) track("col-hors-jeu", {nom: g});
     if (fin) {
-      /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
-      const miss = D.g.length - (D.win ? 1 : 0);
-      track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => !IX.has(g)).length, oreillette: D.qa != null});
+      /* Le col se lit à la date (un par jour) ; indices et cols hors jeu se déduisent des essais et de « col-hors-jeu » */
+      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, oreillette: D.qa != null, partie: S.played});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -324,12 +327,10 @@ function start(C, cal) {
     D.qo ||= pool.slice(0, 3).map(p => p[2]).concat(T.ci).map(g => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
     D.qa = D.g.length;
     save(); close(); $("msg").textContent = ""; render();
-    track("oreillette", {col: N, essais: D.g.length});
   };
   $("ore").addEventListener("click", () => {
     if (D.qa == null) return plug();
     delete D.qa; save(); render();
-    track("oreillette-debranchee", {col: N});
   });
   $("qOpts").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -341,8 +342,8 @@ function start(C, cal) {
     const verdict = (D.win ? `${VERD[n - 1][0].replace(" !", "")} en ${n}/6${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (D.qa != null ? " · avec oreillette" : "");
     const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
     const txt = `Le Col du jour n°${N} · ${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
-      (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr";
-    try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; track("partage", {col: N, gagne: D.win}); } catch (e) { $("copy").textContent = "Copie impossible ici"; }
+      (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr/?partage";
+    try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copié ! Va narguer tes amis."; track("partage"); } catch (e) { $("copy").textContent = "Copie impossible ici"; }
     setTimeout(() => { $("copy").textContent = "Copier mon résultat"; }, 2200);
   });
   $("bOpts").addEventListener("click", e => {
