@@ -1,7 +1,6 @@
 # Publication automatique sur Instagram (@lecoldujour), voir outils/instagram/publier.py
-# Marche à suivre : variable de dépôt INSTAGRAM_ACTIF = oui pour les lancements programmés ;
-# secrets INSTAGRAM_TOKEN et INSTAGRAM_USER_ID ; SECRETS_PAT (jeton GitHub, droit « Secrets » en écriture
-# sur ce dépôt) pour que le jeton Instagram soit prolongé chaque lundi.
+# Réglages du dépôt : variable INSTAGRAM_ACTIF = oui pour les lancements programmés ;
+# secrets INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta, sans expiration) et INSTAGRAM_USER_ID.
 name: Instagram
 
 on:
@@ -72,13 +71,3 @@ jobs:
           MEDIA_URL: https://raw.githubusercontent.com/${{ github.repository }}/instagram-media
         run: python outils/instagram/publier.py publier
 
-      - name: Prolonger le jeton Instagram (chaque lundi matin)
-        if: github.event_name == 'schedule' && env.MOMENT == 'matin'
-        env:
-          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
-          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
-        run: |
-          [ "$(date +%u)" = 1 ] || exit 0
-          nouveau=$(python outils/instagram/publier.py jeton)
-          echo "::add-mask::$nouveau"
-          gh secret set INSTAGRAM_TOKEN --body "$nouveau" --repo "${{ github.repository }}"

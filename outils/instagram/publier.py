@@ -5,10 +5,9 @@
       midi  : posts du fil prévus ce jour-là dans outils/instagram/file-attente.json
       Écrit les JPEG et media/plan.json, à mettre en ligne avant de publier.
   python3 outils/instagram/publier.py publier
-      Publie media/plan.json. Variables : INSTAGRAM_TOKEN, INSTAGRAM_USER_ID,
+      Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
+      sans expiration), INSTAGRAM_USER_ID (identifiant du compte Instagram),
       MEDIA_URL (adresse publique du dossier media/, l'API va y chercher les images).
-  python3 outils/instagram/publier.py jeton
-      Prolonge le jeton de 60 jours et écrit le nouveau sur la sortie standard.
 """
 import datetime
 import json
@@ -23,7 +22,7 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 MEDIA = ICI.parents[1] / "media"
-API = "https://graph.instagram.com"
+API = "https://graph.facebook.com"
 VERSION = "v25.0"
 
 
@@ -49,16 +48,18 @@ def preparer(moment, jour):
         shutil.rmtree(MEDIA)
     MEDIA.mkdir()
     plan = []
+    attente = json.loads((ICI / "file-attente.json").read_text())
     if moment == "matin":
         pages = {}
         veille = jour - datetime.timedelta(days=1)
-        if visuels.numero(veille) >= 1:
+        # Pas de réponse le premier jour : la question de la veille n'a pas été publiée
+        if jour.isoformat() > attente["premiere_story"]:
             pages[f"{veille:%Y-%m-%d}-reponse.jpg"] = visuels.story_reponse(veille)
         pages[f"{jour:%Y-%m-%d}-question.jpg"] = visuels.story_question(jour)
         visuels.rendre(pages, MEDIA)
         plan = [{"fichier": nom, "story": True} for nom in pages]
     else:
-        for post in json.loads((ICI / "file-attente.json").read_text())["posts"]:
+        for post in attente["posts"]:
             if post["date"] == jour.isoformat():
                 image = ICI / post["image"]
                 shutil.copy(image, MEDIA / image.name)
@@ -93,10 +94,6 @@ def publier():
         print(f"Publié : {element['fichier']}")
 
 
-def jeton():
-    print(appel("GET", "refresh_access_token", grant_type="ig_refresh_token")["access_token"])
-
-
 if __name__ == "__main__":
     commande = sys.argv[1] if len(sys.argv) > 1 else ""
     if commande == "preparer" and len(sys.argv) in (3, 4) and sys.argv[2] in ("matin", "midi"):
@@ -104,7 +101,5 @@ if __name__ == "__main__":
         preparer(sys.argv[2], jour)
     elif commande == "publier":
         publier()
-    elif commande == "jeton":
-        jeton()
     else:
         sys.exit(__doc__)
