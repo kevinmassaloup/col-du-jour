@@ -159,3 +159,5 @@ sort.addEventListener("change", () => {
   list.append(...cards);
 });
 document.getElementById("raz").addEventListener("click", () => { q.value = ""; f = null; chips.forEach(c => c.setAttribute("aria-pressed", false)); run(); q.focus(); });
+/* Safari iOS n'applique :active (retour visuel au toucher des cartes) que si la page écoute le toucher */
+document.addEventListener("touchstart", () => {}, {passive: true});
