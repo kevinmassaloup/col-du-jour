@@ -9,7 +9,7 @@ const col = g => g < 4 ? "#4aa3e0" : g < 6 ? "#f2c200" : g < 8 ? "#f07a1a" : g <
 const km = (a, b) => { const r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
 const track = (name, data) => window.umami?.track(name, data);
 const main = $("main"), N = main.dataset.n, A = +main.dataset.a, tabs = [...document.querySelectorAll(".tabs a")], secs = [...document.querySelectorAll(".v")];
-const cache = {};
+const cache = {}, ctx = document.createElement("canvas").getContext("2d");
 let V = null;
 
 /* Point du tracé à la distance v (m) : [lon, lat, altitude] */
@@ -36,28 +36,61 @@ const mapDraw = V => {
     seg += line("M" + pts.map(P).join("L"), col(g), 4.5);
   });
   /* Bornes kilométriques le long du tracé */
-  const step = L > 20000 ? 5 : L > 8000 ? 2 : 1;
+  const step = L > 20000 ? 5 : L > 8000 ? 2 : 1, H = (bb[3] - bb[1]) * s, taken = [];
+  const box = (x, y, r) => taken.push([x - r, y - r, x + r, y + r]);
+  const a = P(trace[0]).split(" ").map(Number), b = P(trace[trace.length - 1]).split(" ").map(Number);
+  box(...a, 11 * u); box(...b, 11 * u); cols.forEach(c => box(c[0], c[1], 6 * u));
+  const hit = r => taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   let kms = "";
   for (let n = step; n * 1000 < L - 400; n += step) {
-    const q = P(at(F, n * 1000)).split(" ");
-    kms += `<circle cx="${q[0]}" cy="${q[1]}" r="${8 * u}" fill="var(--card)" stroke="var(--ink)" stroke-width="${1.2 * u}"/><text x="${q[0]}" y="${+q[1] + 3.8 * u}" font-size="${10 * u}" font-weight="700" text-anchor="middle" font-family="Barlow" fill="var(--ink)">${n}</text>`;
+    const q = P(at(F, n * 1000)).split(" ").map(Number), r = 11 * u;
+    if (hit([q[0] - r, q[1] - r, q[0] + r, q[1] + r])) continue;
+    box(q[0], q[1], r);
+    kms += `<circle cx="${q[0]}" cy="${q[1]}" r="${8 * u}" fill="var(--card)" stroke="var(--ink)" stroke-width="${1.2 * u}"/><text x="${q[0]}" y="${q[1] + 3.8 * u}" font-size="${10 * u}" font-weight="700" text-anchor="middle" font-family="Barlow" fill="var(--ink)">${n}</text>`;
   }
-  const a = P(trace[0]).split(" "), b = P(trace[trace.length - 1]).split(" ");
-  const pin = (q, fill, ink, t) => `<circle cx="${q[0]}" cy="${q[1]}" r="${10 * u}" fill="${fill}" stroke="var(--card)" stroke-width="${2 * u}"/><text x="${q[0]}" y="${+q[1] + 4.5 * u}" font-size="${12 * u}" text-anchor="middle" font-weight="700" font-family="Barlow" fill="${ink}">${t}</text>`;
-  /* Nom d'un repère posé dans le prolongement de la route, sans sortir de la carte */
-  const side = (q, from, t, o) => {
-    const f = P(from).split(" "), dx = q[0] - f[0], dy = q[1] - f[1], w = t.length * 6.8 * (o.size || 12) / 12 * u;
-    let e = dx < 0, up = -dy > Math.abs(dx);
-    if ((!e && +q[0] + 14 * u + w > W) || (e && q[0] - 14 * u - w < 0)) { e = !e; up = true; }
-    const y = +q[1] + (up ? -14 : dy > Math.abs(dx) ? 24 : 4) * u;
-    return label(+q[0] + (e ? -14 : 14) * u, y, t, Object.assign({end: e}, o));
+  /* Le tracé lui-même : les noms évitent de le recouvrir */
+  const road = [];
+  for (let v = 0; v <= L; v += 8 * u / s * 111000) { const q = P(at(F, v)).split(" ").map(Number); road.push([q[0] - 3 * u, q[1] - 3 * u, q[0] + 3 * u, q[1] + 3 * u]); }
+  const pin = (q, fill, ink, t) => `<circle cx="${q[0]}" cy="${q[1]}" r="${10 * u}" fill="${fill}" stroke="var(--card)" stroke-width="${2 * u}"/><text x="${q[0]}" y="${q[1] + 4.5 * u}" font-size="${12 * u}" text-anchor="middle" font-weight="700" font-family="Barlow" fill="${ink}">${t}</text>`;
+  /* Étiquettes posées une à une : chacune prend la première place libre (ni borne, ni repère, ni autre nom, ni bord de carte) */
+  const place = (t, spots, o = {}, keep) => {
+    const z = (o.size || 12) * u;
+    ctx.font = `${o.bold ? 700 : 400} ${o.size || 12}px Barlow`;
+    const w = (ctx.measureText(t).width + 3) * u;
+    const rect = ([x, y, end]) => [end ? x - w : x, y - .95 * z, end ? x : x + w, y + .3 * z];
+    const free = r => r[0] >= 2 * u && r[2] <= W - 2 * u && r[1] >= 2 * u && r[3] <= H - 2 * u && !hit(r) && !road.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    let c = spots.find(p => free(rect(p)));
+    if (!c && keep) { /* Faute de place libre : la position, ramenée dans le cadre, qui recouvre le moins les autres */
+      const inside = p => { const r = rect(p); return [p[0] + Math.max(0, 2 * u - r[0]) - Math.max(0, r[2] - W + 2 * u), p[1] + Math.max(0, 2 * u - r[1]) - Math.max(0, r[3] - H + 2 * u), p[2]]; };
+      const cost = r => taken.reduce((m, q) => m + Math.max(0, Math.min(r[2], q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[1], q[1])), 0);
+      c = spots.map(inside).reduce((m, p) => cost(rect(p)) < cost(rect(m)) ? p : m);
+    }
+    if (!c) return "";
+    taken.push(rect(c));
+    return label(c[0], c[1], t, Object.assign({end: c[2]}, o));
   };
+  /* Départ et sommet : d'abord dans le prolongement de la route, sinon de l'autre côté, au-dessus ou en dessous */
+  const ends = (q, from, t) => {
+    const f = P(from).split(" "), dx = q[0] - f[0], dy = q[1] - f[1], e = dx < 0, dn = dy > Math.abs(dx), x = 14 * u;
+    const ys = dn ? [24, 4, -14] : -dy > Math.abs(dx) ? [-14, 4, 24] : [4, -14, 24];
+    const spots = [];
+    ys.forEach(y => [e, !e].forEach(m => spots.push([q[0] + (m ? -x : x), q[1] + y * u, m])));
+    const o = {bold: true, ink: "var(--ink)", size: 13};
+    return t.slice(0, -1).reduce((r, x) => r || place(x, spots, o), "") || place(t[t.length - 1], spots, o, true);
+  };
+  /* Nom du sommet avec son altitude ; s'il ne tient nulle part, le nom seul, puis sans « Col de » */
+  const court = N.replace(/^(Col|Port|Cime|Pas|Côte) (de la |de l'|du |des |de |d')/, "");
+  const names = ends(b, at(F, L - Math.min(800, L / 4)), [`${N} · ${sp(A)} m`, N, court]) + ends(a, at(F, Math.min(800, L / 4)), [S]) +
+    cols.map(c => place(c[2], [[c[0] + 8 * u, c[1] + 3 * u, false], [c[0] - 8 * u, c[1] + 3 * u, true], [c[0] - 8 * u, c[1] - 9 * u, true], [c[0] + 8 * u, c[1] - 9 * u, false], [c[0] - 8 * u, c[1] + 15 * u, true], [c[0] + 8 * u, c[1] + 15 * u, false]], {ink: "var(--ink)"})).join("") +
+    lieux.map(l => {
+      const t = place(l[2], [[l[0] + 5 * u, l[1] - 4 * u, false], [l[0] - 5 * u, l[1] - 4 * u, true], [l[0] + 5 * u, l[1] + 12 * u, false], [l[0] - 5 * u, l[1] + 12 * u, true]]);
+      if (t) box(l[0], l[1], 3 * u);
+      return t && `<circle cx="${l[0]}" cy="${l[1]}" r="${2.5 * u}" fill="var(--soft)"/>` + t;
+    }).join("");
   map.innerHTML = [3, 2, 1, 0].map(c => line(routes[c].map(flat).join(""), `var(--r${c})`, [3, 2.2, 1.6, 1][c])).join("") +
     line("M" + trace.map(P).join("L"), "var(--card)", 8) + seg + kms +
-    lieux.map(l => `<circle cx="${l[0]}" cy="${l[1]}" r="${2.5 * u}" fill="var(--soft)"/>` + label(l[0] + 5 * u, l[1] - 4 * u, l[2])).join("") +
-    cols.map(c => `<path d="M${c[0]} ${c[1] - 6 * u}l${5 * u} ${9 * u}h${-10 * u}z" fill="var(--ink)"/>` + (c[0] > W * .65 ? label(c[0] - 8 * u, c[1] + 3 * u, c[2], {ink: "var(--ink)", end: true}) : label(c[0] + 8 * u, c[1] + 3 * u, c[2], {ink: "var(--ink)"}))).join("") +
+    cols.map(c => `<path d="M${c[0]} ${c[1] - 6 * u}l${5 * u} ${9 * u}h${-10 * u}z" fill="var(--ink)"/>`).join("") + names +
     pin(a, "var(--ink)", "var(--bg)", "D") + pin(b, "var(--sign)", "#1a1a12", "A") +
-    side(a, at(F, Math.min(800, L / 4)), S, {bold: true, ink: "var(--ink)", size: 13}) + side(b, at(F, L - Math.min(800, L / 4)), `${N} · ${sp(A)} m`, {bold: true, ink: "var(--ink)", size: 13}) +
     `<circle class="dot" r="${7 * u}" fill="var(--sign)" stroke="var(--ink)" stroke-width="${2.5 * u}" visibility="hidden"/>`;
 };
 
