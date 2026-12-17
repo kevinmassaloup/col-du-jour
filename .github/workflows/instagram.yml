@@ -40,11 +40,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Préparer les images du jour
+      - name: Préparer les vidéos et images du jour
         id: preparer
         run: |
           pip install --quiet playwright==1.66.0
           python -m playwright install --with-deps chromium
+          command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
           python outils/instagram/publier.py preparer "$MOMENT"
 
       - uses: actions/upload-artifact@v4
@@ -54,13 +55,13 @@ jobs:
           path: media/
           retention-days: 7
 
-      - name: Mettre les images en ligne (branche instagram-media)
+      - name: Mettre les médias en ligne (branche instagram-media)
         if: steps.preparer.outputs.nombre != '0' && env.PUBLIER == 'true'
         working-directory: media
         run: |
           git init --quiet --initial-branch instagram-media
           git add .
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Images Instagram du $(date +%F)"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Médias Instagram du $(date +%F)"
           git push --quiet --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" instagram-media
 
       - name: Publier

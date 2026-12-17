@@ -1,9 +1,10 @@
 """Publication automatique du compte Instagram @lecoldujour, lancée par .github/workflows/instagram.yml.
 
   python3 outils/instagram/publier.py preparer matin|midi [AAAA-MM-JJ]
-      matin : story « réponse » du col d'hier puis story « question » du col du jour
+      matin : story vidéo « réponse » du col d'hier puis story vidéo « question » du col du jour,
+              chacune avec son image fixe de secours si Instagram refuse la vidéo
       midi  : posts du fil prévus ce jour-là dans outils/instagram/file-attente.json
-      Écrit les JPEG et media/plan.json, à mettre en ligne avant de publier.
+      Écrit les MP4 ou JPEG et media/plan.json, à mettre en ligne avant de publier.
   python3 outils/instagram/publier.py publier
       Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
       sans expiration), INSTAGRAM_USER_ID (identifiant du compte Instagram),
@@ -39,10 +40,11 @@ def appel(methode, chemin, **params):
             return json.load(reponse)
     except urllib.error.HTTPError as erreur:
         # Le message de l'API dit ce qui ne va pas (jeton expiré, image refusée…) ; le jeton n'y figure pas
-        sys.exit(f"Instagram a refusé {chemin} : {erreur.read().decode()}")
+        raise RuntimeError(f"Instagram a refusé {chemin} : {erreur.read().decode()}") from None
 
 
 def preparer(moment, jour):
+    import videos
     import visuels
     if MEDIA.exists():
         shutil.rmtree(MEDIA)
@@ -50,14 +52,17 @@ def preparer(moment, jour):
     plan = []
     attente = json.loads((ICI / "file-attente.json").read_text())
     if moment == "matin":
-        pages = {}
+        histoires, images = {}, {}
         veille = jour - datetime.timedelta(days=1)
         # Pas de réponse le premier jour : la question de la veille n'a pas été publiée
         if jour.isoformat() > attente["premiere_story"]:
-            pages[f"{veille:%Y-%m-%d}-reponse.jpg"] = visuels.story_reponse(veille)
-        pages[f"{jour:%Y-%m-%d}-question.jpg"] = visuels.story_question(jour)
-        visuels.rendre(pages, MEDIA)
-        plan = [{"fichier": nom, "story": True} for nom in pages]
+            histoires[f"{veille:%Y-%m-%d}-reponse"] = videos.reponse(veille)
+            images[f"{veille:%Y-%m-%d}-reponse.jpg"] = visuels.story_reponse(veille)
+        histoires[f"{jour:%Y-%m-%d}-question"] = videos.question(jour)
+        images[f"{jour:%Y-%m-%d}-question.jpg"] = visuels.story_question(jour)
+        videos.rendre({nom + ".mp4": video for nom, video in histoires.items()}, MEDIA)
+        visuels.rendre(images, MEDIA)
+        plan = [{"fichier": nom + ".mp4", "secours": nom + ".jpg", "story": True} for nom in histoires]
     else:
         for post in attente["posts"]:
             if post["date"] == jour.isoformat():
@@ -71,27 +76,37 @@ def preparer(moment, jour):
             sortie.write(f"nombre={len(plan)}\n")
 
 
+def conteneur(compte, fichier, **params):
+    """Crée le conteneur d'un média et attend qu'Instagram l'ait traité, 5 minutes au plus."""
+    url = f"{os.environ['MEDIA_URL'].rstrip('/')}/{fichier}"
+    params["video_url" if fichier.endswith(".mp4") else "image_url"] = url
+    identifiant = appel("POST", f"{VERSION}/{compte}/media", **params)["id"]
+    for _ in range(20):
+        etat = appel("GET", f"{VERSION}/{identifiant}", fields="status_code")["status_code"]
+        if etat == "FINISHED":
+            return identifiant
+        if etat in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram n'a pas pu traiter {fichier} ({etat})")
+        time.sleep(15)
+    raise RuntimeError(f"{fichier} toujours en traitement après 5 minutes")
+
+
 def publier():
-    compte, base = os.environ["INSTAGRAM_USER_ID"], os.environ["MEDIA_URL"].rstrip("/")
+    compte = os.environ["INSTAGRAM_USER_ID"]
     for element in json.loads((MEDIA / "plan.json").read_text()):
-        params = {"image_url": f"{base}/{element['fichier']}"}
-        if element.get("story"):
-            params["media_type"] = "STORIES"
-        else:
-            params["caption"] = element["legende"]
-        conteneur = appel("POST", f"{VERSION}/{compte}/media", **params)["id"]
-        # Instagram télécharge l'image puis la traite : on attend la fin, 5 minutes au plus
-        for _ in range(20):
-            etat = appel("GET", f"{VERSION}/{conteneur}", fields="status_code")["status_code"]
-            if etat == "FINISHED":
-                break
-            if etat in ("ERROR", "EXPIRED"):
-                sys.exit(f"Instagram n'a pas pu traiter {element['fichier']} ({etat})")
-            time.sleep(15)
-        else:
-            sys.exit(f"{element['fichier']} toujours en traitement après 5 minutes")
-        appel("POST", f"{VERSION}/{compte}/media_publish", creation_id=conteneur)
-        print(f"Publié : {element['fichier']}")
+        params = {"media_type": "STORIES"} if element.get("story") else {"caption": element["legende"]}
+        fichier = element["fichier"]
+        try:
+            identifiant = conteneur(compte, fichier, **params)
+        except RuntimeError as erreur:
+            if "secours" not in element:
+                raise
+            # Vidéo refusée : on publie l'image fixe plutôt que de sauter la story du jour
+            print(f"{erreur}. Image fixe publiée à la place.")
+            fichier = element["secours"]
+            identifiant = conteneur(compte, fichier, **params)
+        appel("POST", f"{VERSION}/{compte}/media_publish", creation_id=identifiant)
+        print(f"Publié : {fichier}")
 
 
 if __name__ == "__main__":
@@ -100,6 +115,9 @@ if __name__ == "__main__":
         jour = datetime.date.fromisoformat(sys.argv[3]) if len(sys.argv) == 4 else datetime.date.today()
         preparer(sys.argv[2], jour)
     elif commande == "publier":
-        publier()
+        try:
+            publier()
+        except RuntimeError as erreur:
+            sys.exit(str(erreur))
     else:
         sys.exit(__doc__)

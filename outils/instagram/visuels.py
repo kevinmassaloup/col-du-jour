@@ -1,7 +1,9 @@
-"""Visuels Instagram du Col du jour : story « question » du jour et story « réponse » de la veille.
+"""Images fixes du Col du jour : story « question » du jour et story « réponse » de la veille.
+
+Elles servent de secours si Instagram refuse les stories vidéo (videos.py), qui reprennent ces gabarits.
 
 Tout vient des données du site (data/cols.json, data/calendrier.json) et des polices de fonts/.
-Le rendu en JPEG (seul format accepté par l'API Instagram) passe par Chromium (paquet playwright).
+Le rendu en JPEG (seul format d'image accepté par l'API Instagram) passe par Chromium (paquet playwright).
 """
 import datetime
 import html
@@ -120,7 +122,7 @@ def story_reponse(jour):
         f'<div><div class="big" style="font-size:84px;color:#fff">{a}</div><div style="font:600 28px Barlow;color:#9fb0bf;margin-top:6px">{b}</div></div>'
         for a, b in [(f'{virgule(v["longueur"])} km', "longueur"), (f'{virgule(v["pente"])} %', "moyenne"), (f'{milliers(v["denivele"])} m', "D+")])
     return _page(f'''<div class="nuit">
-<div style="font:700 36px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase">Réponse du n°{n} · {date_fr(jour)}</div>
+<div style="font:700 36px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase">Réponse du col n°{n} · {date_fr(jour)}</div>
 <div class="big" style="font-size:{taille}px;margin-top:40px">{nom}</div>
 <div class="gris" style="margin-top:18px">{milliers(c["altitude"])} m · depuis {html.escape(v["depart"])} · {html.escape(c["departement"])}</div>
 <div style="display:flex;gap:48px;margin-top:50px">{chiffres}</div>
