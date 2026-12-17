@@ -15,9 +15,6 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const track = (name, data) => window.umami?.track(name, data);
 /* Arrivée par un résultat partagé (lien « ?partage ») : comptée, puis retirée de l'adresse */
 if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage"); history.replaceState(null, "", location.pathname + location.hash); }
-/* Thème affiché : forcé par le bouton (data-cdj), sinon celui du système */
-const MQ = matchMedia("(prefers-color-scheme: dark)");
-const isDark = () => { const f = document.documentElement.dataset.cdj; return f ? f === "dark" : MQ.matches; };
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
    ci identifiant, n nom, a altitude, m massif, x secteur, d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
@@ -314,7 +311,7 @@ function start(C, cal) {
       /* indices débloqués avant la fin : massif après 2 essais ratés, département après 3, départ après 5 */
       const miss = D.g.length - (D.win ? 1 : 0);
       track(D.win ? "partie-gagnee" : "partie-perdue", {col: N, essais: D.g.length, indices: [2, 3, 5].filter(h => miss >= h).length, horsJeu: D.g.filter(g => !IX.has(g)).length, oreillette: D.qa != null,
-        partie: S.played, serie: S.streak, theme: isDark() ? "sombre" : "clair"});
+        partie: S.played, serie: S.streak});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -433,8 +430,10 @@ function start(C, cal) {
 
 /* Thème : système par défaut, le bouton force clair ou sombre */
 {
+  const MQ = matchMedia("(prefers-color-scheme: dark)");
   const SUN = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"/></svg>';
   const MOON = '<svg viewBox="0 0 20 20"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="currentColor"/></svg>';
+  const isDark = () => { const f = document.documentElement.dataset.cdj; return f ? f === "dark" : MQ.matches; };
   const icon = () => { const d = isDark(); $("th").innerHTML = d ? SUN : MOON; $("th").title = d ? "Passer en clair" : "Passer en sombre"; };
   $("th").addEventListener("click", () => {
     const t = isDark() ? "light" : "dark";
