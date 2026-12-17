@@ -5,6 +5,7 @@ const q = document.getElementById("q"), sort = document.getElementById("tri"), c
 const list = document.getElementById("cols"), cards = [...list.children], chips = [...document.querySelectorAll("button[data-f]")];
 const pins = new Map([...document.querySelectorAll(".pins a")].map(a => [a.dataset.i, a])), pop = document.getElementById("pop");
 let f = null, cur = null;
+cards.forEach(c => { c.ok = true; });
 /* Un point touché sur la carte : on montre la carte du col sous la carte de France, le lien mène à sa page */
 const show = a => {
   cur = a;
@@ -12,10 +13,19 @@ const show = a => {
   pop.hidden = !a;
   pop.replaceChildren(...(a ? [cards.find(c => c.dataset.i === a.dataset.i).cloneNode(true)] : []));
 };
+/* Sur ordinateur, liste et carte sont côte à côte : un point touché met en évidence la carte du col dans la liste */
+const wide = matchMedia("(min-width:960px)");
+const mark = a => {
+  cur = a;
+  pins.forEach(p => p.classList.toggle("sel", p === a));
+  cards.forEach(c => c.classList.toggle("hl", c.dataset.i === a.dataset.i));
+  const c = cards.find(c => c.dataset.i === a.dataset.i);
+  c.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+};
 pins.forEach(a => a.addEventListener("click", ev => {
   if (a === cur) return;
   ev.preventDefault();
-  show(a);
+  (wide.matches ? mark : show)(a);
 }));
 const res = document.querySelector(".res"), views = [...document.querySelectorAll("[data-v]")];
 views.forEach(b => b.addEventListener("click", () => {
@@ -67,6 +77,7 @@ const group = () => {
     if (Math.hypot(a[0] - b[0], a[1] - b[1]) < D) { out[i] = out[i].concat(out.splice(j, 1)[0]); i = -1; break; }
   }
   svg.style.setProperty("--k", u);
+  apply();
   cl.replaceChildren();
   pins.forEach(a => a.classList.remove("in"));
   out.filter(g => g.length > 1).forEach(g => {
@@ -89,6 +100,21 @@ const group = () => {
     cl.append(el);
   });
 };
+/* Sur ordinateur, une carte zoomée ne garde dans la liste que les cols visibles ; « Voir tous les cols » revient à la France entière */
+const zone = document.getElementById("zone");
+const apply = () => {
+  const on = wide.matches && V.w < V0.w - 1e-6;
+  let n = 0;
+  cards.forEach(c => {
+    const [x, y] = xy(pins.get(c.dataset.i)), vis = !on || (x >= V.x && x <= V.x + V.w && y >= V.y && y <= V.y + V.h);
+    c.hidden = !c.ok || !vis;
+    if (on && c.ok && vis) n++;
+  });
+  zone.hidden = !on;
+  zone.firstChild.textContent = `${n} col${n > 1 ? "s" : ""} dans cette zone`;
+};
+zone.lastChild.addEventListener("click", () => go(V0));
+wide.addEventListener("change", apply);
 zIn.addEventListener("click", () => zoom(2));
 zOut.addEventListener("click", () => zoom(.5));
 /* Glisser pour se déplacer quand la carte est zoomée ; un glissement n'ouvre pas le point sous le doigt */
@@ -102,7 +128,7 @@ svg.addEventListener("pointermove", ev => {
   moved = true;
   set({x: drag.v.x - dx * u, y: drag.v.y - dy * u, w: drag.v.w});
 });
-const stop = () => { drag = null; };
+const stop = () => { if (drag && moved) apply(); drag = null; };
 svg.addEventListener("pointerup", stop);
 svg.addEventListener("pointercancel", stop);
 svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; } }, true);
@@ -112,13 +138,13 @@ const run = () => {
   let n = 0, v = 0;
   cards.forEach(c => {
     const ok = (!t || c.dataset.q.includes(t)) && (!f || c.dataset.f.split(" ").includes(f));
-    c.hidden = !ok;
+    c.ok = ok;
     pins.get(c.dataset.i).toggleAttribute("hidden", !ok);
     if (ok) { n++; v += +c.dataset.nv; }
   });
   count.textContent = `${n} col${n > 1 ? "s" : ""}, ${v} versant${v > 1 ? "s" : ""}`;
   empty.hidden = n > 0;
-  if (cur && cur.hasAttribute("hidden")) show(null);
+  if (cur && cur.hasAttribute("hidden")) { show(null); cards.forEach(c => c.classList.remove("hl")); }
   group();
 };
 chips.forEach(b => b.addEventListener("click", () => {
