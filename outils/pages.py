@@ -133,7 +133,7 @@ h2.big{font-size:28px}
 .mb{width:52px;height:66px;flex:none;border-radius:26px 26px 7px 7px;background:#fff;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
 .mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 15px/1 "Barlow Condensed",sans-serif}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:22px 30px}
-footer .big{font-size:16px;color:var(--ink)}
+footer .big{font-size:16px;color:var(--ink)}footer .big a{text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
 
 CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}.hero-in .chips{justify-content:center}
@@ -279,7 +279,7 @@ def page(path, title, desc, css, body, crumbs, script=None):
 </div></header>
 {body}
 <footer><div class="w">
-  <span class="big">Directeur de course : Kevin Massaloup</span>
+  <span class="big">Directeur de course : <a href="https://kevinmassaloup.fr" target="_blank" rel="author noopener">Kevin Massaloup</a></span>
   <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour">Contact</a><a href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener">Instagram</a><a href="/mentions-legales.html">Mentions légales</a>
 </div></footer>
 </body>
