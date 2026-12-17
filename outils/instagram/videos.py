@@ -87,9 +87,9 @@ def reponse(jour, cv=None):
         (f'{virgule(v["longueur"])} km', "longueur"), (f'{virgule(v["pente"])} %', "moyenne"), (f'{milliers(v["denivele"])} m', "D+")])
     corps = f'''<div class="nuit">
 <div class="intro" id="intro" style="background:#13202c">
-<div style="font:700 40px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase" id="i0">Réponse du n°{n}</div>
+<div style="font:700 40px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase" id="i0">Réponse du col n°{n}</div>
 <div class="big" id="i1" style="font-size:150px">Alors, trouvé ?</div></div>
-<div id="tete" style="font:700 36px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase">Réponse du n°{n} · {date_fr(jour)}</div>
+<div id="tete" style="font:700 36px Barlow;color:#ffd100;letter-spacing:.08em;text-transform:uppercase">Réponse du col n°{n} · {date_fr(jour)}</div>
 <div id="profil" style="margin-top:36px">{profil(v, 952, 300, sombre=True, etiquettes=False)}</div>
 <div class="plaque" id="plaque"><i></i><div><div class="big" style="font-size:{taille}px">{nom}</div>
 <div style="font:600 36px Barlow;color:#5a6874;margin-top:14px">{milliers(c["altitude"])} m · depuis {html.escape(v["depart"])} · {html.escape(c["departement"])}</div></div></div>
