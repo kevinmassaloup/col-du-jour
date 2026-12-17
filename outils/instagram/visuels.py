@@ -1,7 +1,9 @@
-"""Visuels Instagram du Col du jour : story « question » du jour et story « réponse » de la veille.
+"""Images fixes du Col du jour : story « question » du jour et story « réponse » de la veille.
+
+Elles servent de secours si Instagram refuse les stories vidéo (videos.py), qui reprennent ces gabarits.
 
 Tout vient des données du site (data/cols.json, data/calendrier.json) et des polices de fonts/.
-Le rendu en JPEG (seul format accepté par l'API Instagram) passe par Chromium (paquet playwright).
+Le rendu en JPEG (seul format d'image accepté par l'API Instagram) passe par Chromium (paquet playwright).
 """
 import datetime
 import html
