@@ -193,7 +193,7 @@ ${V.F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trk
     a.download = `lecoldujour-${V.id}.gpx`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    track("gpx-telecharge", {col: N, versant: V.s});
+    track("gpx-telecharge", {versant: V.s});
   });
 });
 tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.hash.slice(1), true); }));
