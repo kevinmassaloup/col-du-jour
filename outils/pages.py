@@ -171,6 +171,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .tour{border-top:5px solid var(--sign)}.tour h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:14px 0 4px}.tour h2+h3{margin-top:4px}
 .tour dl{margin:0}.tour dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .tour dt{color:var(--soft)}.tour dd{margin:0;font-weight:700;text-align:right}.tour dd span{font-weight:400}
+.tour .anec{padding-top:8px;border-top:1px solid var(--line)}
 .prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
 .box .src{margin-top:8px}
 .main{display:grid;gap:18px}
@@ -384,6 +385,8 @@ def tour_html(t, y):
         h += ("<h3>Au Tour de France Femmes</h3>" if men else "") + prog(f.get("programme"), "Tour Femmes")
         if ps:
             h += "<dl>" + "".join(f'<div><dt>{"Victoire au sommet" if p[2] else "En tête au sommet"} en {p[0]}</dt><dd>{e(p[1])}</dd></div>' for p in ps) + "</dl>"
+            if f.get("anecdote"):
+                h += f'<p class="anec">{e(f["anecdote"])}</p>'
             h += f'<p class="src"><a href="{e(ps[-1][3])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
     return h + "</section>"
 
