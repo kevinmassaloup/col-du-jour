@@ -1,20 +1,114 @@
 {
- "_lisez_moi": "Comptes Instagram mentionnés dans la légende du carrousel du lundi, par col (ou par versant : clé = id du versant, prioritaire). Source : identifiant Instagram (P2003) des stations, offices de tourisme et communes proches sur Wikidata, relevé le 18 déc. 2026. Ajouter ici les comptes officiels vérifiés à la main.",
+ "_lisez_moi": "Comptes Instagram mentionnés dans la légende du carrousel du lundi, par col (ou par versant : clé = id du versant, prioritaire). Sources : identifiant Instagram (P2003) des stations, offices de tourisme et communes proches sur Wikidata (40 cols, 18 déc. 2026), puis relevé de Kevin pour les autres cols (18 déc. 2026). Ajouter ici les comptes officiels vérifiés.",
  "comptes": {
+  "agnel": [
+   "lequeyras",
+   "destinationsqueyras"
+  ],
+  "agnes": [
+   "couseranspyrenees",
+   "tourismeariege"
+  ],
+  "allos": [
+   "valleedelubaye",
+   "verdontourisme"
+  ],
   "alpe": [
    "oisanstourisme"
+  ],
+  "ancizan": [
+   "pyrenees2vallees",
+   "tourmaletpicdumidi"
+  ],
+  "aravis": [
+   "laclusazofficiel",
+   "la_giettaz",
+   "valdarlymontblanc"
+  ],
+  "arcs1800": [
+   "lesarcs",
+   "bourgsaintmaurice.lesarcs"
+  ],
+  "aspin": [
+   "pyrenees2vallees",
+   "tourmaletpicdumidi"
+  ],
+  "aubisque": [
+   "valleedossau",
+   "gourette"
+  ],
+  "avoriaz": [
+   "avoriaz1800_officiel",
+   "morzineofficiel"
+  ],
+  "ax3domaines": [
+   "ax3domaines",
+   "pyreneesariegeoises"
+  ],
+  "azet": [
+   "saintlary",
+   "vallee_du_louron",
+   "pyrenees2vallees"
+  ],
+  "bagargui": [
+   "chaletsdiraty",
+   "paysbasque_tourisme"
+  ],
+  "bales": [
+   "bagneresdeluchon",
+   "neste_barousse_tourisme"
+  ],
+  "ballon": [
+   "ballondalsace",
+   "massifdesvosges"
   ],
   "barioz": [
    "les7laux"
   ],
+  "bavella": [
+   "visitportovecchio",
+   "cotedesnacres"
+  ],
   "bayard": [
    "villedegap"
+  ],
+  "beal": [
+   "destinationforez",
+   "auvergnelivradoisforez"
+  ],
+  "beille": [
+   "beille_pyrenees",
+   "pyreneesariegeoises"
+  ],
+  "berthiand": [
+   "hautbugeytourisme",
+   "aintourisme"
   ],
   "bettex": [
    "saintgervais_montblanc"
   ],
+  "biche": [
+   "bugeysudtourisme",
+   "aintourisme"
+  ],
   "bisanne": [
    "arechesbeaufort"
+  ],
+  "bonette": [
+   "valleedelubaye",
+   "mercantour_tinee"
+  ],
+  "braus": [
+   "mentonrivieramerveilles",
+   "explorenicecotedazur"
+  ],
+  "burdin": [
+   "chaletsdiraty",
+   "paysbasque_tourisme"
+  ],
+  "cambasque": [
+   "cauterets",
+   "valleesdegavarnie"
   ],
   "carroz": [
    "grand_massif"
@@ -22,12 +116,49 @@
   "chamrousse": [
    "chamroussemountainpark"
   ],
+  "chaussy": [
+   "destinationmaurienne",
+   "saint_jeandemaurienne"
+  ],
+  "collet": [
+   "lecolletdallevard",
+   "belledonne_chartreuse"
+  ],
+  "colmiane": [
+   "lacolmiane",
+   "explorenicecotedazur"
+  ],
+  "colombier": [
+   "bugeysudtourisme",
+   "grandcolombier"
+  ],
+  "colombiere": [
+   "legrandbornand"
+  ],
+  "core": [
+   "couseranspyrenees"
+  ],
+  "coudons": [
+   "pyreneesaudoises",
+   "audetourisme"
+  ],
+  "couillole": [
+   "explorenicecotedazur",
+   "valberg_officiel"
+  ],
   "courchevel": [
    "courchevel_officiel",
    "les3vallees_officiel"
   ],
+  "croisette": [
+   "montsdugenevois"
+  ],
   "croixdefer": [
    "saint_jeandemaurienne"
+  ],
+  "croixfry": [
+   "manigod_tourisme",
+   "laclusazofficiel"
   ],
   "croixmorand": [
    "le_mont_dore"
@@ -38,6 +169,9 @@
   "croixstrobert": [
    "le_mont_dore"
   ],
+  "cucheron": [
+   "destinationmaurienne"
+  ],
   "eze": [
    "eze_tourisme"
   ],
@@ -45,8 +179,47 @@
    "paysdegexstationmontsjura",
    "villedegex"
   ],
+  "forclazmontmin": [
+   "talloires_official",
+   "lac_annecy_tourisme"
+  ],
+  "forclazqueige": [
+   "le_beaufortain",
+   "valdarlymontblanc"
+  ],
+  "galibier": [
+   "valloiregalibier",
+   "serrechevalier"
+  ],
+  "glandon": [
+   "destinationmaurienne",
+   "oisanstourisme"
+  ],
+  "glieres": [
+   "faucignyglierestourisme",
+   "lac_annecy_tourisme"
+  ],
+  "grandballon": [
+   "tourisme_guebwiller_soultz",
+   "massifdesvosges"
+  ],
   "granier": [
    "stationdugranier"
+  ],
+  "granon": [
+   "serrechevalier"
+  ],
+  "griffoul": [
+   "cantaldestination",
+   "paysdesaintflour"
+  ],
+  "hautacam": [
+   "hautacam",
+   "valleesdegavarnie"
+  ],
+  "hourcere": [
+   "lapierresaintmartin",
+   "pyreneesbearnaises"
   ],
   "iseran": [
    "bonnevalsurarc_officiel"
@@ -54,21 +227,92 @@
   "izoard": [
    "ville_de_briancon"
   ],
+  "jouxplane": [
+   "samoens_officiel",
+   "morzineofficiel"
+  ],
+  "laffrey": [
+   "matheysinetourisme"
+  ],
+  "larrau": [
+   "paysbasque_tourisme",
+   "chaletsdiraty"
+  ],
+  "lers": [
+   "pyreneesariegeoises",
+   "couseranspyrenees"
+  ],
+  "logedesgardes": [
+   "vichydestinations",
+   "roannais_tourisme"
+  ],
+  "lombarde": [
+   "isola2000_officiel"
+  ],
   "loze": [
    "courchevel_officiel",
    "les3vallees_officiel"
   ],
+  "lusette": [
+   "sudcevennes",
+   "montaigoual"
+  ],
+  "luzardiden": [
+   "luzardiden",
+   "valleesdegavarnie"
+  ],
+  "madeleine": [
+   "mysfl",
+   "destinationmaurienne"
+  ],
   "manse": [
    "villedegap"
+  ],
+  "marieblanque": [
+   "valleedaspe",
+   "valleedossau"
+  ],
+  "marsolino": [
+   "calvibalagnetourisme"
+  ],
+  "mente": [
+   "pyrenees31",
+   "cagiregaronnesalat"
   ],
   "meribel": [
    "les3vallees_officiel"
   ],
+  "moissiere": [
+   "champsaurvalgaudemar",
+   "gaptallardvallees"
+  ],
   "mollard": [
    "saint_jeandemaurienne"
   ],
+  "montcenis": [
+   "hautemaurienne"
+  ],
+  "montduchat": [
+   "aixriviera",
+   "lacdaiguebelette"
+  ],
   "montgenevre": [
    "ville_de_briancon"
+  ],
+  "montnoir": [
+   "saintmarcellinvercors_tourisme"
+  ],
+  "montsegur": [
+   "pyreneescathares",
+   "tourismeariege"
+  ],
+  "nore": [
+   "castresmazamettourisme",
+   "grandcarcassonne"
+  ],
+  "noyer": [
+   "ledevoluy",
+   "champsaurvalgaudemar"
   ],
   "orcieres": [
    "orcieresmerlette"
@@ -76,11 +320,80 @@
   "ornon": [
    "oisanstourisme"
   ],
+  "pailheres": [
+   "pyreneesariegeoises",
+   "donezan_pyrenees"
+  ],
+  "pbf": [
+   "destinationvosgesdusud",
+   "massifdesvosges"
+  ],
+  "peguere": [
+   "couseranspyrenees",
+   "tourismearizeleze"
+  ],
+  "perthus": [
+   "aurillactourisme",
+   "lelioran_officiel"
+  ],
+  "petitballon": [
+   "valleedemunster",
+   "massifdesvosges"
+  ],
+  "peyragudes": [
+   "peyragudes",
+   "vallee_du_louron"
+  ],
+  "peyrataillade": [
+   "lepuyenvelaytourisme",
+   "gorgesdelallier"
+  ],
+  "peyresourde": [
+   "bagneresdeluchon",
+   "vallee_du_louron"
+  ],
+  "peyrol": [
+   "puymary_grandsitedefrance",
+   "cantaldestination"
+  ],
   "pipay": [
    "les7laux"
   ],
+  "pladadet": [
+   "saintlary"
+  ],
+  "plagne": [
+   "la_plagne"
+  ],
+  "plainpalais": [
+   "massifdesbauges",
+   "chamberymontagnes"
+  ],
+  "platzerwasel": [
+   "valleedemunster",
+   "lemarkstein"
+  ],
+  "port": [
+   "pyreneesariegeoises",
+   "couseranspyrenees"
+  ],
+  "porte": [
+   "massifchartreuse",
+   "coeurdechartreusetourisme"
+  ],
+  "portet": [
+   "saintlary"
+  ],
+  "portetaspet": [
+   "couseranspyrenees",
+   "cagiregaronnesalat"
+  ],
   "pratdalbis": [
    "villedefoix"
+  ],
+  "pratdebouc": [
+   "cantaldestination",
+   "hautesterrestourisme"
   ],
   "pre": [
    "arechesbeaufort"
@@ -88,20 +401,46 @@
   "pres": [
    "aillonsmargeriaz"
   ],
+  "puydedome": [
+   "clermontauvergnetourisme",
+   "puydedome_officiel"
+  ],
   "ramaz": [
    "myprazdelyssommand"
   ],
   "republique": [
    "villedesaintetienne"
   ],
+  "revard": [
+   "savoie_grand_revard",
+   "aixriviera"
+  ],
   "richemond": [
    "commune_de_haut_valromey"
+  ],
+  "risoul": [
+   "risoul1850",
+   "lequeyras"
   ],
   "romme": [
    "grand_massif"
   ],
   "roselend": [
    "arechesbeaufort"
+  ],
+  "rosiere": [
+   "larosiere1850"
+  ],
+  "rousset": [
+   "paysdioistourisme"
+  ],
+  "saintnizier": [
+   "lansenvercorstourisme"
+  ],
+  "saisies": [
+   "les_saisies",
+   "valdarlymontblanc",
+   "le_beaufortain"
   ],
   "samoens1600": [
    "grand_massif"
@@ -115,14 +454,88 @@
   "schlucht": [
    "ville_de_munster_alsace"
   ],
+  "semnoz": [
+   "lac_annecy_tourisme",
+   "massifdesbauges"
+  ],
+  "solaison": [
+   "faucignyglierestourisme",
+   "skidefondsolaison"
+  ],
+  "sorba": [
+   "tourisme_centrecorse",
+   "corseorientale"
+  ],
+  "soudet": [
+   "lapierresaintmartin",
+   "pyreneesbearnaises"
+  ],
+  "soulor": [
+   "valdazun",
+   "valleesdegavarnie"
+  ],
+  "spandelles": [
+   "valleesdegavarnie",
+   "valdazun"
+  ],
   "stmartinbelleville": [
    "les3vallees_officiel"
+  ],
+  "superbagneres": [
+   "luchonsuperbagneres",
+   "bagneresdeluchon"
+  ],
+  "superbesse": [
+   "superbesse",
+   "massifdusancy"
+  ],
+  "teghime": [
+   "bastiatourisme",
+   "saintflorenttourisme"
+  ],
+  "telegraphe": [
+   "valloiregalibier",
+   "mauriennegalibier_tourisme"
+  ],
+  "tignes": [
+   "tignesofficiel"
+  ],
+  "tourmalet": [
+   "tourmaletpicdumidi",
+   "valleesdegavarnie"
   ],
   "toussuire": [
    "saint_jeandemaurienne"
   ],
+  "turini": [
+   "mentonrivieramerveilles",
+   "explorenicecotedazur"
+  ],
+  "valmeinier": [
+   "stationvalmeinier",
+   "mauriennegalibier_tourisme"
+  ],
+  "valmorel": [
+   "valmorel_officiel"
+  ],
   "valthorens": [
    "les3vallees_officiel"
+  ],
+  "vars": [
+   "varstourisme",
+   "valleedelubaye",
+   "lequeyras"
+  ],
+  "ventoux": [
+   "ventouxprovence"
+  ],
+  "vergio": [
+   "tourisme_centrecorse",
+   "ouestcorsica"
+  ],
+  "vizzavona": [
+   "tourisme_centrecorse",
+   "ajacciotourisme"
   ]
  }
 }
