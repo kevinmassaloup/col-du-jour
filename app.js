@@ -165,11 +165,11 @@ function start(C, cal) {
     const miss = D.g.length;
     const mz = miss >= 2 ? `<b class="hit">${esc(T.x)} ✓</b>` : ok ? `<b class="hit">${esc(T.m)} ✓</b>` : nr ? "<b>dans les Alpes</b>" : out.length ? `<b>pas ${out.map(m => esc(IN[m] || "dans le massif " + m)).join(",<br>ni ")}</b>` : "<b>aucun indice</b>";
     const near = g.filter(c => c.la != null).map(c => [c, Math.round(km(c, T))]).sort((x, y) => x[1] - y[1])[0];
-    /* Même ordre que l'historique des essais (altitude, massif, pente, distance), puis les indices débloqués. Pas de longueur : l'axe du profil la donne déjà */
+    /* Même ordre que l'historique des essais (altitude, massif, pente, distance) et avec les mêmes libellés, puis les indices débloqués. Pas de longueur : l'axe du profil la donne déjà */
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}
  <div class="kl"><span>Massif</span>${mz}</div>
  ${row("Pente moyenne", range("p", 3, 11, "%", 1))}
- ${near ? `<div class="kl"><span>Où ?</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>` : ""}
+ ${near ? `<div class="kl"><span>Distance</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>` : ""}
  ${miss >= 3 ? `<div class="kl"><span>Département</span><b class="hit">${esc(T.d)} ✓</b></div>` : ""}
  ${miss >= 5 ? `<div class="kl"><span>Départ</span><b class="hit">${esc(T.s)} ✓</b></div>` : ""}`;
   };
