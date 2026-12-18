@@ -14,6 +14,22 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)");
 /* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
 const track = (name, data) => window.umami?.track(name, data);
 /* Arrivée par un résultat partagé (lien « ?partage ») : comptée, puis retirée de l'adresse */
+/* Appli sur l'écran d'accueil. Service worker (sw.js) : site lisible hors connexion, et condition de Chrome pour proposer l'installation.
+   Invitation en fin de partie, jamais dans l'appli elle-même : bouton quand le navigateur sait installer (Chrome, Edge, Samsung),
+   marche à suivre sur iPhone et iPad, où l'ajout passe par le menu Partager. */
+const APPLI = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+let invite = null;
+const inviter = () => {
+  if (APPLI || !invite && !IOS) return;
+  $("instA").hidden = $("instB").hidden = !invite; $("instI").hidden = !!invite;
+  $("inst").hidden = false;
+};
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; inviter(); });
+addEventListener("appinstalled", () => { invite = null; $("inst").hidden = true; track("appli-installee"); });
+$("instB").addEventListener("click", () => { invite?.prompt(); invite = null; $("inst").hidden = true; });
+inviter();
 if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage"); history.replaceState(null, "", location.pathname + location.hash); }
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
@@ -36,6 +52,8 @@ function start(C, cal) {
   /* Jour et col du jour. Un col est désigné par son identifiant (ci) : IX donne sa place dans C */
   const IX = new Map(C.map((c, i) => [c.ci, i]));
   const t0 = new Date(), today = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+  /* Appli ou onglet resté ouvert : au retour après minuit, place au col du nouveau jour */
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && new Date().toDateString() !== t0.toDateString()) location.reload(); });
   const N = Math.max(1, Math.round((today - new Date(cal.debut + "T00:00")) / 864e5) + 1);
   const vid = cal.versants[(N - 1) % cal.versants.length];
   const ti = C.findIndex(c => c.v.some(v => v.id === vid));
@@ -311,8 +329,8 @@ function start(C, cal) {
     /* Col tapé hors jeu, par son nom (toujours tiré de notre liste de cols) : la liste des ajouts demandés par les joueurs */
     if (!IX.has(g)) track("col-hors-jeu", {nom: g});
     if (fin) {
-      /* Le col se lit à la date (un par jour) ; indices et cols hors jeu se déduisent des essais et de « col-hors-jeu » */
-      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, oreillette: D.qa != null, partie: S.played});
+      /* Le col se lit à la date (un par jour) ; indices et cols hors jeu se déduisent des essais et de « col-hors-jeu ». appli : partie jouée depuis l'appli installée */
+      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, oreillette: D.qa != null, partie: S.played, ...APPLI && {appli: true}});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");

@@ -14,6 +14,7 @@ Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur
 - `outils/pages.py` : génère `cols/` et `sitemap.xml` à partir des données et met à jour le calendrier. À relancer après chaque changement de `data/` : `python3 outils/pages.py`
 - `data/calendrier.json` et `outils/calendrier.py` : le versant de chaque jour depuis le col n°1 (17 décembre 2026, lancement public). Les jours passés et les 30 prochains ne bougent plus ; un versant ajouté au jeu entre au-delà, un versant retiré est remplacé
 - `outils/instagram/` et `.github/workflows/instagram.yml` : publication automatique du compte Instagram @lecoldujour. Chaque matin, la réponse d'hier et la question du jour en story, générées depuis `data/` ; à midi, les posts prévus dans `outils/instagram/file-attente.json` (images dans `outils/instagram/posts/`, en JPEG). Les images publiées transitent par la branche `instagram-media`, écrasée à chaque lancement. Pas de story réponse le jour de `premiere_story` (file-attente.json)
+- `manifest.webmanifest`, `sw.js` et les icônes `apple-touch-icon.png`, `icone-192.png`, `icone-512.png` : le site s'installe sur l'écran d'accueil comme une appli. Le service worker passe toujours par le réseau d'abord (jamais de col périmé) et ne sert sa copie qu'hors connexion. Icônes générées par `outils/icones.py` (Pillow), même dessin que la photo du compte Instagram
 - `mentions-legales.html` : éditeur, hébergeur, données et sources
 - `fonts/` : Barlow et Barlow Condensed (SIL Open Font License 1.1)
 

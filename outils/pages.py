@@ -260,6 +260,9 @@ def page(path, title, desc, css, body, crumbs, script=None):
 <script>document.documentElement.classList.add("js");try{{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}}catch(e){{}}</script>
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Col du jour">
 <meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Le Col du jour">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a54d19ba-81b2-4ab1-9a2e-e906a200ed41" data-domains="lecoldujour.fr" data-do-not-track="true" data-exclude-search="true"></script>{js}
 <link rel="preload" href="/fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
