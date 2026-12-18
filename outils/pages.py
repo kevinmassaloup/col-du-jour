@@ -406,7 +406,7 @@ def col_page(c, cols, tours, depmap, today, P, X):
     t, x = tours[c["id"]], X[c["id"]]
     route = x.get("route")
     n = len(vs)
-    tags = [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
+    tags = ([f"Massif : {c['massifPrecis']}"] if c.get("massifPrecis") else []) + [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
     body = [f'<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<div class="hero-in">',
             f'<div class="borne"><h1 class="big{taille(c["nom"])}">{e(c["nom"])}</h1><p class="big">{sp(c["altitude"])} m</p><small>{e(c["departement"])}</small></div>',
             f'<div class="intro"><p class="lede">{e(c["resume"])}</p><ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in tags) + "</ul></div></div></div></section>"]
