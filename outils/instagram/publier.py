@@ -3,7 +3,8 @@
   python3 outils/instagram/publier.py preparer matin|midi [AAAA-MM-JJ]
       matin : story vidéo « réponse » du col d'hier puis story vidéo « question » du col du jour,
               chacune avec son image fixe de secours si Instagram refuse la vidéo
-      midi  : posts du fil prévus ce jour-là dans outils/instagram/file-attente.json
+      midi  : posts du fil prévus ce jour-là dans outils/instagram/file-attente.json, et le lundi
+              le carrousel « Les cols de la semaine », qui mentionne les comptes de outils/instagram/comptes.json
       Écrit les MP4 ou JPEG et media/plan.json, à mettre en ligne avant de publier.
   python3 outils/instagram/publier.py publier
       Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
@@ -69,6 +70,12 @@ def preparer(moment, jour):
                 image = ICI / post["image"]
                 shutil.copy(image, MEDIA / image.name)
                 plan.append({"fichier": image.name, "legende": post["legende"]})
+        jours = visuels.semaine(jour) if jour.weekday() == 0 else []
+        if jours:
+            images = {f"semaine-{jour:%Y-%m-%d}-0.jpg": visuels.recap_couverture(jours)}
+            images.update({f"semaine-{jour:%Y-%m-%d}-{i}.jpg": visuels.recap_col(j) for i, j in enumerate(jours, 1)})
+            visuels.rendre(images, MEDIA, 1350)
+            plan.append({"carrousel": list(images), "legende": legende_semaine(jours)})
     (MEDIA / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1))
     print(f"{len(plan)} publication(s) préparée(s) pour le {jour} ({moment})")
     if "GITHUB_OUTPUT" in os.environ:
@@ -76,19 +83,34 @@ def preparer(moment, jour):
             sortie.write(f"nombre={len(plan)}\n")
 
 
-def conteneur(compte, fichier, **params):
-    """Crée le conteneur d'un média et attend qu'Instagram l'ait traité, 5 minutes au plus."""
-    url = f"{os.environ['MEDIA_URL'].rstrip('/')}/{fichier}"
-    params["video_url" if fichier.endswith(".mp4") else "image_url"] = url
+def legende_semaine(jours):
+    """Légende du carrousel du lundi : chaque col, sa page et les comptes du coin (station, office de tourisme)."""
+    import visuels
+    comptes = json.loads((ICI / "comptes.json").read_text())["comptes"]
+    lignes = []
+    for jour in jours:
+        c, v = visuels.col_du_jour(jour)
+        mentions = " ".join("@" + nom for nom in comptes.get(v["id"], comptes.get(c["id"], [])))
+        lignes.append(f"{visuels.JOURS[jour.weekday()].capitalize()} {jour.day} : {c['nom']} depuis {v['depart']} {mentions}".rstrip())
+    return ("Les cols de la semaine 🗓️\nTu en as trouvé combien ? Dis-le en commentaire 👇\n\n" + "\n".join(lignes)
+            + "\n\nLeur fiche (versants, kilomètre le plus dur, trace GPX) : lecoldujour.fr/cols\n"
+            + "#cyclisme #velo #tourdefrance #montagne #cols")
+
+
+def conteneur(compte, fichier=None, **params):
+    """Crée le conteneur d'un média (ou d'un carrousel, sans fichier) et attend qu'Instagram l'ait traité, 5 minutes au plus."""
+    if fichier:
+        url = f"{os.environ['MEDIA_URL'].rstrip('/')}/{fichier}"
+        params["video_url" if fichier.endswith(".mp4") else "image_url"] = url
     identifiant = appel("POST", f"{VERSION}/{compte}/media", **params)["id"]
     for _ in range(20):
         etat = appel("GET", f"{VERSION}/{identifiant}", fields="status_code")["status_code"]
         if etat == "FINISHED":
             return identifiant
         if etat in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Instagram n'a pas pu traiter {fichier} ({etat})")
+            raise RuntimeError(f"Instagram n'a pas pu traiter {fichier or 'le carrousel'} ({etat})")
         time.sleep(15)
-    raise RuntimeError(f"{fichier} toujours en traitement après 5 minutes")
+    raise RuntimeError(f"{fichier or 'Le carrousel'} toujours en traitement après 5 minutes")
 
 
 def deja_publies(compte, stories):
@@ -111,6 +133,12 @@ def publier():
     if deja:
         print(f"{deja} déjà en ligne aujourd'hui, on publie la suite.")
     for element in plan[deja:]:
+        if "carrousel" in element:
+            images = [conteneur(compte, image, is_carousel_item="true") for image in element["carrousel"]]
+            identifiant = conteneur(compte, media_type="CAROUSEL", children=",".join(images), caption=element["legende"])
+            appel("POST", f"{VERSION}/{compte}/media_publish", creation_id=identifiant)
+            print(f"Publié : carrousel de {len(images)} images")
+            continue
         params = {"media_type": "STORIES"} if element.get("story") else {"caption": element["legende"]}
         fichier = element["fichier"]
         try:

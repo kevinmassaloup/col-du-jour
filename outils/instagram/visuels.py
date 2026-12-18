@@ -1,6 +1,7 @@
-"""Images fixes du Col du jour : story « question » du jour et story « réponse » de la veille.
+"""Images fixes du Col du jour : story « question » du jour, story « réponse » de la veille
+et carrousel « Les cols de la semaine » publié le lundi.
 
-Elles servent de secours si Instagram refuse les stories vidéo (videos.py), qui reprennent ces gabarits.
+Les stories fixes servent de secours si Instagram refuse les stories vidéo (videos.py), qui reprennent ces gabarits.
 
 Tout vient des données du site (data/cols.json, data/calendrier.json) et des polices de fonts/.
 Le rendu en JPEG (seul format d'image accepté par l'API Instagram) passe par Chromium (paquet playwright).
@@ -8,9 +9,13 @@ Le rendu en JPEG (seul format d'image accepté par l'API Instagram) passe par Ch
 import datetime
 import html
 import json
+import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RACINE / "outils"))
+from pages import url as adresse  # noqa: E402  (même adresse de page col que le site)
+
 COLS = json.loads((RACINE / "data/cols.json").read_text())["cols"]
 CAL = json.loads((RACINE / "data/calendrier.json").read_text())
 VERSANTS = {v["id"]: (c, v) for c in COLS for v in c["versants"]}
@@ -131,13 +136,63 @@ def story_reponse(jour):
 <div class="big" style="position:absolute;left:64px;right:64px;bottom:330px;font-size:52px;color:#ffd100">Maillot jaune ou voiture-balai ?<br>Le n°{n + 1} t'attend sur lecoldujour.fr</div></div>''')
 
 
-def rendre(pages, dossier):
-    """Écrit chaque page HTML en JPEG 1080 × 1920 dans « dossier ». pages : {nom de fichier: html}."""
+def semaine(lundi):
+    """Jours de la semaine qui précède « lundi » dont la réponse est sortie (rien avant le n°1)."""
+    return [j for j in (lundi - datetime.timedelta(days=7 - i) for i in range(7)) if j >= DEBUT]
+
+
+def _post(corps):
+    return _page(f'<style>body,.ciel{{height:1350px}}.ciel{{padding:80px 64px 0}}</style>{corps}')
+
+
+def recap_couverture(jours):
+    """1re image du carrousel : la liste des cols de la semaine."""
+    lignes = ""
+    for jour in jours:
+        c, v = col_du_jour(jour)
+        lignes += f'''<div class="ligne" style="display:flex;align-items:center;gap:26px;padding:16px 0">
+<div style="width:120px;font:700 28px Barlow;color:#5a6874">{JOURS[jour.weekday()][:3]}. {jour.day}</div>
+<div style="flex:1"><div class="big" style="font-size:46px">{html.escape(c["nom"])}</div>
+<div style="font:600 26px Barlow;color:#5a6874;margin-top:2px">depuis {html.escape(v["depart"])}</div></div>
+{profil(v, 190, 70, etiquettes=False)}</div>'''
+    debut, fin = jours[0], jours[-1]
+    periode = f"du {debut.day}{'er' if debut.day == 1 else ''}{'' if debut.month == fin.month else ' ' + MOIS[debut.month - 1]} au {fin.day} {MOIS[fin.month - 1]}"
+    return _post(f'''<div class="ciel">{MONTAGNES}
+<div style="display:flex;align-items:center;gap:28px"><div class="borne"><i></i><b>{len(jours)}</b></div>
+<div><div class="big" style="font-size:92px">Les cols de la semaine</div><div style="font:600 34px Barlow;color:#3d5568;margin-top:8px">{periode.capitalize()}</div></div></div>
+<style>.ligne+.ligne{{border-top:2px solid #e3ebf1}}</style>
+<div class="carte" style="margin-top:44px;padding:20px 40px 8px">{lignes}</div>
+<div class="appel" style="margin-top:40px"><div class="big" style="font-size:50px">Tu en as trouvé combien ?</div></div></div>''')
+
+
+def recap_col(jour):
+    """Une image du carrousel par col de la semaine, avec l'adresse de sa page."""
+    c, v = col_du_jour(jour)
+    nom = html.escape(c["nom"])
+    taille = 110 if len(nom) <= 18 else 88 if len(nom) <= 24 else 70
+    lien = f"lecoldujour.fr/cols/{adresse(c)}"
+    chiffres = "".join(
+        f'<div><div class="big" style="font-size:72px">{a}</div><div style="font:600 26px Barlow;color:#5a6874;margin-top:4px">{b}</div></div>'
+        for a, b in [(f'{virgule(v["longueur"])} km', "longueur"), (f'{virgule(v["pente"])} %', "moyenne"), (f'{milliers(v["denivele"])} m', "D+"),
+                     (f'{virgule(max(v["pentesKm"]))} %', "pire km")])
+    return _post(f'''<div class="ciel">{MONTAGNES}
+<div style="display:inline-block;padding:10px 22px;background:#13202c;color:#ffd100;border-radius:14px;font:700 30px Barlow;letter-spacing:.06em;text-transform:uppercase">{date_fr(jour)} · col n°{numero(jour)}</div>
+<div class="big" style="font-size:{taille}px;margin-top:30px">{nom}</div>
+<div style="font:600 36px Barlow;color:#3d5568;margin-top:14px">{milliers(c["altitude"])} m · depuis {html.escape(v["depart"])} · {html.escape(c["departement"])}</div>
+<div class="carte" style="margin-top:40px;padding:44px 46px 36px">
+<div style="display:flex;justify-content:space-between">{chiffres}</div>
+<div style="margin-top:36px">{profil(v, 860, 400)}</div></div>
+<div class="appel" style="margin-top:44px;text-align:center"><div style="font:700 26px Barlow;letter-spacing:.06em;text-transform:uppercase">Sa fiche</div>
+<div class="big" style="font-size:{48 if len(lien) <= 36 else 40}px;margin-top:4px">{lien}</div></div></div>''')
+
+
+def rendre(pages, dossier, hauteur=1920):
+    """Écrit chaque page HTML en JPEG 1080 × hauteur dans « dossier ». pages : {nom de fichier: html}."""
     from playwright.sync_api import sync_playwright
     dossier.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         navigateur = p.chromium.launch()
-        onglet = navigateur.new_page(viewport={"width": 1080, "height": 1920})
+        onglet = navigateur.new_page(viewport={"width": 1080, "height": hauteur})
         for nom, contenu in pages.items():
             source = dossier / (nom + ".html")
             source.write_text(contenu)
