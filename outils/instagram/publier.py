@@ -90,7 +90,8 @@ def legende_semaine(jours):
     lignes = []
     for jour in jours:
         c, v = visuels.col_du_jour(jour)
-        mentions = " ".join("@" + nom for nom in comptes.get(v["id"], comptes.get(c["id"], [])))
+        # Deux comptes par col au plus : 7 cols restent sous la limite de 20 mentions par légende
+        mentions = " ".join("@" + nom for nom in comptes.get(v["id"], comptes.get(c["id"], []))[:2])
         lignes.append(f"{visuels.JOURS[jour.weekday()].capitalize()} {jour.day} : {c['nom']} depuis {v['depart']} {mentions}".rstrip())
     return ("Les cols de la semaine 🗓️\nTu en as trouvé combien ? Dis-le en commentaire 👇\n\n" + "\n".join(lignes)
             + "\n\nLeur fiche (versants, kilomètre le plus dur, trace GPX) : lecoldujour.fr/cols\n"
