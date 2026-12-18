@@ -223,9 +223,10 @@ function start(C, cal) {
     $("eNote").textContent = T.t + " " + T.h;
     $("eSrc").href = T.src;
     $("fOpen").href = colUrl(T.n) + "#" + T.id.slice(T.ci.length + 1);
-    const vs = C[T.i].v;
-    $("bonus").hidden = !(vs.length > 1 && D.win);
-    if (vs.length > 1 && D.win) {
+    /* Bonus versant : seulement si le départ n'était pas déjà donné en indice (débloqué après 5 essais, donc col trouvé au 6e) */
+    const vs = C[T.i].v, bonus = vs.length > 1 && D.win && D.g.length <= 5;
+    $("bonus").hidden = !bonus;
+    if (bonus) {
       $("bQ").textContent = D.vb == null ? `Bonus : ce col a ${vs.length} versants. D'où partait le profil du jour ?` : D.vb ? "Bonus réussi : versant trouvé, une étoile en plus." : `Bonus manqué : le profil partait de ${T.s}.`;
       $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
     }
