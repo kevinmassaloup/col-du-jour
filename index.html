@@ -161,16 +161,20 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 #bQ{margin:0;font-weight:700}
 .bopts{display:flex;flex-wrap:wrap;gap:8px}.bopts button{background:var(--panel);color:var(--ink);border:1.5px solid var(--line);padding:0 16px}
 .sharebox{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);border:1px solid var(--line);display:grid;gap:14px}
-.inst{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.35}
-.inst p{margin:0;flex:1}.inst b{display:block;font:italic 800 19px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
-.inst svg{width:15px;height:15px;vertical-align:-2px}
-.inst button{flex:none;background:var(--sign);color:var(--signink);padding:0 16px;min-height:44px}
+/* Encarts de fin de partie : story Instagram, appli */
+.enc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.35;color:var(--ink)}
+.enc p{margin:0;flex:1}.enc b{display:block;font:italic 800 19px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.enc p svg{width:15px;height:15px;vertical-align:-2px}
+.enc button{flex:none;background:var(--sign);color:var(--signink);padding:0 16px;min-height:44px}
+.story{text-decoration:none;border:1.5px solid transparent;transition:border-color .15s}.story:hover{border-color:var(--sign)}
+.story:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.story i{flex:none;width:44px;height:44px;border-radius:12px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.story i svg{width:24px;height:24px}
+.story .go{flex:none;font:700 26px/1 Barlow,sans-serif;color:var(--soft)}
 .mgrid{display:flex;gap:6px;justify-content:center}
 .mgrid i{width:28px;height:28px;border-radius:6px;background:var(--ko)}
 .mgrid i.ok{background:var(--ok)}.mgrid i.near{background:var(--near)}
 #copy{background:var(--ink);color:var(--bg);width:100%;min-height:52px;font-size:17px}
 .count{text-align:center;color:var(--soft);font-size:15px;margin:0}
-.count a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
 .stats b{display:block;font-size:30px;line-height:1.05}.stats span{font-size:13px;color:var(--soft)}
 #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
@@ -301,8 +305,8 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       <button id="copy" type="button">Copier mon résultat</button>
       <p class="count" id="count"></p>
       <div class="stats" id="stats"></div>
-      <p class="count"><a href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener">Chaque matin, le nouveau profil t'attend aussi en story sur Instagram</a></p>
-      <div class="inst" id="inst" hidden><p><b>Le Col du jour en appli</b><span id="instA">Le col de chaque matin à portée de pouce, depuis ton écran d'accueil.</span><span id="instI">Touche Partager <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(carré et flèche vers le haut)"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg> (parfois caché sous ⋯), puis « Sur l'écran d'accueil ».</span></p><button id="instB" type="button">Installer</button></div>
+      <a class="enc story" href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></i><p><b>Chaque matin en story</b>Le nouveau profil t'attend aussi sur Instagram, chez @lecoldujour.</p><span class="go" aria-hidden="true">›</span></a>
+      <div class="enc" id="inst" hidden><p><b>Le Col du jour en appli</b><span id="instA">Le col de chaque matin à portée de pouce, depuis ton écran d'accueil.</span><span id="instI">Touche Partager <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="(carré et flèche vers le haut)"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg> (parfois caché sous ⋯), puis « Sur l'écran d'accueil ».</span></p><button id="instB" type="button">Installer</button></div>
     </div>
   </div>
 </section>
