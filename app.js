@@ -95,7 +95,8 @@ function start(C, cal) {
   const CARDW = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"];
   const card = b => ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(b / 45) % 8];
   const alpes = m => m?.startsWith("Alpes");
-  const tri = (t, c) => t > c ? '<span class="tri" aria-label="plus">▲</span>' : t < c ? '<span class="tri" aria-label="moins">▼</span>' : "";
+  /* Flèche suivie du sens en un mot (« ▲ long » = plus long ; la pente est « raide » ou « douce »), pour ne pas la confondre avec la boussole de la distance */
+  const tri = (t, c, up, down) => t > c ? `<span class="tri" aria-hidden="true">▲</span>${up}` : t < c ? `<span class="tri" aria-hidden="true">▼</span>${down}` : "";
   const compass = b => `<svg class="dir" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><path d="M10 3.5 L13 11 L10 9.6 L7 11Z" fill="currentColor" transform="rotate(${b.toFixed(0)} 10 10)"/></svg>`;
   /* Cols hors jeu : cols routiers goudronnés de France (data/noms-cols.json, chargé au premier focus), mêlés aux cols du jeu
      dans l'autocomplétion pour ne pas les dévoiler. Seules leur altitude OpenStreetMap (non vérifiée) et leur position sont comparées. */
@@ -116,10 +117,10 @@ function start(C, cal) {
     const dk = c.la == null ? null : Math.round(km(c, T)), b = dk ? bear(c, T) : 0;
     const mk = c.m === T.m ? "ok" : alpes(c.m) && alpes(T.m) ? "near" : "";
     return [
-      c.a == null ? UNK : {v: c.a + " m", x: tri(T.a, c.a), k: Math.abs(T.a - c.a) <= 50 ? "ok" : Math.abs(T.a - c.a) <= 250 ? "near" : ""},
+      c.a == null ? UNK : {v: c.a + " m", x: tri(T.a, c.a, "haut", "bas"), k: Math.abs(T.a - c.a) <= 50 ? "ok" : Math.abs(T.a - c.a) <= 250 ? "near" : ""},
       c.out ? UNK : {v: c.m, x: mk === "near" ? "voisin" : "", k: mk, t: 1},
-      c.out ? UNK : {v: fmt(c.l) + " km", x: tri(T.l, c.l), k: Math.abs(T.l - c.l) <= 1 ? "ok" : Math.abs(T.l - c.l) <= 4 ? "near" : ""},
-      c.out ? UNK : {v: fmt(c.p.toFixed(1)) + " %", x: tri(T.p, c.p), k: Math.abs(T.p - c.p) <= 0.3 ? "ok" : Math.abs(T.p - c.p) <= 1 ? "near" : ""},
+      c.out ? UNK : {v: fmt(c.l) + " km", x: tri(T.l, c.l, "long", "court"), k: Math.abs(T.l - c.l) <= 1 ? "ok" : Math.abs(T.l - c.l) <= 4 ? "near" : ""},
+      c.out ? UNK : {v: fmt(c.p.toFixed(1)) + " %", x: tri(T.p, c.p, "raide", "douce"), k: Math.abs(T.p - c.p) <= 0.3 ? "ok" : Math.abs(T.p - c.p) <= 1 ? "near" : ""},
       dk == null ? UNK : {v: dk === 0 ? "Ici !" : dk + " km", x: dk === 0 ? "" : compass(b) + " " + card(b), k: dk === 0 ? "ok" : dk <= 100 ? "near" : ""}];
   };
 
