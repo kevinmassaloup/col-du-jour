@@ -107,10 +107,10 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .pips i.used{background:var(--ink);opacity:.8}
 .status span{font-size:14px;color:var(--soft)}
 .msg:empty{display:none}.msg{min-height:20px;color:light-dark(#c2271d,#ff7b70);font-size:15px;margin:0;font-weight:600}
-.grid{display:grid;gap:10px}
-.head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;font-size:13px;color:var(--soft);text-align:center}
+.grid{display:grid;gap:10px;margin-top:10px}
+.head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;font:600 13px Barlow,sans-serif;color:var(--soft);text-align:center;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .try{display:grid;gap:5px}
-.try h3{font:700 19px "Barlow Condensed";display:flex;align-items:center;gap:8px}
+.try h3{font:700 19px "Barlow Condensed";display:flex;align-items:baseline;gap:8px}
 .try h3 em{font:600 13px Barlow;font-style:normal;color:var(--soft)}
 .try.win h3{color:var(--ok)}
 .cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
