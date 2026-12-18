@@ -91,9 +91,26 @@ def conteneur(compte, fichier, **params):
     raise RuntimeError(f"{fichier} toujours en traitement après 5 minutes")
 
 
+def deja_publies(compte, stories):
+    """Nombre de stories (ou de posts) déjà en ligne aujourd'hui : le lancement de secours ne publie que ce qui manque."""
+    try:
+        chemin = f"{VERSION}/{compte}/{'stories' if stories else 'media'}"
+        publies = appel("GET", chemin, fields="timestamp", limit=10).get("data", [])
+    except RuntimeError as erreur:
+        print(f"Vérification impossible, on publie tout : {erreur}")
+        return 0
+    jour = datetime.date.today()  # TZ=Europe/Paris dans le workflow
+    return sum(datetime.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone().date() == jour for m in publies)
+
+
 def publier():
     compte = os.environ["INSTAGRAM_USER_ID"]
-    for element in json.loads((MEDIA / "plan.json").read_text()):
+    plan = json.loads((MEDIA / "plan.json").read_text())
+    # Le plan est publié dans l'ordre : s'il en manque, ce sont les derniers
+    deja = deja_publies(compte, plan[0].get("story", False)) if plan else 0
+    if deja:
+        print(f"{deja} déjà en ligne aujourd'hui, on publie la suite.")
+    for element in plan[deja:]:
         params = {"media_type": "STORIES"} if element.get("story") else {"caption": element["legende"]}
         fichier = element["fichier"]
         try:
