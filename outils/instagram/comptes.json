@@ -1,0 +1,128 @@
+{
+ "_lisez_moi": "Comptes Instagram mentionnés dans la légende du carrousel du lundi, par col (ou par versant : clé = id du versant, prioritaire). Source : identifiant Instagram (P2003) des stations, offices de tourisme et communes proches sur Wikidata, relevé le 18 déc. 2026. Ajouter ici les comptes officiels vérifiés à la main.",
+ "comptes": {
+  "alpe": [
+   "oisanstourisme"
+  ],
+  "barioz": [
+   "les7laux"
+  ],
+  "bayard": [
+   "villedegap"
+  ],
+  "bettex": [
+   "saintgervais_montblanc"
+  ],
+  "bisanne": [
+   "arechesbeaufort"
+  ],
+  "carroz": [
+   "grand_massif"
+  ],
+  "chamrousse": [
+   "chamroussemountainpark"
+  ],
+  "courchevel": [
+   "courchevel_officiel",
+   "les3vallees_officiel"
+  ],
+  "croixdefer": [
+   "saint_jeandemaurienne"
+  ],
+  "croixmorand": [
+   "le_mont_dore"
+  ],
+  "croixneuve": [
+   "villedemende"
+  ],
+  "croixstrobert": [
+   "le_mont_dore"
+  ],
+  "eze": [
+   "eze_tourisme"
+  ],
+  "faucille": [
+   "paysdegexstationmontsjura",
+   "villedegex"
+  ],
+  "granier": [
+   "stationdugranier"
+  ],
+  "iseran": [
+   "bonnevalsurarc_officiel"
+  ],
+  "izoard": [
+   "ville_de_briancon"
+  ],
+  "loze": [
+   "courchevel_officiel",
+   "les3vallees_officiel"
+  ],
+  "manse": [
+   "villedegap"
+  ],
+  "meribel": [
+   "les3vallees_officiel"
+  ],
+  "mollard": [
+   "saint_jeandemaurienne"
+  ],
+  "montgenevre": [
+   "ville_de_briancon"
+  ],
+  "orcieres": [
+   "orcieresmerlette"
+  ],
+  "ornon": [
+   "oisanstourisme"
+  ],
+  "pipay": [
+   "les7laux"
+  ],
+  "pratdalbis": [
+   "villedefoix"
+  ],
+  "pre": [
+   "arechesbeaufort"
+  ],
+  "pres": [
+   "aillonsmargeriaz"
+  ],
+  "ramaz": [
+   "myprazdelyssommand"
+  ],
+  "republique": [
+   "villedesaintetienne"
+  ],
+  "richemond": [
+   "commune_de_haut_valromey"
+  ],
+  "romme": [
+   "grand_massif"
+  ],
+  "roselend": [
+   "arechesbeaufort"
+  ],
+  "samoens1600": [
+   "grand_massif"
+  ],
+  "sanbastiano": [
+   "citadaiacciu"
+  ],
+  "sarenne": [
+   "oisanstourisme"
+  ],
+  "schlucht": [
+   "ville_de_munster_alsace"
+  ],
+  "stmartinbelleville": [
+   "les3vallees_officiel"
+  ],
+  "toussuire": [
+   "saint_jeandemaurienne"
+  ],
+  "valthorens": [
+   "les3vallees_officiel"
+  ]
+ }
+}
