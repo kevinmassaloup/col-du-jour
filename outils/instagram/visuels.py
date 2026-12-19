@@ -113,7 +113,7 @@ def story_question(jour):
 <div style="font:600 34px Barlow;color:#5a6874;margin:16px 0 40px">{virgule(v["longueur"])} km · {virgule(v["pente"])} % de moyenne</div>
 {profil(v, 860, 600)}
 <div style="display:flex;gap:20px;margin-top:24px;font:700 26px Barlow;color:#5a6874">{LEGENDE}</div></div>
-<div class="appel"><div class="big" style="font-size:56px">Six essais sur lecoldujour.fr</div></div></div>''')
+<div class="appel"><div class="big" style="font-size:56px">À toi de jouer sur lecoldujour.fr</div></div></div>''')
 
 
 def story_reponse(jour):

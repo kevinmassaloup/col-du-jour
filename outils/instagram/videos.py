@@ -60,7 +60,7 @@ def question(jour, cv=None):
 <div id="profil">{profil(v, 860, 520)}</div>
 <div style="display:flex;gap:20px;margin-top:24px;font:700 26px Barlow;color:#5a6874">{LEGENDE}</div></div>
 <div class="indices"><div class="indice"><small>Massif</small>après 2 essais</div><div class="indice"><small>Département</small>après 3 essais</div><div class="indice"><small>Départ</small>après 5 essais</div></div>
-<div class="appel" id="appel"><div class="big" style="font-size:58px">Six essais sur lecoldujour.fr</div></div></div>'''
+<div class="appel" id="appel"><div class="big" style="font-size:58px">À toi de jouer sur lecoldujour.fr</div></div></div>'''
     animations = """
 A('#ib',[{opacity:0,transform:'translateY(-120px) scale(1)'},{opacity:1,transform:'scale(1.5)'}],100,500);
 A('#i1',[{opacity:0,transform:'translateX(-80px)'},{opacity:1,transform:'none'}],400,450);
