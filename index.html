@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Col du jour</title>
-<meta name="description" content="Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France caché derrière un profil altimétrique.">
+<meta name="description" content="Chaque jour, trouve le col de France caché derrière un profil altimétrique, avec ou sans oreillette : six cols proposés pour débuter, ou le nom à trouver seul en Hors catégorie.">
 <script>try{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}catch(e){}</script>
 <link rel="canonical" href="https://lecoldujour.fr/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sign);outline-o
 header{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
 header .col{position:relative;z-index:1;padding-top:18px;padding-bottom:calc(clamp(96px,20vw,150px) + 6px)}
 .top{display:flex;align-items:center;gap:14px}
+#sub{margin:12px 0 0;font-size:17px;line-height:1.3}
 .borne{width:50px;height:64px;border-radius:25px 25px 7px 7px;background:#fff;overflow:hidden;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18);display:flex;flex-direction:column}
 .borne i{display:block;height:24px;background:var(--sign)}
 .borne b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed"}
@@ -69,12 +70,25 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 
 /* Col du jour */
 #daily .col{display:grid;gap:16px;padding-top:4px;padding-bottom:28px}
-.prof{background:var(--card);border-radius:18px;padding:12px 12px 4px;box-shadow:var(--shadow);border:1px solid var(--line)}
-.prof .ask{margin:0;padding:2px 2px 0;font-size:15px;font-weight:600;color:var(--soft)}
+.prof{position:relative;background:var(--card);border-radius:18px;padding:12px 12px 4px;box-shadow:var(--shadow);border:1px solid var(--line)}
+/* Pastille du niveau : choix avant le premier essai, cadenas ensuite */
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 13px Barlow,sans-serif;min-height:30px;padding:0 10px;border-radius:99px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sign)}.chip.hc::before{background:var(--ink)}
+.prof .chip{position:absolute;top:12px;left:12px;z-index:1}
+#lvl:not(:disabled)::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin:0 2px 0 3px}
+#lvl:disabled{cursor:default;transform:none}
+#lvl:disabled::after{content:"";width:9px;height:11px;background:currentColor;opacity:.6;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5h.5a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1Zm1.2 0h2.6V3a1.3 1.3 0 0 0-2.6 0Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pop{position:absolute;top:50px;left:12px;right:12px;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -8px rgba(0,0,0,.35);padding:10px;display:grid;gap:8px}
+.pop p{margin:2px 4px;font-size:13px;color:var(--soft)}
+.lv{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.lv[aria-pressed=true]{border-color:var(--sign)}
+.lv b{font:italic 800 22px/1 "Barlow Condensed",sans-serif}
+.lv em{font:700 12px Barlow,sans-serif;font-style:normal;background:var(--sign);color:var(--signink);padding:3px 8px;border-radius:99px}.lv em.k{background:var(--ink);color:var(--bg)}
+.lv span{grid-column:1/-1;font:400 14px/1.35 Barlow,sans-serif;color:var(--soft)}
 .prof svg{display:block;width:100%;height:clamp(190px,44vw,270px)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft);padding:6px 2px 8px}
 .legend span{white-space:nowrap}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
-.hints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hints{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 6px}
 .clues h2{font:600 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
 .rav{margin:0;font:italic 800 15px/1 "Barlow Condensed",sans-serif;color:light-dark(#8a6a00,var(--sign))}.rav.in{animation:pop .4s}
@@ -146,7 +160,10 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .carte.reveal{animation:pop .5s}
 .cap{background:var(--sign);color:var(--signink);padding:16px 20px 14px;text-align:center}
 .cap .big{font-size:clamp(34px,8vw,46px);display:block;line-height:1}
-.cap span{font-weight:600;font-size:15px}
+.cap>span{font-weight:600;font-size:15px}
+.cap .chip{background:rgba(255,255,255,.6);border:0;color:var(--signink);margin-top:8px}
+#share{display:flex;width:100%;margin-top:12px;justify-content:center;align-items:center;gap:8px;background:#13202c;color:#fff;min-height:50px;font-size:17px}
+#share svg{width:17px;height:17px}
 .cbody{padding:18px 20px 20px;display:grid;gap:12px}
 .cbody h2{font-size:clamp(30px,7vw,40px);text-align:center}
 .from{text-align:center;color:var(--soft);margin:-6px 0 0}
@@ -170,10 +187,6 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .story:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .story i{flex:none;width:44px;height:44px;border-radius:12px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.story i svg{width:24px;height:24px}
 .story .go{flex:none;font:700 26px/1 Barlow,sans-serif;color:var(--soft)}
-.mgrid{display:flex;gap:6px;justify-content:center}
-.mgrid i{width:28px;height:28px;border-radius:6px;background:var(--ko)}
-.mgrid i.ok{background:var(--ok)}.mgrid i.near{background:var(--near)}
-#copy{background:var(--ink);color:var(--bg);width:100%;min-height:52px;font-size:17px}
 .count{text-align:center;color:var(--soft);font-size:15px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
 .stats b{display:block;font-size:30px;line-height:1.05}.stats span{font-size:13px;color:var(--soft)}
@@ -245,13 +258,14 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
   <div class="col">
     <div class="top">
       <div class="borne" aria-hidden="true"><i></i><b id="num">? m</b></div>
-      <div><h1>Le Col du jour</h1><p id="day"></p><p id="sub">Un profil, six essais, zéro oreillette.</p></div>
+      <div><h1>Le Col du jour</h1><p id="day"></p></div>
       <button id="th" class="th" type="button" aria-label="Changer de thème"></button>
       <a class="th ig" href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener" aria-label="Le Col du jour sur Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
     </div>
+    <p id="sub">Trouve le col d'après son profil, avec ou sans oreillette.</p>
     <nav class="seg" aria-label="Modes de jeu">
       <button id="tDaily" type="button" aria-pressed="true">Col du jour</button>
-      <button id="tInf" type="button" aria-pressed="false">Mode illimité</button>
+      <button id="tInf" type="button" aria-pressed="false">Échauffement</button>
     </nav>
   </div>
 </header>
@@ -260,13 +274,18 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
 <section id="daily">
   <div class="col">
     <div class="prof">
-      <p class="ask">Devine le col à partir de son profil</p>
+      <button id="lvl" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lvlPop"></button>
+      <div id="lvlPop" class="pop" hidden>
+        <button type="button" class="lv" data-l="o"><b>Oreillette</b><em>Pour commencer</em><span>Choisis parmi 6 cols, en 3 essais. Chaque erreur te souffle un indice.</span></button>
+        <button type="button" class="lv" data-l="hc"><b>Hors catégorie</b><em class="k">Expert</em><span>Aucune proposition : trouve le nom seul, en 6 essais. Chaque essai te dit si tu chauffes.</span></button>
+        <p>Ton niveau est conservé pour les jours suivants. Il se verrouille à ton premier essai.</p>
+      </div>
       <svg id="svg" role="img" aria-label="Profil altimétrique du col mystère, pente par kilomètre"></svg>
       <div class="legend">
         <span style="--c:#4aa3e0">&lt; 4 %</span><span style="--c:#f2c200">4 à 6 %</span><span style="--c:#f07a1a">6 à 8 %</span><span style="--c:#d8261c">8 à 10 %</span><span style="--c:var(--g10)">&gt; 10 %</span>
       </div>
     </div>
-    <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"><span class="hint"><small>Massif</small><b>après 2 essais</b></span><span class="hint"><small>Département</small><b>après 3 essais</b></span><span class="hint"><small>Départ</small><b>après 5 essais</b></span></div></div>
+    <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"></div></div>
     <div class="play" id="play">
       <button id="ore" class="ore" type="button" role="switch" aria-checked="false"><span><b>Brancher l'oreillette</b><small id="oreS"></small></span><i aria-hidden="true"></i></button>
       <form id="f" autocomplete="off">
@@ -276,8 +295,8 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
         </div>
         <button>Valider</button>
       </form>
-      <div id="qcm" class="qcm" hidden><p>Le col mystère est l'un de ces quatre.</p><div id="qOpts"></div></div>
-      <div class="status"><div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="left">6 essais restants</span></div>
+      <div id="qcm" class="qcm" hidden><p id="qT"></p><div id="qOpts"></div></div>
+      <div class="status"><div class="pips" id="pips" aria-hidden="true"></div><span id="left"></span></div>
       <p class="msg" id="msg"></p>
     </div>
     <div class="know" id="know" hidden></div>
@@ -289,7 +308,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
 <section id="end" aria-live="polite">
   <div class="col">
     <article class="carte" id="carte">
-      <div class="cap"><span class="big" id="verdict"></span><span id="vsub"></span></div>
+      <div class="cap"><span class="big" id="verdict"></span><span id="vsub"></span><span class="chip" id="eLvl"></span><button id="share" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg><span>Partager mon score</span></button></div>
       <div class="cbody">
         <h2 id="eName"></h2>
         <p class="from" id="eFrom"></p>
@@ -301,8 +320,6 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       </div>
     </article>
     <div class="sharebox">
-      <div class="mgrid" id="mgrid" aria-hidden="true"></div>
-      <button id="copy" type="button">Copier mon résultat</button>
       <p class="count" id="count"></p>
       <div class="stats" id="stats"></div>
       <a class="enc story" href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></i><p><b>Chaque matin en story</b>Le nouveau profil t'attend aussi sur Instagram, chez @lecoldujour.</p><span class="go" aria-hidden="true">›</span></a>
