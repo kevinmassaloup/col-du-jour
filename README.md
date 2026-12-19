@@ -1,6 +1,6 @@
 # Le Col du jour
 
-Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France caché derrière un profil altimétrique.
+Chaque jour, trouve le col de France caché derrière un profil altimétrique, avec ou sans oreillette : six cols proposés pour débuter, ou le nom à trouver seul en Hors catégorie.
 
 Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur https://lecoldujour.fr/.
 

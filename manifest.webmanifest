@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Le Col du jour",
   "short_name": "Col du jour",
-  "description": "Un profil, six essais, zéro oreillette : chaque jour, devinez le col de France caché derrière un profil altimétrique.",
+  "description": "Chaque jour, trouve le col de France caché derrière un profil altimétrique, avec ou sans oreillette : six cols proposés pour débuter, ou le nom à trouver seul en Hors catégorie.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
