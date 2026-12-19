@@ -67,7 +67,7 @@ function start(C, cal) {
   const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
 
   /* Stockage local */
-  let S = {days: {}, streak: 0, best: 0, played: 0, won: 0, last: 0, iBest: 0, iCur: 0, iWk: "", iWkBest: 0};
+  let S = {days: {}, played: 0, iBest: 0, iCur: 0, iWk: "", iWkBest: 0};
   try { const r = localStorage.getItem("cdj-v5"); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { /* stockage indisponible */ }
   if (S.iWk !== WK) { S.iWk = WK; S.iWkBest = 0; }
   const save = () => { try { localStorage.setItem("cdj-v5", JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
@@ -222,6 +222,50 @@ function start(C, cal) {
   document.addEventListener("click", e => { if (!$("lvlPop").hidden && !e.target.closest("#lvlPop")) pop(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lvlPop").hidden) { pop(false); $("lvl").focus(); } });
 
+  /* Stats d'un niveau, recalculées depuis les parties gardées (S.days) : une partie sans niveau est en Hors catégorie.
+     Série : jours gagnés d'affilée à ce niveau ; un jour sans partie ou perdu la coupe, un jour joué à l'autre niveau ne compte pas. */
+  const stats = L => {
+    const V = L === "o" ? VERDO : VERD, dist = V.map(() => 0);
+    let played = 0, won = 0, sum = 0, cur = 0, best = 0;
+    for (let k = 1; k <= N; k++) {
+      const d = S.days[k];
+      if (!d?.done) { if (k < N) cur = 0; continue; }
+      if ((d.lv || "hc") !== L) continue;
+      played++;
+      if (d.win) { won++; sum += d.g.length; dist[d.g.length - 1]++; best = Math.max(best, ++cur); } else cur = 0;
+    }
+    document.querySelectorAll("#sLvl button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+    $("stats").innerHTML = [[played ? Math.round(won / played * 100) + "%" : "–", "réussite"], [won ? fmt((sum / won).toFixed(1)) : "–", "moyenne"], [cur, "série"], [best, "record"]].map(f => `<div><b class="big">${f[0]}</b><span>${f[1]}</span></div>`).join("");
+    const rows = V.map((v, k) => [v[0].replace(" !", ""), dist[k]]).concat([[LOSE[0], played - won, 1]]), top = Math.max(1, ...rows.map(r => r[1]));
+    $("dist").innerHTML = `<p>Ton palmarès · ${played} partie${played > 1 ? "s" : ""}</p>` + rows.map(r => `<div><span>${r[0]}</span><i class="${r[2] || !r[1] ? "ko" : ""}" style="width:${(r[1] / top * 100).toFixed(1)}%">${r[1]}</i></div>`).join("");
+  };
+  $("sLvl").addEventListener("click", e => { const b = e.target.closest("button"); if (b) stats(b.dataset.l); });
+  /* Invitation à changer de niveau le lendemain : après une victoire en Oreillette, ou deux Voiture-balai d'affilée en Hors catégorie.
+     Masquée une semaine après un refus (S.inv : numéro du jour du refus, par niveau proposé), et quand le niveau proposé est déjà choisi. */
+  const INV = {hc: ["Demain, tente le Hors catégorie", "avec l'oreillette : tu peux rouler sans. Demain, trouve le nom seul, sans propositions, en 6 essais.", "Je relève le défi", "Je garde l'oreillette", "C'est noté : demain, Hors catégorie. Bonne chance !"],
+    o: ["Demain, branche l'oreillette ?", "Deux voitures-balais de suite : même les meilleurs écoutent la radio. Demain, 6 cols proposés, en 3 essais.", "Oui, demain", "Je reste en Hors catégorie", "C'est noté : demain, l'oreillette est branchée."]};
+  let invTo = null;
+  const invite2 = (L, n) => {
+    const prev = Object.keys(S.days).map(Number).filter(k => k < N && S.days[k].done && (S.days[k].lv || "hc") === "hc").sort((a, b) => b - a)[0];
+    invTo = L === "o" && D.win ? "hc" : L === "hc" && !D.win && prev != null && !S.days[prev].win ? "o" : null;
+    const on = invTo && S.lvl !== invTo && !(N - (S.inv?.[invTo] ?? -99) < 7);
+    $("inv").hidden = !on;
+    if (!on) return;
+    const t = INV[invTo];
+    $("invT").textContent = t[0];
+    $("invP").textContent = invTo === "hc" ? `${VERDO[n - 1][0].replace(" !", "")} ${t[1]}` : t[1];
+    $("invB").hidden = false;
+    $("invB").children[0].textContent = t[2]; $("invB").children[1].textContent = t[3];
+  };
+  $("invB").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || !invTo) return;
+    const yes = b.dataset.c === "oui";
+    track("invitation", {vers: invTo, choix: b.dataset.c});
+    if (yes) { S.lvl = invTo; $("invP").textContent = INV[invTo][4]; $("invB").hidden = true; } else { (S.inv ||= {})[invTo] = N; $("inv").hidden = true; }
+    save();
+  });
+
   const render = () => {
     const L = lv(), o = L === "o", max = MAX(), miss = D.g.length, on = !o && D.qa != null, lice = on ? D.qo.filter(i => !D.g.includes(i)).length : 0;
     if (o && !D.q6) { draw6(); save(); }
@@ -292,7 +336,8 @@ function start(C, cal) {
       $("bQ").textContent = D.vb == null ? `Bonus : ce col a ${vs.length} versants. D'où partait le profil du jour ?` : D.vb ? "Bonus réussi : versant trouvé, une étoile en plus." : `Bonus manqué : le profil partait de ${T.s}.`;
       $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
     }
-    $("stats").innerHTML = [[S.played, "parties"], [S.played ? Math.round(S.won / S.played * 100) + "%" : "–", "réussite"], [S.streak, "série"], [S.best, "record"]].map(f => `<div><b class="big">${f[0]}</b><span>${f[1]}</span></div>`).join("");
+    stats(L);
+    invite2(L, n);
     draw(mini, 1);
     tick();
   };
@@ -366,8 +411,6 @@ function start(C, cal) {
     const fin = g === T.ci || D.g.length >= MAX();
     if (fin) {
       D.done = true; D.win = g === T.ci; S.played++;
-      if (D.win) { S.streak = S.last === N - 1 ? S.streak + 1 : 1; S.won++; } else S.streak = 0;
-      S.best = Math.max(S.best, S.streak); S.last = D.win ? N : S.last;
     }
     save(); fresh = true; render();
     if (D.g.length === 1) track("partie-commencee");
