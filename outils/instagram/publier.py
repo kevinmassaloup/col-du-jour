@@ -3,7 +3,7 @@
   python3 outils/instagram/publier.py preparer matin|midi [AAAA-MM-JJ]
       matin : story vidéo « réponse » du col d'hier puis story vidéo « question » du col du jour,
               chacune avec son image fixe de secours si Instagram refuse la vidéo
-      midi  : posts du fil prévus ce jour-là dans outils/instagram/file-attente.json, et le lundi
+      midi  : posts du fil (image ou carrousel) prévus ce jour-là dans outils/instagram/file-attente.json, et le lundi
               le carrousel « Les cols de la semaine », qui mentionne les comptes de outils/instagram/comptes.json
       Écrit les MP4 ou JPEG et media/plan.json, à mettre en ligne avant de publier.
   python3 outils/instagram/publier.py publier
@@ -67,9 +67,14 @@ def preparer(moment, jour):
     else:
         for post in attente["posts"]:
             if post["date"] == jour.isoformat():
-                image = ICI / post["image"]
-                shutil.copy(image, MEDIA / image.name)
-                plan.append({"fichier": image.name, "legende": post["legende"]})
+                # « image » : post simple ; « images » : carrousel, dans l'ordre de la liste
+                images = [ICI / chemin for chemin in post.get("images", [post.get("image")])]
+                for image in images:
+                    shutil.copy(image, MEDIA / image.name)
+                if "images" in post:
+                    plan.append({"carrousel": [image.name for image in images], "legende": post["legende"]})
+                else:
+                    plan.append({"fichier": images[0].name, "legende": post["legende"]})
         jours = visuels.semaine(jour) if jour.weekday() == 0 else []
         if jours:
             images = {f"semaine-{jour:%Y-%m-%d}-0.jpg": visuels.recap_couverture(jours)}
