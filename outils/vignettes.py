@@ -1,7 +1,8 @@
 """Vignettes d'aperçu des liens partagés (WhatsApp, Messages, Facebook…) : une par col, plus une pour le jeu et les listes.
 
 Format 1200 × 630 (og:image), en JPEG : la borne du col, le profil de son premier versant (celui affiché à l'ouverture de la fiche) et la marque.
-Écrites dans cols/<col>/apercu.jpg et apercu.jpg à la racine ; outils/pages.py les déclare dans les pages.
+Écrites dans apercus/<col>.jpg (adresse de la page du col) et apercus/jeu.jpg, hors de cols/ que outils/pages.py vide à chaque lancement ;
+outils/pages.py les déclare dans les pages.
 Dépendance : playwright (Chromium), comme les visuels Instagram. À relancer après un ajout de col ou un changement de versant :
 python3 outils/vignettes.py            toutes les vignettes
 python3 outils/vignettes.py tourmalet  seulement ces cols (adresse de leur page)
@@ -94,8 +95,9 @@ def rendre(pages):
 
 if __name__ == "__main__":
     choix = set(sys.argv[1:])
-    pages = {RACINE / "cols" / url(c) / "apercu.jpg": vignette_col(c) for c in COLS if not choix or url(c) in choix}
+    pages = {RACINE / "apercus" / f"{url(c)}.jpg": vignette_col(c) for c in COLS if not choix or url(c) in choix}
     if not choix:
-        pages[RACINE / "apercu.jpg"] = vignette_jeu()
+        pages[RACINE / "apercus/jeu.jpg"] = vignette_jeu()
+    (RACINE / "apercus").mkdir(exist_ok=True)
     rendre(pages)
     print(f"{len(pages)} vignettes écrites")

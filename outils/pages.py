@@ -9,6 +9,7 @@ import json
 import math
 import re
 import shutil
+import sys
 import unicodedata
 from datetime import date
 from html import escape
@@ -247,7 +248,7 @@ CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill=
 LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
 
 
-def page(path, title, desc, css, body, crumbs, script=None, image=("/apercu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
+def page(path, title, desc, css, body, crumbs, script=None, image=("/apercus/jeu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
     """Gabarit commun : en-tête « Jouer | Les cols », pied de page, fil d'Ariane en JSON-LD.
     image : vignette des liens partagés (outils/vignettes.py) et son texte de remplacement."""
     url = SITE + path
@@ -478,9 +479,11 @@ def col_page(c, cols, tours, depmap, today, P, X):
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
         desc = f"{c['resume']} {n} versants mesurés kilomètre par kilomètre, avec carte, profil et trace GPX."
+    if not (ROOT / "apercus" / f"{url(c)}.jpg").exists():
+        sys.exit(f"Vignette manquante pour {c['nom']} : lancer python3 outils/vignettes.py {url(c)}")
     v = vs[0]
     alt = f"{c['nom']}, {sp(c['altitude'])} m : profil de la montée depuis {v['depart']}, {fr(v['longueur'])} km à {fr(v['pente'])} %"
-    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js", (f"/cols/{url(c)}/apercu.jpg", alt))
+    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js", (f"/apercus/{url(c)}.jpg", alt))
 
 
 def dp(pts, tol):
