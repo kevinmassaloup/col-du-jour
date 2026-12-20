@@ -247,8 +247,9 @@ CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill=
 LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
 
 
-def page(path, title, desc, css, body, crumbs, script=None):
-    """Gabarit commun : en-tête « Jouer | Les cols », pied de page, fil d'Ariane en JSON-LD."""
+def page(path, title, desc, css, body, crumbs, script=None, image=("/apercu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
+    """Gabarit commun : en-tête « Jouer | Les cols », pied de page, fil d'Ariane en JSON-LD.
+    image : vignette des liens partagés (outils/vignettes.py) et son texte de remplacement."""
     url = SITE + path
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(crumbs)]}
@@ -267,6 +268,7 @@ def page(path, title, desc, css, body, crumbs, script=None):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Col du jour">
 <meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Le Col du jour">
+<meta property="og:image" content="{SITE}{image[0]}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e(image[1])}"><meta name="twitter:card" content="summary_large_image">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a54d19ba-81b2-4ab1-9a2e-e906a200ed41" data-domains="lecoldujour.fr" data-do-not-track="true" data-exclude-search="true"></script>{js}
 <link rel="preload" href="/fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -473,10 +475,12 @@ def col_page(c, cols, tours, depmap, today, P, X):
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
     body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France, anecdote et présentation : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
-    desc = f"{c['resume']} " + " ; ".join(f"depuis {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
+    desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
         desc = f"{c['resume']} {n} versants mesurés kilomètre par kilomètre, avec carte, profil et trace GPX."
-    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js")
+    v = vs[0]
+    alt = f"{c['nom']}, {sp(c['altitude'])} m : profil de la montée depuis {v['depart']}, {fr(v['longueur'])} km à {fr(v['pente'])} %"
+    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js", (f"/cols/{url(c)}/apercu.jpg", alt))
 
 
 def dp(pts, tol):
