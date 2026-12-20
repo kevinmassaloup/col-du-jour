@@ -233,6 +233,20 @@ tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.
 new ResizeObserver(() => { if (V) draw(V); }).observe(main);
 show(location.hash.slice(1));
 
+/* Partage de la fiche, sur le versant affiché : menu de partage du système sur mobile, copie du lien ailleurs */
+const share = $(".share"), shareLab = share.lastElementChild;
+if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage-col", {col: N}); history.replaceState(null, "", location.pathname + location.hash); }
+share.addEventListener("click", async () => {
+  const el = $(".v.on"), url = `https://lecoldujour.fr/cols/${main.dataset.id}/?partage` + (secs.length > 1 ? "#" + el.id : "");
+  const text = `${N} depuis ${el.dataset.s} : ${el.dataset.f}. Profil, pentes et trace GPX sur Le Col du jour.`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({title: N, text, url}); track("partage-col", {col: N}); } catch (e) { /* partage annulé */ }
+    return;
+  }
+  try { await navigator.clipboard.writeText(url); shareLab.textContent = "Lien copié !"; track("partage-col", {col: N}); } catch (e) { shareLab.textContent = "Copie impossible ici"; }
+  setTimeout(() => { shareLab.textContent = "Partager ce col"; }, 2200);
+});
+
 /* Passage annoncé au prochain Tour : affiché jusqu'au soir de l'étape */
 /* Bandeau « Hors saison » : mois de fermeture hivernale habituelle (Wikipédia), ex. 10,5 = d'octobre à mai */
 const hs = $(".hs", met);
