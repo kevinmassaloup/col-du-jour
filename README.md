@@ -6,7 +6,7 @@ Site statique sans dépendance ni étape de build, publié avec GitHub Pages sur
 
 - `index.html` (styles intégrés) et `app.js` : le jeu
 - `data/cols.json` : les cols et leurs versants (`massifPrecis` : nom court du massif, « Arves / Cerces » entre deux massifs, absent quand les sources ne donnent que le grand massif ; indice « Massif » du jeu, à défaut le secteur) ; `data/versants/` : tracé et carte de chaque versant ; un col avec `"jeu": false` a sa page mais reste hors du tirage du jeu
-- `cols/` : l'onglet « Les cols » (liste, pages massif et département, une page par col), en HTML écrit d'avance pour Google ; `cols/col.js` et `cols/liste.js` pour la carte, le profil, le GPX et les filtres
+- `cols/` : l'onglet « Les cols » (liste, pages massif et département, une page par col), en HTML écrit d'avance pour Google ; `cols/col.js` et `cols/liste.js` pour la carte, le profil, le GPX, le partage et les filtres
 - `outils/pratique.py` : relève l'eau, les toilettes, les parkings et les commerces près de chaque versant (Overture Maps, dépendance pyarrow) dans `data/pratique.json`
 - `data/textes.json` : texte de présentation de chaque col (rédigé à partir de Wikipédia, source en lien) et période de fermeture hivernale de la route quand Wikipédia la donne ; un col sans texte bloque la génération des pages
 - `outils/proximite.py` : vérifie qu'aucun texte de présentation ne reprend 12 mots de suite de son article Wikipédia ; à lancer après chaque nouveau texte
