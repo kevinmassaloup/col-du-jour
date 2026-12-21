@@ -1,7 +1,8 @@
 # Publication automatique sur Instagram (@lecoldujour), voir outils/instagram/publier.py
 # Réglages du dépôt : variable INSTAGRAM_ACTIF = oui pour les lancements programmés ;
 # secrets INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta, sans expiration) et INSTAGRAM_USER_ID.
-# Variable FACEBOOK_ACTIF = oui pour publier aussi sur la page Facebook (le jeton doit avoir le droit pages_manage_posts).
+# Variable FACEBOOK_ACTIF = oui pour publier aussi sur la page Facebook avec le secret FACEBOOK_TOKEN
+# (jeton de l'utilisateur système, droits pages_show_list, pages_read_engagement et pages_manage_posts).
 name: Instagram
 
 on:
@@ -76,5 +77,6 @@ jobs:
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
           MEDIA_URL: https://raw.githubusercontent.com/${{ github.repository }}/instagram-media
           FACEBOOK_ACTIF: ${{ vars.FACEBOOK_ACTIF }}
+          FACEBOOK_TOKEN: ${{ secrets.FACEBOOK_TOKEN }}
         run: python outils/instagram/publier.py publier
 
