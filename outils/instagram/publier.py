@@ -10,10 +10,13 @@
       Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
       sans expiration), INSTAGRAM_USER_ID (identifiant du compte Instagram),
       MEDIA_URL (adresse publique du dossier media/, l'API va y chercher les images).
+      Avec FACEBOOK_ACTIF=oui, publie aussi sur la page Facebook gérée par le même jeton : stories en image fixe,
+      posts et carrousels avec une légende adaptée (liens cliquables, sans mentions ni hashtags).
 """
 import datetime
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -28,8 +31,8 @@ API = "https://graph.facebook.com"
 VERSION = "v25.0"
 
 
-def appel(methode, chemin, **params):
-    params["access_token"] = os.environ["INSTAGRAM_TOKEN"]
+def appel(methode, chemin, jeton=None, **params):
+    params["access_token"] = jeton or os.environ["INSTAGRAM_TOKEN"]
     donnees = urllib.parse.urlencode(params)
     url = f"{API}/{chemin}"
     if methode == "GET":
@@ -41,7 +44,7 @@ def appel(methode, chemin, **params):
             return json.load(reponse)
     except urllib.error.HTTPError as erreur:
         # Le message de l'API dit ce qui ne va pas (jeton expiré, image refusée…) ; le jeton n'y figure pas
-        raise RuntimeError(f"Instagram a refusé {chemin} : {erreur.read().decode()}") from None
+        raise RuntimeError(f"Meta a refusé {chemin} : {erreur.read().decode()}") from None
 
 
 def preparer(moment, jour):
@@ -160,6 +163,51 @@ def publier():
         print(f"Publié : {fichier}")
 
 
+def date_meta(valeur):
+    """Date locale d'un horodatage de l'API : secondes Unix (stories de page) ou texte ISO (posts)."""
+    if str(valeur).isdigit():
+        return datetime.datetime.fromtimestamp(int(valeur)).date()
+    return datetime.datetime.strptime(valeur, "%Y-%m-%dT%H:%M:%S%z").astimezone().date()
+
+
+def legende_facebook(texte):
+    """Sur Facebook, les liens sont cliquables mais les @ d'Instagram ne mènent nulle part : on garde le texte et le lien."""
+    texte = texte.replace(" (lien en bio)", "")
+    texte = re.sub(r" ?@[\w.]+", "", texte)
+    texte = re.sub(r"(?<![/.\w])lecoldujour\.fr", "https://lecoldujour.fr", texte)
+    return "\n".join(ligne for ligne in texte.split("\n") if not ligne.startswith("#")).strip()
+
+
+def facebook(plan):
+    """Publie le même plan sur la page Facebook. Le jeton de la page se déduit du jeton du robot (droit pages_manage_posts)."""
+    pages = appel("GET", f"{VERSION}/me/accounts", fields="id,access_token").get("data", [])
+    if not pages:
+        raise RuntimeError("Aucune page Facebook accessible avec ce jeton (droit pages_manage_posts ?)")
+    page, jeton = pages[0]["id"], pages[0]["access_token"]
+    stories = plan[0].get("story", False)
+    try:
+        chemin = f"{VERSION}/{page}/{'stories' if stories else 'published_posts'}"
+        champ = "creation_time" if stories else "created_time"
+        publies = appel("GET", chemin, jeton, fields=champ, limit=10).get("data", [])
+    except RuntimeError as erreur:
+        # Sans vérification, un lancement de secours publierait en double : on s'abstient
+        raise RuntimeError(f"Facebook : vérification impossible, rien publié ({erreur})") from None
+    deja = sum(date_meta(m[champ]) == datetime.date.today() for m in publies)
+    url = os.environ["MEDIA_URL"].rstrip("/")
+    for element in plan[deja:]:
+        if element.get("story"):
+            # Les stories de page n'acceptent simplement que des images : on prend l'image fixe
+            photo = appel("POST", f"{VERSION}/{page}/photos", jeton, url=f"{url}/{element['secours']}", published="false")["id"]
+            appel("POST", f"{VERSION}/{page}/photo_stories", jeton, photo_id=photo)
+            print(f"Facebook, story publiée : {element['secours']}")
+            continue
+        images = element.get("carrousel", [element.get("fichier")])
+        photos = [appel("POST", f"{VERSION}/{page}/photos", jeton, url=f"{url}/{image}", published="false")["id"] for image in images]
+        jointes = {f"attached_media[{i}]": json.dumps({"media_fbid": photo}) for i, photo in enumerate(photos)}
+        appel("POST", f"{VERSION}/{page}/feed", jeton, message=legende_facebook(element["legende"]), **jointes)
+        print(f"Facebook, post publié : {len(photos)} image(s)")
+
+
 if __name__ == "__main__":
     commande = sys.argv[1] if len(sys.argv) > 1 else ""
     if commande == "preparer" and len(sys.argv) in (3, 4) and sys.argv[2] in ("matin", "midi"):
@@ -170,5 +218,11 @@ if __name__ == "__main__":
             publier()
         except RuntimeError as erreur:
             sys.exit(str(erreur))
+        if os.environ.get("FACEBOOK_ACTIF") == "oui":
+            # Après Instagram : un souci côté Facebook ne prive pas Instagram de sa publication
+            try:
+                facebook(json.loads((MEDIA / "plan.json").read_text()))
+            except RuntimeError as erreur:
+                sys.exit(str(erreur))
     else:
         sys.exit(__doc__)
