@@ -3,7 +3,7 @@ et carrousel « Les cols de la semaine » publié le lundi.
 
 Les stories fixes servent de secours si Instagram refuse les stories vidéo (videos.py), qui reprennent ces gabarits.
 
-Tout vient des données du site (data/cols.json, data/calendrier.json) et des polices de fonts/.
+Tout vient des données du site (data/cols.json, data/calendrier.json, data/textes.json) et des polices de fonts/.
 Le rendu en JPEG (seul format d'image accepté par l'API Instagram) passe par Chromium (paquet playwright).
 """
 import datetime
@@ -18,6 +18,7 @@ from pages import url as adresse  # noqa: E402  (même adresse de page col que l
 
 COLS = json.loads((RACINE / "data/cols.json").read_text())["cols"]
 CAL = json.loads((RACINE / "data/calendrier.json").read_text())
+TEXTES = json.loads((RACINE / "data/textes.json").read_text())
 VERSANTS = {v["id"]: (c, v) for c in COLS for v in c["versants"]}
 DEBUT = datetime.date.fromisoformat(CAL["debut"])
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
@@ -165,12 +166,19 @@ def recap_couverture(jours):
 <div class="appel" style="margin-top:40px"><div class="big" style="font-size:50px">Tu en as trouvé combien ?</div></div></div>''')
 
 
+def accroche(c):
+    """Accroche du col : le titre de sa page sans le nom (« Le Galibier, le toit des Alpes du Tour » → « Le toit des Alpes du Tour »)."""
+    titre = TEXTES[c["id"]]["titre"].split(", ", 1)[-1]
+    return titre[0].upper() + titre[1:]
+
+
 def recap_col(jour):
     """Une image du carrousel par col de la semaine, avec l'adresse de sa page."""
     c, v = col_du_jour(jour)
     nom = html.escape(c["nom"])
     taille = 110 if len(nom) <= 18 else 88 if len(nom) <= 24 else 70
     lien = f"lecoldujour.fr/cols/{adresse(c)}"
+    texte = accroche(c)
     chiffres = "".join(
         f'<div><div class="big" style="font-size:72px">{a}</div><div style="font:600 26px Barlow;color:#5a6874;margin-top:4px">{b}</div></div>'
         for a, b in [(f'{virgule(v["longueur"])} km', "longueur"), (f'{virgule(v["pente"])} %', "moyenne"), (f'{milliers(v["denivele"])} m', "D+"),
@@ -178,10 +186,11 @@ def recap_col(jour):
     return _post(f'''<div class="ciel">{MONTAGNES}
 <div style="display:inline-block;padding:10px 22px;background:#13202c;color:#ffd100;border-radius:14px;font:700 30px Barlow;letter-spacing:.06em;text-transform:uppercase">{date_fr(jour)} · col n°{numero(jour)}</div>
 <div class="big" style="font-size:{taille}px;margin-top:30px">{nom}</div>
+<div class="big" style="font-size:{44 if len(texte) <= 36 else 36}px;margin-top:6px">« {html.escape(texte)} »</div>
 <div style="font:600 36px Barlow;color:#3d5568;margin-top:14px">{milliers(c["altitude"])} m · depuis {html.escape(v["depart"])} · {html.escape(c["departement"])}</div>
 <div class="carte" style="margin-top:40px;padding:44px 46px 36px">
 <div style="display:flex;justify-content:space-between">{chiffres}</div>
-<div style="margin-top:36px">{profil(v, 860, 400)}</div></div>
+<div style="margin-top:36px">{profil(v, 860, 360)}</div></div>
 <div class="appel" style="margin-top:44px;text-align:center"><div style="font:700 26px Barlow;letter-spacing:.06em;text-transform:uppercase">Sa fiche</div>
 <div class="big" style="font-size:{48 if len(lien) <= 36 else 40}px;margin-top:4px">{lien}</div></div></div>''')
 
