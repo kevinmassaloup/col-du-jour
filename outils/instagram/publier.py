@@ -10,7 +10,7 @@
       Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
       sans expiration), INSTAGRAM_USER_ID (identifiant du compte Instagram),
       MEDIA_URL (adresse publique du dossier media/, l'API va y chercher les images).
-      Avec FACEBOOK_ACTIF=oui, publie aussi sur la page Facebook gérée par le même jeton : stories en image fixe,
+      Avec FACEBOOK_ACTIF=oui, publie aussi sur la page Facebook gérée par FACEBOOK_TOKEN : stories en image fixe,
       posts et carrousels avec une légende adaptée (liens cliquables, sans mentions ni hashtags).
 """
 import datetime
@@ -179,8 +179,8 @@ def legende_facebook(texte):
 
 
 def facebook(plan):
-    """Publie le même plan sur la page Facebook. Le jeton de la page se déduit du jeton du robot (droit pages_manage_posts)."""
-    pages = appel("GET", f"{VERSION}/me/accounts", fields="id,access_token").get("data", [])
+    """Publie le même plan sur la page Facebook. Le jeton de la page se déduit de FACEBOOK_TOKEN (droit pages_manage_posts)."""
+    pages = appel("GET", f"{VERSION}/me/accounts", os.environ["FACEBOOK_TOKEN"], fields="id,access_token").get("data", [])
     if not pages:
         raise RuntimeError("Aucune page Facebook accessible avec ce jeton (droit pages_manage_posts ?)")
     page, jeton = pages[0]["id"], pages[0]["access_token"]
