@@ -454,8 +454,6 @@ function start(C, cal) {
   };
 
   const SHL = () => D.df ? "Répondre avec mon score" : "Partager mon score";
-  /* Résumé partagé, une case par essai : ok = col trouvé, near = à moins de 100 km, vide = plus loin */
-  const trail = () => D.g.map(g => g === T.ci ? "ok" : cmp(guess(g))[4].k ? "near" : "");
   const end = () => {
     $("end").style.display = "block";
     const n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD;
@@ -594,7 +592,7 @@ function start(C, cal) {
      Le lien porte le score (defi/<jour>/?o2) : l'ami qui l'ouvre est défié. Sa réponse mène à la fiche du col (defi/<jour>/?fiche),
      par une adresse et un aperçu qui ne donnent pas la réponse à ceux de la conversation qui n'ont pas encore joué. */
   $("share").addEventListener("click", async () => {
-    const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = trail().map(k => em[k]).join("");
+    const n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = D.g.map(g => g === T.ci ? "✅" : "❌").join("");
     const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qa != null ? " · avec oreillette" : "");
     const txt = `${D.df ? duelAmi(D.df).s + "\n" : ""}${verdict} ${D.win ? "🚴" : "🚐"}\nLe Col du jour n°${N} · Mode ${LVN[L]}\n${row}\n` +
       (D.df ? "Déjà joué ? Découvre les infos et anecdotes de ce col : " : `Tu fais ${D.win && n === 1 ? "aussi bien" : "mieux"} ? `) +
