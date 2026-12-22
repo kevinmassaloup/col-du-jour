@@ -319,7 +319,7 @@ def kms_html(c, v):
 DROP = "M12 2C9 7 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-3-7-6-12z"
 
 
-def prat_html(c, v, P, start, route):
+def prat_html(c, v, P, start, route, sommet):
     """Infos pratiques du versant : relevé de outils/pratique.py (eau, toilettes, parkings, commerces près de la route)."""
     p, L = P[v["id"]], v["longueur"]
     rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
@@ -330,6 +330,8 @@ def prat_html(c, v, P, start, route):
     if p["velo"]:
         nom, km = p["velo"]
         rows.append(("Vélociste", f"{e(nom)}, {f'à {fr(km)} km' if km >= .5 else 'au départ'}"))
+    if sommet:
+        rows.append(("Au sommet", e(", ".join(sommet["noms"]) or "Plusieurs restaurants et bars sur place")))
     if route:
         rows.append(("Info route", e(route["texte"])))
     rows.append(("Carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
@@ -380,7 +382,7 @@ def prat_html(c, v, P, start, route):
         h += "</ul>"
     else:
         h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
-    return h + f'<p class="src">Relevé le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, vélociste à vol d\'oiseau du départ. Non vérifié sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+    return h + f'<p class="src">Relevé le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, vélociste à vol d\'oiseau du départ{sommet and ", restaurants à moins de 500 m du sommet" or ""}. Non vérifié sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
 
 
 def tour_html(t, y):
@@ -419,21 +421,22 @@ def tour_html(t, y):
     return h + "</section>"
 
 
-def sources_html(c, t, x, consulte, route):
+def sources_html(c, t, x, consulte, route, sommet):
     """Sources de toute la fiche, réunies en bas de page ; seuls la carte et la météo gardent leur crédit sur place, exigé par leur licence."""
     t = t or {}
     passages = (t.get("femmes") or {}).get("passages")
     liens = [("présentation", x["source"]), ("anecdote", c["source"]), ("Tour de France", t.get("source")), ("Tour Femmes", passages and passages[-1][3])]
     wiki = ", ".join(f'<a href="{e(u)}">{nom}</a>' for nom, u in liens if u)
+    ausommet = f', restaurant au sommet d\'après <a href="{e(sommet["source"])}">cette page</a>' if sommet and "source" in sommet else ""
     return (f'<section class="sources"><details><summary><span>Sources<small>© OpenStreetMap, IGN, Wikipédia, refuges.info, Overture Maps</small></span>{CHEV}</summary><ul class="src">'
             f'<li><b>Textes et Tour de France</b> : rédigés par Le Col du jour d\'après Wikipédia (CC BY-SA), consulté en {consulte} : {wiki}{", ouverture de la route" if route else ""}, altitude du col.</li>'
             '<li><b>Profils</b> : calculés par Le Col du jour, routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes RGE ALTI de l\'IGN (Licence Ouverte 2.0). Difficulté : indice FIETS de chaque versant.</li>'
             '<li><b>Eau, toilettes, parkings</b> : © contributeurs OpenStreetMap (ODbL), eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0).</li>'
-            '<li><b>Commerces et vélocistes</b> : Overture Maps.</li></ul></details>'
+            f'<li><b>Commerces et vélocistes</b> : Overture Maps{ausommet}.</li></ul></details>'
             f'<p class="src">Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></section>')
 
 
-def col_page(c, cols, tours, depmap, today, P, X):
+def col_page(c, cols, tours, depmap, today, P, X, H):
     mid, vs = slug(c["massif"]), c["versants"]
     d0 = deps(c)[0]
     crumbs = [("Les cols", "/cols/"), (c["massif"], f"/cols/{mid}/")]
@@ -481,7 +484,7 @@ def col_page(c, cols, tours, depmap, today, P, X):
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
-{prat_html(c, v, P, a0, route)}
+{prat_html(c, v, P, a0, route, H.get(c["id"]))}
 </article>""")
     pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
     body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
@@ -501,7 +504,7 @@ def col_page(c, cols, tours, depmap, today, P, X):
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
-    body.append(sources_html(c, t, x, X["_"]["consulte"], route) + "</main>")
+    body.append(sources_html(c, t, x, X["_"]["consulte"], route, H.get(c["id"])) + "</main>")
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
@@ -616,6 +619,7 @@ def main():
     data = json.loads((ROOT / "data/cols.json").read_text())
     cols, today = data["cols"], date.today().isoformat()
     P = json.loads((ROOT / "data/pratique.json").read_text())
+    H = json.loads((ROOT / "data/sommets.json").read_text())
     X = json.loads((ROOT / "data/textes.json").read_text())
     FR = json.loads((ROOT / "data/france.json").read_text())
     assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
@@ -657,7 +661,7 @@ def main():
                                                              f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
                                                              [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, FR, massif=m, dep=d)
     for c in cols:
-        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X)
+        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X, H)
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
