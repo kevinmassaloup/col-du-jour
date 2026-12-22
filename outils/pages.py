@@ -27,7 +27,7 @@ MASSIFS = list(DE)
 DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Hautes-Pyrénées": "des ", "Haute-Garonne": "de la ", "Ariège": "de l'", "Isère": "de l'",
        "Alpes-de-Haute-Provence": "des ", "Pyrénées-Atlantiques": "des ", "Ain": "de l'", "Puy-de-Dôme": "du ", "Cantal": "du ", "Aude": "de l'",
        "Gard": "du ", "Lozère": "de la ", "Allier": "de l'", "Vosges": "des ", "Haut-Rhin": "du ", "Corrèze": "de la ", "Pyrénées-Orientales": "des ", "Haute-Corse": "de la ", "Corse-du-Sud": "de la ",
-       "Alpes-Maritimes": "des "}
+       "Alpes-Maritimes": "des ", "Vaucluse": "du "}
 LVL = ["Accessible", "Costaud", "Très dur"]
 MIN_DEP = 3  # une page département à partir de 3 cols dans le massif
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -35,7 +35,7 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 
 def slug(s):
-    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFD", s.replace("Œ", "Oe").replace("œ", "oe")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
@@ -50,7 +50,7 @@ def taille(nom):
 
 
 def norm(s):
-    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    return unicodedata.normalize("NFD", s.replace("Œ", "Oe").replace("œ", "oe")).encode("ascii", "ignore").decode().lower()
 
 
 def fr(v, n=1):
