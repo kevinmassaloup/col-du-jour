@@ -288,7 +288,7 @@ function start(C, cal) {
     for (let k = 1; k <= N; k++) {
       const d = S.days[k];
       if (!d?.done) { if (k < N) run = mj = 0; continue; }
-      const hc = (d.lv || "hc") === "hc", n = d.g.length, solo = hc && d.qa == null;
+      const hc = (d.lv || "hc") === "hc", n = d.g.length, solo = hc && !d.qo;
       if (++run >= 3) set("j3", k);
       if (run >= 7) set("j7", k);
       if (run >= 21) set("j21", k);
@@ -432,7 +432,7 @@ function start(C, cal) {
     const up = fresh && !D.done && hints.find(h => h[2] === miss);
     const rav = $("rav");
     rav.textContent = up ? up[3] : "";
-    rav.classList.remove("in"); if (up) { void rav.offsetWidth; rav.classList.add("in"); }
+    rav.classList.remove("in"); if (up) { void rav.offsetWidth; rav.classList.add("in"); rav.closest(".clues").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "nearest"}); }
     fresh = false;
     $("pips").innerHTML = Array.from({length: max}, (_, k) => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
     const rest = max - miss;
@@ -451,7 +451,7 @@ function start(C, cal) {
     /* Interrupteur : débrancher reste possible tant qu'aucun col proposé n'a été choisi */
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
-    $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : "Choisis parmi 4 cols";
+    $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : D.qo && !on ? "Noms déjà vus : partie avec oreillette" : "Choisis parmi 4 cols";
     if (on || o) $("qT").textContent = `L'oreillette te souffle ${o ? "six" : "quatre"} noms.`;
     if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
@@ -464,7 +464,7 @@ function start(C, cal) {
     $("end").style.display = "block";
     const n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD;
     $("verdict").textContent = D.win ? V[n - 1][0] : LOSE[0];
-    $("vsub").textContent = (D.win ? V[n - 1][1] : LOSE[1](MAX())) + (L === "hc" && D.qa != null ? " Avec l'oreillette." : "");
+    $("vsub").textContent = (D.win ? V[n - 1][1] : LOSE[1](MAX())) + (L === "hc" && D.qo ? " Avec l'oreillette." : "");
     $("eLvl").textContent = "Mode " + LVN[L]; $("eLvl").classList.toggle("hc", L === "hc");
     $("duelA").hidden = !D.df;
     if (D.df) { const d = duelAmi(D.df); $("duelT").textContent = d.t; $("duelP").textContent = d.p; }
@@ -570,7 +570,7 @@ function start(C, cal) {
     if (!IX.has(g)) track("col-hors-jeu", {nom: g});
     if (fin) {
       /* Le col se lit à la date (un par jour) ; indices et cols hors jeu se déduisent des essais et de « col-hors-jeu ». appli : partie jouée depuis l'appli installée */
-      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, mode: D.lv, ...D.lv === "hc" && D.qa != null && {secours: true}, ...D.df && {defi: true}, partie: S.played, ...APPLI && {appli: true}});
+      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, mode: D.lv, ...D.lv === "hc" && D.qo && {secours: true}, ...D.df && {defi: true}, partie: S.played, ...APPLI && {appli: true}});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -582,7 +582,7 @@ function start(C, cal) {
 
   /* Oreillette : le col du jour et 3 leurres non tentés, pris d'abord dans son massif, puis dans un massif voisin, puis ailleurs.
      Tirage fait une fois par partie (D.qo) : le même au rechargement, et rebrancher ne révèle pas d'autres leurres.
-     D.qa : nombre d'essais au branchement, absent quand l'oreillette est débranchée. */
+     D.qa : nombre d'essais au branchement, absent quand l'oreillette est débranchée. Une fois les noms vus, la partie compte avec l'oreillette. */
   const plug = () => {
     const near = c => c.m === T.m ? 0 : alpes(c.m) && alpes(T.m) ? 1 : 2;
     const pool = C.filter(c => c.ci !== T.ci && !D.g.includes(c.ci)).map(c => [near(c), Math.random(), c.ci]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -603,7 +603,7 @@ function start(C, cal) {
      Le lien porte le score (defi/<jour>/?o2) : l'ami qui l'ouvre est défié. Sa réponse mène à la fiche du col, dont l'aperçu montre le nom. */
   $("share").addEventListener("click", async () => {
     const n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = D.g.map(g => g === T.ci ? "✅" : "❌").join("");
-    const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qa != null ? " · avec oreillette" : "");
+    const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qo ? " · avec oreillette" : "");
     const txt = `${D.df ? duelAmi(D.df).s + "\n" : ""}${verdict} ${D.win ? "🚴" : "🚐"}\nLe Col du jour n°${N} · Mode ${LVN[L]}\n${row}\n` +
       (D.df ? `Découvre les infos et anecdotes de ce col : https://lecoldujour.fr${colUrl(T.n)}?partage#${T.id.slice(T.ci.length + 1)}`
         : `Tu fais ${D.win && n === 1 ? "aussi bien" : "mieux"} ? https://lecoldujour.fr/defi/${N}/?${L === "o" ? "o" : "h"}${D.win ? n : 0}`);
