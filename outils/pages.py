@@ -103,7 +103,7 @@ CSS = """@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(/fonts/barlow-condensed-800-italic.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1822);--ink:light-dark(#13202c,#eef3f7);--soft:light-dark(#53616d,#9fb0bf);--line:light-dark(#e2e8ee,#24384a);--panel:light-dark(#f4f7fa,#142332);--card:light-dark(#fff,#172838);--sky1:light-dark(#7cc4ec,#0a1420);--sky2:light-dark(#dff2fb,#1c3348);--m1:light-dark(#b5d3e6,#2f4c68);--m2:light-dark(#7fa8c4,#243d56);--m3:light-dark(#3d6f93,#182d42);--sign:#ffd100;--signink:#1a1a12;--g10:light-dark(#222,#6b0f0a);--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--deep:light-dark(#0f2b45,#eef3f7);--shadow:0 1px 0 light-dark(#dfe6ec,#0a121a),0 8px 24px -12px light-dark(rgba(19,32,44,.25),rgba(0,0,0,.6))}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1822);--ink:light-dark(#13202c,#eef3f7);--soft:light-dark(#53616d,#9fb0bf);--wc:light-dark(#7a4fb5,#b794f0);--line:light-dark(#e2e8ee,#24384a);--panel:light-dark(#f4f7fa,#142332);--card:light-dark(#fff,#172838);--sky1:light-dark(#7cc4ec,#0a1420);--sky2:light-dark(#dff2fb,#1c3348);--m1:light-dark(#b5d3e6,#2f4c68);--m2:light-dark(#7fa8c4,#243d56);--m3:light-dark(#3d6f93,#182d42);--sign:#ffd100;--signink:#1a1a12;--g10:light-dark(#222,#6b0f0a);--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--deep:light-dark(#0f2b45,#eef3f7);--shadow:0 1px 0 light-dark(#dfe6ec,#0a121a),0 8px 24px -12px light-dark(rgba(19,32,44,.25),rgba(0,0,0,.6))}
 :root[data-cdj=light]{color-scheme:light}:root[data-cdj=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -183,18 +183,19 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .box .src{margin-top:8px}
 .main{display:grid;gap:18px}
 .prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
-.prat dl{margin:0}.prat dl div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
-.prat dt{color:var(--soft)}.prat dd{margin:0;font-weight:700;text-align:right}
+.prat dl{margin:0;font-size:15px}.prat dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.prat dl div:first-child{border-top:0}
+.prat dt{color:var(--soft)}.prat dd{margin:0}
 .fh{margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fh span{font-size:13px;color:var(--soft)}
 .frise{position:relative;height:62px;margin:0 12px}.fb{position:absolute;inset:22px 0 auto;height:6px;border-radius:3px;overflow:hidden;display:flex}
 .frise ol{list-style:none;margin:0;padding:0}.frise li{position:absolute;top:0;transform:translateX(-50%);text-align:center}
-.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;font-weight:700;white-space:nowrap;margin-top:10px}
+.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;white-space:nowrap;margin-top:10px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .leg2{margin:0;display:flex;gap:14px;font-size:12px;color:var(--soft)}.leg2 span{display:flex;align-items:center;gap:4px}
 .last{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px}
-.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rav li:first-child{border-top:0}
+.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rav li:first-child{border-top:0}.rav small{display:block;margin-top:2px;font-size:13px;color:var(--soft)}
 .hs{margin:0;padding:10px 12px;border-radius:12px;background:var(--sign);color:var(--signink);font-size:14px}
 .txt{display:grid;gap:10px;max-width:760px}.txt h2{font-size:28px}.txt p{margin:0}
+.sources summary{padding:14px 0}.sources summary small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--soft)}.sources ul{list-style:none;margin:0;padding:0 0 14px;display:grid;gap:8px}
 .met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
 .mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -323,12 +324,15 @@ def prat_html(c, v, P, start, route):
     p, L = P[v["id"]], v["longueur"]
     rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
     if p["parking"]["noms"]:
-        rows.append(("Se garer au départ", e(", ".join(p["parking"]["noms"]))))
+        rows.append(("Se garer", e(", ".join(nom + (f" ({prix})" if prix else "") for nom, prix in p["parking"]["noms"]))))
     elif p["parking"]["n"]:
-        rows.append(("Se garer au départ", "Parking à moins de 1 km"))
+        rows.append(("Se garer", f"Parking {'gratuit ' if p['parking']['gratuit'] else ''}à moins de 1 km"))
+    if p["velo"]:
+        nom, km = p["velo"]
+        rows.append(("Vélociste", f"{e(nom)}, {f'à {fr(km)} km' if km >= .5 else 'au départ'}"))
     if route:
-        rows.append(("Ouverture de la route", e(route["texte"])))
-    rows.append(("Sur la carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
+        rows.append(("Info route", e(route["texte"])))
+    rows.append(("Carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
     h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
     # Repères eau et toilettes, fusionnés à moins de 300 m
     marks = []
@@ -350,11 +354,11 @@ def prat_html(c, v, P, start, route):
             if lab:
                 last = x
             icon = (f'<path d="{DROP}" fill="#2f8fd8" stroke="var(--card)" stroke-width="2"/>' if "eau" in kinds else "") + (
-                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="#53616d" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
+                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="var(--wc)" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
             what = " et ".join(x for x in ("point d'eau" if "eau" in kinds else "", "toilettes" if "wc" in kinds else "") if x)
             out.append(f'<li style="left:{x:.1f}%"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">{icon}</svg><span{"" if lab else " class=sr"}>{"Départ" if km < .3 else "km " + fr(km)}</span><span class="sr"> : {what}, {sp(z)} m</span></li>')
         h += f'<div class="frise"><span class="fb" aria-hidden="true">{bar}</span><ol>{"".join(out)}</ol></div>'
-        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="#53616d"/></svg>toilettes</span></p>'
+        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="var(--wc)"/></svg>toilettes</span></p>'
     eau = p["eau"]
     if not eau:
         note = "Aucun point d'eau potable connu sur la montée : remplis tes bidons avant de partir."
@@ -367,10 +371,16 @@ def prat_html(c, v, P, start, route):
         h += f'<p class="last">À vérifier sur place, eau peut-être non potable ou coupée : {", ".join(f"{e(nom)} (km {fr(km)})" for km, nom in p["eauDouteuse"])}.</p>'
     h += '<p class="fh"><b>Ravito sur la route</b></p>'
     if p["ravito"]:
-        h += '<ul class="rav">' + "".join(f'<li><b class="big">km {km}</b><span><b>{e(lieu)}</b> · {", ".join(t)}</span></li>' if lieu else f'<li><b class="big">km {km}</b><span>{"<b>Au sommet</b> · " if km >= L - 1.5 else ""}{", ".join(t)}</span></li>' for km, lieu, t in p["ravito"]) + "</ul>"
+        h += '<ul class="rav">'
+        for km, lieu, types, noms in p["ravito"]:
+            titre = f"<b>{e(lieu)}</b>" if lieu else "<b>Au sommet</b>" if km >= L - 1.5 else ""
+            reste = ", ".join("café, bar" if t == "café" else t for t in types if t not in noms)
+            detail = "".join(f"<small>{'Boulangerie' if k == 'boulangerie' else 'Café, bar'} : {e(', '.join(n))}</small>" for k, n in noms.items())
+            h += f'<li><b class="big">km {km}</b><span>{" · ".join(x for x in (titre, reste) if x)}{detail}</span></li>'
+        h += "</ul>"
     else:
         h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
-    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0) ; commerces : Overture Maps{" ; ouverture de la route : Wikipédia" if route else ""}. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+    return h + f'<p class="src">Relevé le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, vélociste à vol d\'oiseau du départ. Non vérifié sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
 
 
 def tour_html(t, y):
@@ -398,8 +408,6 @@ def tour_html(t, y):
         rows = [r for r in rows if r[1]]
         if rows:
             h += "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
-        if t.get("source"):
-            h += f'<p class="src"><a href="{e(t["source"])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
     f = t.get("femmes")
     if f:
         ps = f.get("passages") or []
@@ -408,8 +416,21 @@ def tour_html(t, y):
             h += "<dl>" + "".join(f'<div><dt>{"Victoire au sommet" if p[2] else "En tête au sommet"} en {p[0]}</dt><dd>{e(p[1])}</dd></div>' for p in ps) + "</dl>"
             if f.get("anecdote"):
                 h += f'<p class="anec">{e(f["anecdote"])}</p>'
-            h += f'<p class="src"><a href="{e(ps[-1][3])}">Source : Wikipédia</a>, relevé en décembre 2026</p>'
     return h + "</section>"
+
+
+def sources_html(c, t, x, consulte, route):
+    """Sources de toute la fiche, réunies en bas de page ; seuls la carte et la météo gardent leur crédit sur place, exigé par leur licence."""
+    t = t or {}
+    passages = (t.get("femmes") or {}).get("passages")
+    liens = [("présentation", x["source"]), ("anecdote", c["source"]), ("Tour de France", t.get("source")), ("Tour Femmes", passages and passages[-1][3])]
+    wiki = ", ".join(f'<a href="{e(u)}">{nom}</a>' for nom, u in liens if u)
+    return (f'<section class="sources"><details><summary><span>Sources<small>© OpenStreetMap, IGN, Wikipédia, refuges.info, Overture Maps</small></span>{CHEV}</summary><ul class="src">'
+            f'<li><b>Textes et Tour de France</b> : rédigés par Le Col du jour d\'après Wikipédia (CC BY-SA), consulté en {consulte} : {wiki}{", ouverture de la route" if route else ""}, altitude du col.</li>'
+            '<li><b>Profils</b> : calculés par Le Col du jour, routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes RGE ALTI de l\'IGN (Licence Ouverte 2.0). Difficulté : indice FIETS de chaque versant.</li>'
+            '<li><b>Eau, toilettes, parkings</b> : © contributeurs OpenStreetMap (ODbL), eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0).</li>'
+            '<li><b>Commerces et vélocistes</b> : Overture Maps.</li></ul></details>'
+            f'<p class="src">Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></section>')
 
 
 def col_page(c, cols, tours, depmap, today, P, X):
@@ -470,18 +491,17 @@ def col_page(c, cols, tours, depmap, today, P, X):
 <p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
 </section>""")
     body.append('</div><div class="side">' + tour_html(t, today))
-    body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p><p class="src"><a href="{e(c["source"])}">Source : Wikipédia</a></p></section></div></div>')
+    body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p></section></div></div>')
     if n > 1:
         body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
                     + "".join(f'<tr><th scope="row"><a href="#{vid(v)}">{e(v["depart"])}</a></th><td>{fr(v["longueur"])} km</td><td>{fr(v["pente"])} %</td><td>{sp(v["denivele"])} m</td><td>{LVL[lvl(c, v)]}</td></tr>' for v in vs) + "</tbody></table></div></section>")
-    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"])
-                + f'<p class="src"><a href="{e(x["source"])}">Source : Wikipédia</a>, consulté en {X["_"]["consulte"]}. Texte rédigé par Le Col du jour.</p></section>')
+    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"]) + "</section>")
     near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
-    body.append(f'<p class="src">Profils calculés par Le Col du jour à partir des routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) et des altitudes du RGE ALTI de l\'IGN (Licence Ouverte 2.0). Altitude du col, Tour de France, anecdote et présentation : Wikipédia (CC BY-SA). Difficulté : indice FIETS de chaque versant. Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></main>')
+    body.append(sources_html(c, t, x, X["_"]["consulte"], route) + "</main>")
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
