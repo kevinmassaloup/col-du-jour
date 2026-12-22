@@ -150,6 +150,23 @@ function start(C, cal) {
   const VERD = [["Maillot jaune !", "Du premier coup. Le peloton n'a rien vu venir."], ["Maillot à pois !", "Deux essais. Le roi de la montagne, c'est toi."], ["Grimpeur !", "Trois essais, la pédale est souple."], ["Baroudeur !", "Quatre essais, à l'attaque jusqu'au bout."], ["Rouleur", "Cinq essais, au train, sans jamais lâcher."], ["Gruppetto", "Sixième essai, sous la flamme rouge. Dans les délais, c'est l'essentiel."]];
   const VERDO = [VERD[0], VERD[1], ["Gruppetto", "Troisième essai, sous la flamme rouge. Dans les délais, c'est l'essentiel."]];
   const LOSE = ["Voiture-balai", m => `${m === 3 ? "Trois" : "Six"} essais et toujours pas de sommet. Monte, on te dépose au col :`];
+  /* Badges (12) : i icône (tracés SVG 24 × 24, ou nombre), f famille (p premières fois, s séries, h Hors catégorie, m mystère),
+     how comment le décrocher, t et s titre et phrase de la vignette partagée (apercus/badges/<id>.jpg).
+     Tableau écrit en JSON strict, relu par outils/badges.py qui dessine les vignettes : guillemets doubles, pas de virgule finale. */
+  const BDG = [
+    {"id": "mj", "n": "Maillot jaune", "i": "<path d='M8 3 4 5.5 2.5 10l3 1.2V21h13v-9.8l3-1.2L20 5.5 16 3c-.6 1.6-2.2 2.6-4 2.6S8.6 4.6 8 3Z' fill='currentColor' stroke='none'/>", "f": "p", "how": "Trouver un col du premier coup.", "t": "J'ai pris le maillot jaune", "s": "Un col trouvé du premier coup."},
+    {"id": "grup", "n": "Gruppetto", "i": "<circle cx='12' cy='13' r='8'/><path d='M12 9v4l2.5 2M10 2h4M12 2v3'/>", "f": "p", "how": "Trouver un col au tout dernier essai. Dans les délais !", "t": "Rentré dans les délais", "s": "Un col trouvé au tout dernier essai. Ça compte !"},
+    {"id": "balai", "n": "Voiture-balai", "i": "<path d='M2 17V9a1 1 0 0 1 1-1h11v9M14 11h4l3 3.5V17h-2M2 17h1.2M8.8 17h6.4'/><circle cx='6' cy='17.5' r='2'/><circle cx='17' cy='17.5' r='2'/><path d='M4 5.5h9M11 5.5l2-2.5M4 4v3'/>", "f": "p", "how": "Rater un col. Ça arrive aux meilleurs.", "t": "Une place dans la voiture-balai", "s": "Un col raté. Ça arrive aux meilleurs."},
+    {"id": "radio", "n": "Radio Tour", "i": "<path d='M12 12v9M8 21h8'/><circle cx='12' cy='10' r='2'/><path d='M8.5 6.5a5 5 0 0 0 0 7M15.5 6.5a5 5 0 0 1 0 7M5.6 3.6a9 9 0 0 0 0 12.8M18.4 3.6a9 9 0 0 1 0 12.8'/>", "f": "p", "how": "Partager son score depuis le jeu.", "t": "En direct de Radio Tour", "s": "Un premier score partagé."},
+    {"id": "musette", "n": "Dans la musette", "i": "<path d='M5 9h14l-1.5 11h-11z'/><path d='M8 9c0-6 8-6 8 0'/><path d='M12 12v5M9.8 14.8 12 17l2.2-2.2'/>", "f": "p", "how": "Télécharger la trace GPX d'un col, depuis sa page.", "t": "Une trace dans la musette", "s": "Une première trace GPX téléchargée."},
+    {"id": "j3", "n": "Mise en jambes", "i": "3", "f": "s", "how": "Jouer 3 jours de suite.", "t": "Bien mis en jambes", "s": "3 jours de suite à chercher le col du jour."},
+    {"id": "j7", "n": "Première semaine", "i": "7", "f": "s", "how": "Jouer 7 jours de suite.", "t": "Première semaine bouclée", "s": "7 jours de suite à chercher le col du jour."},
+    {"id": "j21", "n": "Grand Tour", "i": "21", "f": "s", "how": "Jouer 21 jours de suite, comme les 21 étapes du Tour.", "t": "J'ai bouclé le Grand Tour", "s": "21 jours de suite à chercher le col du jour, sans poser pied à terre."},
+    {"id": "feu", "n": "Jambes de feu", "i": "<path d='M12 21c4 0 7-2.6 7-6.5 0-3.8-3-5.8-4-9.5-1.6 1.5-2 3.4-2 5-1.4-1-2-2.5-2-4C7.5 8 5 10.6 5 14.5 5 18.4 8 21 12 21Z'/>", "f": "s", "how": "Décrocher 3 Maillots jaunes en 3 jours d'affilée.", "t": "Des jambes de feu", "s": "3 Maillots jaunes en 3 jours d'affilée."},
+    {"id": "sans", "n": "Sans oreillette", "i": "<path d='M7 10a5 5 0 0 1 10 0v3a3 3 0 0 1-3 3h-1'/><rect x='4' y='10' width='4' height='6' rx='2'/><path d='M3 3l18 18'/>", "f": "h", "how": "Trouver un col en Hors catégorie, sans brancher l'oreillette.", "t": "Sans oreillette", "s": "Un col trouvé seul, en mode Hors catégorie."},
+    {"id": "royale", "n": "Échappée royale", "i": "<path d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/>", "f": "h", "how": "Maillot jaune en Hors catégorie : le nom trouvé seul, du premier coup.", "t": "Échappée royale", "s": "Un col trouvé seul et du premier coup, en mode Hors catégorie."},
+    {"id": "myst", "n": "14 Juillet", "i": "<path d='M5 21V4M5 4h13l-3 4 3 4H5'/>", "f": "m", "how": "Jouer un 14 juillet, jour de fête nationale et d'attaques françaises sur le Tour.", "t": "Le col du 14 Juillet", "s": "Joué le jour de la fête nationale, jour d'attaques françaises sur le Tour."}
+  ];
   let fresh = false;
   /* « le col du Galibier », « l'Alpe d'Huez », « la Cime de la Bonette » */
   const art = n => n.startsWith("La ") ? "la " + n.slice(3) : /^[AEIOUÉ]/.test(n) ? "l'" + n : /^(Col|Mont|Cime)\b/.test(n) ? (n.startsWith("Cime") ? "la " : "le ") + n[0].toLowerCase() + n.slice(1) : "le " + n;
@@ -240,6 +257,100 @@ function start(C, cal) {
     $("dist").innerHTML = `<p>Ton palmarès · ${played} partie${played > 1 ? "s" : ""}</p>` + rows.map(r => `<div><span>${r[0]}</span><i class="${r[2] || !r[1] ? "ko" : ""}" style="width:${(r[1] / top * 100).toFixed(1)}%">${r[1]}</i></div>`).join("");
   };
   $("sLvl").addEventListener("click", e => { const b = e.target.closest("button"); if (b) stats(b.dataset.l); });
+
+  /* Badges, recalculés depuis les parties gardées (S.days) : les parties jouées avant leur arrivée comptent.
+     Deux actions hors partie sont notées à part : S.bx.radio, jour du premier score partagé ; « cdj-gpx », date de la première trace
+     téléchargée depuis une fiche (cols/col.js). Séries : jours joués d'affilée, gagnés ou non, aux deux niveaux ; un jour sans partie la coupe,
+     sauf aujourd'hui tant qu'il reste à jouer. Un badge garde le jour où il a été décroché (got[id]). */
+  const D0 = new Date(cal.debut + "T00:00");
+  const dayDate = k => new Date(D0.getFullYear(), D0.getMonth(), D0.getDate() + k - 1);
+  const VN = new Map(C.flatMap(c => c.v.map(v => [v.id, c.n])));
+  const colOf = k => VN.get(cal.versants[(k - 1) % cal.versants.length]);
+  const GOAL = {j3: 3, j7: 7, j21: 21, feu: 3};
+  const badges = () => {
+    const got = {}, set = (id, k) => { got[id] ??= k; };
+    let run = 0, mj = 0;
+    for (let k = 1; k <= N; k++) {
+      const d = S.days[k];
+      if (!d?.done) { if (k < N) run = mj = 0; continue; }
+      const hc = (d.lv || "hc") === "hc", n = d.g.length, solo = hc && d.qa == null;
+      if (++run >= 3) set("j3", k);
+      if (run >= 7) set("j7", k);
+      if (run >= 21) set("j21", k);
+      if (d.win && n === 1) { if (++mj >= 3) set("feu", k); set("mj", k); if (solo) set("royale", k); } else mj = 0;
+      if (d.win && n === (hc ? 6 : 3)) set("grup", k);
+      if (!d.win) set("balai", k);
+      if (d.win && solo) set("sans", k);
+      const dt = dayDate(k); if (dt.getMonth() === 6 && dt.getDate() === 14) set("myst", k);
+    }
+    if (S.bx?.radio) set("radio", S.bx.radio);
+    let gpx = null; try { gpx = localStorage.getItem("cdj-gpx"); } catch (e) { /* stockage indisponible */ }
+    if (gpx) set("musette", Math.min(N, Math.max(1, Math.round((new Date(gpx + "T00:00") - D0) / 864e5) + 1)));
+    return {got, now: {j3: run, j7: run, j21: run, feu: mj}};
+  };
+  /* Un seul badge mis en avant en fin de partie : le plus rare de ceux décrochés aujourd'hui */
+  const RARE = ["royale", "j21", "feu", "j7", "myst", "sans", "j3", "mj", "grup", "balai", "radio", "musette"];
+  const BX = Object.fromEntries(BDG.map(b => [b.id, b]));
+  const medal = (b, on, big) => `<span class="md${on ? " on" : ""}${b.f === "h" ? " hc" : ""}${big ? " big" : ""}" aria-hidden="true">${!on && b.f === "m" ? "<b>?</b>" : b.i.startsWith("<") ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b.i}</svg>` : `<b>${b.i}</b>`}</span>`;
+  const name = (b, on) => !on && b.f === "m" ? "Badge mystère" : b.n;
+  const when = k => { const d = dayDate(k); return d.toLocaleDateString("fr-FR", {day: "numeric", month: "long", ...d.getFullYear() !== today.getFullYear() && {year: "numeric"}}); };
+  /* Vignette du badge, chargée dès qu'un bouton Partager s'affiche : le menu de partage doit s'ouvrir sans attente après le toucher */
+  const IMG = {};
+  const SHARE = navigator.share && matchMedia("(pointer: coarse)").matches;
+  const SHI = $("share").firstElementChild.outerHTML;
+  const pre = id => IMG[id] ||= fetch(`/apercus/badges/${id}.jpg`).then(r => r.ok ? r.blob() : null)
+    .then(b => b && new File([b], `lecoldujour-${id}.jpg`, {type: "image/jpeg"})).catch(() => null);
+  let sel = null, B = {got: {}, now: {}};
+  const detail = () => {
+    const b = BX[sel], k = B.got[sel], on = k != null, g = GOAL[sel], c = colOf(k);
+    const how = !on && b.f === "m" ? "Il se décroche un jour bien particulier…" : b.how;
+    const info = on ? `Décroché le ${when(k)}${c && !["radio", "musette", "j3", "j7", "j21"].includes(sel) ? " · " + esc(c) : ""}` : g ? `Tu en es à ${Math.min(B.now[sel], g)} sur ${g}.` : "";
+    $("bDet").innerHTML = `${medal(b, on)}<div><b>${esc(name(b, on))}</b>${esc(how)}${info ? `<small>${info}</small>` : ""}${!on && g ? `<span class="bar"><i style="width:${(Math.min(B.now[sel], g) / g * 100).toFixed(0)}%"></i></span>` : ""}${on ? `<button type="button" class="bsh" data-b="${sel}">${SHI}<span>Partager</span></button>` : ""}</div>`;
+    if (on) pre(sel);
+    document.querySelectorAll("#bGrid button").forEach(x => x.setAttribute("aria-pressed", x.dataset.b === sel));
+  };
+  const showBadges = () => {
+    B = badges();
+    const got = B.got, top = RARE.find(id => got[id] === N);
+    $("bN").textContent = `${Object.keys(got).length} sur ${BDG.length}`;
+    $("bGrid").innerHTML = BDG.map(b => `<button type="button" data-b="${b.id}" aria-label="${esc(name(b, got[b.id] != null))}, ${got[b.id] != null ? "décroché" : "à décrocher"}">${medal(b, got[b.id] != null)}<span>${esc(name(b, got[b.id] != null))}</span></button>`).join("");
+    /* Encart ouvert sur le badge du jour, sinon la prochaine série à boucler, sinon le premier à décrocher */
+    sel = top || ["j3", "j7", "j21"].find(id => got[id] == null) || BDG.find(b => got[b.id] == null)?.id || "mj";
+    detail();
+    $("unl").hidden = !top;
+    if (!top) return;
+    const b = BX[top];
+    $("uMd").innerHTML = medal(b, 1, 1); $("uN").textContent = b.n; $("uP").textContent = b.how;
+    $("uSh").dataset.b = top; pre(top);
+  };
+  $("bGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sel = b.dataset.b; detail(); } });
+  /* Partage d'un badge : la vignette et un texte sur mobile ; sur ordinateur, la vignette est enregistrée */
+  const shareBadge = async btn => {
+    const b = BX[btn.dataset.b], lab = btn.lastElementChild, was = lab.textContent, file = await pre(b.id);
+    const text = `Badge « ${b.n} » décroché sur Le Col du jour ! ${b.s}\nÀ toi de grimper : https://lecoldujour.fr/?partage`;
+    if (SHARE) {
+      try { await navigator.share(file && navigator.canShare?.({files: [file]}) ? {files: [file], text} : {text}); track("partage-badge", {badge: b.id}); } catch (e) { /* partage annulé */ }
+      return;
+    }
+    if (!file) { lab.textContent = "Image indisponible"; } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      lab.textContent = "Image enregistrée"; track("partage-badge", {badge: b.id});
+    }
+    setTimeout(() => { lab.textContent = was; }, 2200);
+  };
+  $("bDet").addEventListener("click", e => { const b = e.target.closest(".bsh"); if (b) shareBadge(b); });
+  $("uSh").addEventListener("click", () => shareBadge($("uSh")));
+  /* Apparition du badge décroché à la fin d'une partie, quand sa carte arrive à l'écran */
+  const popBadge = () => {
+    const u = $("unl");
+    if (u.hidden || RM.matches) return;
+    u.classList.add("attente");
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); u.classList.replace("attente", "entree"); } }, {threshold: .6});
+    io.observe(u);
+  };
   /* Invitation à changer de niveau le lendemain : après une victoire en Oreillette, ou deux Voiture-balai d'affilée en Hors catégorie.
      Masquée une semaine après un refus (S.inv : numéro du jour du refus, par niveau proposé), et quand le niveau proposé est déjà choisi. */
   const INV = {hc: ["Demain, tente le Hors catégorie", "avec l'oreillette : tu peux rouler sans. Demain, trouve le nom seul, sans propositions, en 6 essais.", "Je relève le défi", "Je garde l'oreillette", "C'est noté : demain, Hors catégorie. Bonne chance !"],
@@ -337,6 +448,7 @@ function start(C, cal) {
       $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
     }
     stats(L);
+    showBadges();
     invite2(L, n);
     draw(mini, 1);
     tick();
@@ -423,6 +535,7 @@ function start(C, cal) {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
         if (D.win) confetti();
+        popBadge();
       }, 750);
     }
   };
@@ -447,16 +560,17 @@ function start(C, cal) {
   });
 
   /* Partage : menu de partage du système sur mobile, copie dans le presse-papiers ailleurs */
-  const SHARE = navigator.share && matchMedia("(pointer: coarse)").matches;
   $("share").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = trail().map(k => em[k]).join("");
     const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qa != null ? " · avec oreillette" : "");
     const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
     const txt = `Le Col du jour n°${N} · Mode ${LVN[L]}\n${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
       (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr/?partage";
-    if (SHARE) { try { await navigator.share({text: txt}); track("partage"); } catch (e) { /* partage annulé */ } return; }
+    /* Premier score partagé : badge Radio Tour */
+    const radio = () => { track("partage"); if (!S.bx?.radio) { (S.bx ||= {}).radio = N; save(); showBadges(); } };
+    if (SHARE) { try { await navigator.share({text: txt}); radio(); } catch (e) { /* partage annulé */ } return; }
     const lab = $("share").lastElementChild;
-    try { await navigator.clipboard.writeText(txt); lab.textContent = "Copié ! Va narguer tes amis."; track("partage"); } catch (e) { lab.textContent = "Copie impossible ici"; }
+    try { await navigator.clipboard.writeText(txt); lab.textContent = "Copié ! Va narguer tes amis."; radio(); } catch (e) { lab.textContent = "Copie impossible ici"; }
     setTimeout(() => { lab.textContent = "Partager mon score"; }, 2200);
   });
   $("bOpts").addEventListener("click", e => {
