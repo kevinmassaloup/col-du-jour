@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page introuvable · Le Col du jour</title>
+<script>try{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}catch(e){}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(/fonts/barlow-condensed-800-italic.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1822);--ink:light-dark(#13202c,#eef3f7)}
+:root[data-cdj=light]{color-scheme:light}:root[data-cdj=dark]{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;text-align:center}
+main{padding:24px 16px;max-width:440px}
+h1{font:italic 800 clamp(36px,8vw,48px)/1 "Barlow Condensed",sans-serif;margin:0}
+a{display:block;margin-top:12px;padding:13px 18px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none}
+a.jouer{background:#ffd100;border-color:#ffd100;color:#1a1a12}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tu as raté le virage</h1>
+  <p>Cette page n'existe pas, ou plus.</p>
+  <a class="jouer" href="/">Jouer au Col du jour</a>
+  <a href="/cols/">Voir tous les cols</a>
+</main>
+</body>
+</html>

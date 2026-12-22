@@ -1,0 +1,28 @@
+# Contrôle du site avant chaque fusion, voir outils/controle.py et outils/parcours.py
+name: Contrôle
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pages, liens, menu et calendrier
+        run: python outils/controle.py
+
+      - name: Parcours dans un navigateur
+        if: ${{ !cancelled() }}
+        run: |
+          pip install --quiet playwright==1.66.0
+          python -m playwright install --with-deps chromium
+          python outils/parcours.py

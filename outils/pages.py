@@ -29,6 +29,7 @@ DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Ha
        "Gard": "du ", "Lozère": "de la ", "Allier": "de l'", "Vosges": "des ", "Haut-Rhin": "du ", "Corrèze": "de la ", "Pyrénées-Orientales": "des ", "Haute-Corse": "de la ", "Corse-du-Sud": "de la ",
        "Alpes-Maritimes": "des ", "Vaucluse": "du "}
 LVL = ["Accessible", "Costaud", "Très dur"]
+EXTERNE = re.compile(r'<a (href="https?://(?!lecoldujour\.fr)[^"]*")(?![^>]*target=)')  # liens sortants : nouvel onglet
 MIN_DEP = 3  # une page département à partir de 3 cols dans le massif
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -516,7 +517,7 @@ def col_page(c, cols, tours, depmap, today, P, X, H):
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p><a class="all" href="/cols/">Voir tous les cols</a></section>')
-    body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
+    body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner d\'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>')
     body.append(sources_html(c, t, x, X["_"]["consulte"], route, H.get(c["id"])) + "</main>")
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
@@ -622,7 +623,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
 <div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
 <div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div>
 <p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
-<section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
+<section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
     return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js")
 
@@ -678,7 +679,7 @@ def main():
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(html)
+        f.write_text(EXTERNE.sub(r'<a target="_blank" rel="noopener" \1', html))
     urls = ["/"] + list(pages) + ["/mentions-legales.html"]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{data['miseAJour']}</lastmod></url>\n" for u in urls) + "</urlset>\n")
