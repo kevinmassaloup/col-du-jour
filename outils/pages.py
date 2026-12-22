@@ -383,9 +383,14 @@ def prat_html(c, v, P, start, route, sommet):
     if p["ravito"]:
         h += '<ul class="rav">'
         for km, lieu, types, noms in p["ravito"]:
+            if sommet and km >= L - 1.5:
+                noms = {k: n for k, n in noms.items() if k != "restaurant"}  # déjà dans la ligne « Au sommet »
             titre = f"<b>{e(lieu)}</b>" if lieu else "<b>Au sommet</b>" if km >= L - 1.5 else ""
+            if not titre and "restaurant" in noms:  # adresse isolée : son nom sert de titre
+                titre = f"<b>{e(', '.join(noms['restaurant']))}</b>"
+                noms, types = {k: n for k, n in noms.items() if k != "restaurant"}, ["restaurant"] + [t for t in types if t != "restaurant"]
             reste = ", ".join("café, bar" if t == "café" else t for t in types if t not in noms)
-            detail = "".join(f"<small>{'Boulangerie' if k == 'boulangerie' else 'Café, bar'} : {e(', '.join(n))}</small>" for k, n in noms.items())
+            detail = "".join(f"<small>{'Café, bar' if k == 'café' else k.capitalize()} : {e(', '.join(n))}</small>" for k, n in noms.items())
             h += f'<li><b class="big">km {km}</b><span>{" · ".join(x for x in (titre, reste) if x)}{detail}</span></li>'
         h += "</ul>"
     else:
