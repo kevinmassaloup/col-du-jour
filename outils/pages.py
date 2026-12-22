@@ -213,6 +213,10 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .near{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;list-style:none;margin:0;padding:0}
 .near a{display:flex;gap:12px;align-items:center;padding:12px 34px 12px 12px;text-decoration:none;height:100%;position:relative}.near a::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 34px/1 Barlow,"Barlow repli",sans-serif;color:var(--soft)}
 .near li{transition:transform .15s,border-color .15s}.near li:hover,.near li:focus-within{border-color:var(--sign);transform:translateY(-2px)}.near li:hover .big,.near li:focus-within .big{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.near li:hover a::after,.near li:focus-within a::after{color:var(--ink)}.near a{-webkit-tap-highlight-color:transparent}.near li:active{border-color:var(--sign);box-shadow:0 0 0 2px var(--sign);transform:scale(.98)}.near .big{display:block;font-size:20px;line-height:1.05}.near .big+span{font-size:14px;color:var(--soft)}
+.all{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;padding:0 24px;border:2px solid var(--ink);border-radius:12px;font-weight:700;text-decoration:none}.all:hover{background:var(--ink);color:var(--bg)}
+@media(min-width:600px){.all{width:fit-content}}
+/* Mobile : tout tient sans défilement, sans la difficulté (déjà dans le choix du versant) et avec les noms longs sur deux lignes */
+@media(max-width:599px){.t th:last-child,.t td:last-child{display:none}.t tbody th{white-space:normal}}
 @media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}.share{justify-self:start}}"""
 
 CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.lede{font-size:17px}}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
@@ -495,6 +499,9 @@ def col_page(c, cols, tours, depmap, today, P, X, H):
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
 {prat_html(c, v, P, a0, route, H.get(c["id"]))}
 </article>""")
+    if n > 1:
+        body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
+                    + "".join(f'<tr><th scope="row"><a href="#{vid(v)}">{e(v["depart"])}</a></th><td>{fr(v["longueur"])} km</td><td>{fr(v["pente"])} %</td><td>{sp(v["denivele"])} m</td><td>{LVL[lvl(c, v)]}</td></tr>' for v in vs) + "</tbody></table></div></section>")
     pts = [[c["lat"], c["lon"], c["altitude"]]] + starts
     body.append(f"""<section class="card box met" id="meteo" aria-labelledby="mt" data-pts="{json.dumps(pts)}">
 <h2 id="mt" class="big">Radio Tour : la météo</h2><p class="sub">Du pied au sommet, sur 7 jours</p>
@@ -502,16 +509,13 @@ def col_page(c, cols, tours, depmap, today, P, X, H):
 <div class="mbody"><p class="nojs">La météo s'affiche avec JavaScript.</p></div>
 <p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
 </section>""")
+    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"]) + "</section>")
     body.append('</div><div class="side">' + tour_html(t, today))
     body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p></section></div></div>')
-    if n > 1:
-        body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
-                    + "".join(f'<tr><th scope="row"><a href="#{vid(v)}">{e(v["depart"])}</a></th><td>{fr(v["longueur"])} km</td><td>{fr(v["pente"])} %</td><td>{sp(v["denivele"])} m</td><td>{LVL[lvl(c, v)]}</td></tr>' for v in vs) + "</tbody></table></div></section>")
-    body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"]) + "</section>")
     near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
-                + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p></section>')
+                + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p><a class="all" href="/cols/">Voir tous les cols</a></section>')
     body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner en six essais.</p></div><a href="/">Jouer au Col du jour</a></section>')
     body.append(sources_html(c, t, x, X["_"]["consulte"], route, H.get(c["id"])) + "</main>")
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
