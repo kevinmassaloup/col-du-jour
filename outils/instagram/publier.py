@@ -10,7 +10,7 @@
       Publie media/plan.json. Variables : INSTAGRAM_TOKEN (jeton utilisateur système de l'app Meta,
       sans expiration), INSTAGRAM_USER_ID (identifiant du compte Instagram),
       MEDIA_URL (adresse publique du dossier media/, l'API va y chercher les images).
-      Avec FACEBOOK_ACTIF=oui, publie aussi sur la page Facebook gérée par FACEBOOK_TOKEN : stories en image fixe,
+      Avec FACEBOOK_ACTIF=oui, publie aussi sur la page Facebook gérée par FACEBOOK_TOKEN : stories en vidéo (image fixe en secours),
       posts et carrousels avec une légende adaptée (liens cliquables, sans mentions ni hashtags).
 """
 import datetime
@@ -178,6 +178,19 @@ def legende_facebook(texte):
     return "\n".join(ligne for ligne in texte.split("\n") if not ligne.startswith("#")).strip()
 
 
+def story_video(page, jeton, adresse):
+    """Story vidéo de page en trois temps : ouverture de l'envoi, Meta va chercher le MP4 à son adresse, publication."""
+    envoi = appel("POST", f"{VERSION}/{page}/video_stories", jeton, upload_phase="start")
+    requete = urllib.request.Request(envoi["upload_url"], method="POST",
+                                     headers={"Authorization": f"OAuth {jeton}", "file_url": adresse})
+    try:
+        with urllib.request.urlopen(requete, timeout=120) as reponse:
+            json.load(reponse)
+    except urllib.error.HTTPError as erreur:
+        raise RuntimeError(f"Meta a refusé l'envoi de la vidéo : {erreur.read().decode()}") from None
+    appel("POST", f"{VERSION}/{page}/video_stories", jeton, upload_phase="finish", video_id=envoi["video_id"])
+
+
 def facebook(plan):
     """Publie le même plan sur la page Facebook. Le jeton de la page se déduit de FACEBOOK_TOKEN (droit pages_manage_posts)."""
     pages = appel("GET", f"{VERSION}/me/accounts", os.environ["FACEBOOK_TOKEN"], fields="id,access_token").get("data", [])
@@ -196,10 +209,15 @@ def facebook(plan):
     url = os.environ["MEDIA_URL"].rstrip("/")
     for element in plan[deja:]:
         if element.get("story"):
-            # Les stories de page n'acceptent simplement que des images : on prend l'image fixe
-            photo = appel("POST", f"{VERSION}/{page}/photos", jeton, url=f"{url}/{element['secours']}", published="false")["id"]
-            appel("POST", f"{VERSION}/{page}/photo_stories", jeton, photo_id=photo)
-            print(f"Facebook, story publiée : {element['secours']}")
+            try:
+                story_video(page, jeton, f"{url}/{element['fichier']}")
+                print(f"Facebook, story publiée : {element['fichier']}")
+            except RuntimeError as erreur:
+                # Vidéo refusée : l'image fixe, comme sur Instagram
+                print(f"{erreur}. Image fixe publiée à la place sur Facebook.")
+                photo = appel("POST", f"{VERSION}/{page}/photos", jeton, url=f"{url}/{element['secours']}", published="false")["id"]
+                appel("POST", f"{VERSION}/{page}/photo_stories", jeton, photo_id=photo)
+                print(f"Facebook, story publiée : {element['secours']}")
             continue
         images = element.get("carrousel", [element.get("fichier")])
         photos = [appel("POST", f"{VERSION}/{page}/photos", jeton, url=f"{url}/{image}", published="false")["id"] for image in images]
