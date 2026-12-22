@@ -26,7 +26,7 @@ FS = pfs.S3FileSystem(anonymous=True, region="us-west-2", **({"proxy_options": o
 RAVITO = {"boulangerie": {"bakery"},
           "épicerie": {"grocery_store", "convenience_store", "supermarket"},
           "café": {"coffee_shop", "cafe", "bar", "pub"},
-          "restaurant": {"restaurant"}}
+          "restaurant": {"restaurant"}}  # et toutes ses variantes (français, pizzeria, brasserie…), par la hiérarchie d'Overture
 # Points d'eau de refuges.info à moins de 150 m d'un versant, classés d'après leur état et leur remarque (lus le 22 décembre 2026)
 API_REFUGES = "https://www.refuges.info/api/bbox?bbox=-5.5,41,10,51.5&type_points=pt_eau&nb_points=all&format=geojson"
 REFUGES = {
@@ -40,7 +40,7 @@ REFUGES = {
 }
 CONF = 0.5  # indice de confiance minimal d'Overture pour compter un commerce
 CONF_NOM = 0.75  # indice minimal pour afficher son nom
-NOMMES = ("boulangerie", "café")  # types dont le nom est affiché, au plus NOMS par lieu
+NOMMES = ("boulangerie", "café", "restaurant")  # types dont le nom est affiché, au plus NOMS par lieu ; restaurants : seulement hors des villages
 NOMS = 3
 VELO = {"bike_store", "bike_repair_maintenance"}
 VELO_MAX = 15000  # m : distance maximale du vélociste au départ, à vol d'oiseau
@@ -58,6 +58,9 @@ EXCLUS = {
     "Le chalet de Flying puy de dome", "Crepes et Miel", "Le rond point traiteur", "Elephant Restaurant", "Torréfaction Du Mont-blanc",
     "Cafés Métral", "Tabac 1850", "La Tanière Crévoux", "Le P'tit Spot De Saint-vincent", "Restaurant l'estam la rosière 1850",
     "So Sweet Biscuiterie - Les 2 Alpes", "Leperceneige d'Alicia", "L'Atelier Bouteilles", "Café Chats Lavandes",
+    # Restaurants
+    "Distributeur Pizza Oisans", "壱笑", "La Table D'", "Ferme Auberge", "Sommet Du Mont Ventoux", "Fag0ts Restaurant  Pizzeria",
+    "LES ORS Restaurant /Epicerie/bar", "Refuge du Col du Noyer",
     # Vélocistes : loueurs, écoles et magasins de ski
     "Rent My Bike.eu", "E bike oxygen", "Ecole MCF VTT Les Saisies", "Netski Snowshop 1850", "PointGlisse", "Belle Plagne Sports",
     "Lioran Free Bike Park", "Location  E-Bike 04", "Bike Park de Valmorel", "Ecole VTT MCF Chartreuse", "FOREZ BIKE School", "Ecole MCF de Bigorre",
@@ -66,6 +69,13 @@ EXCLUS = {
     "Aneto Sports", "Vdz Wheels", "Esports Iris", "Gravitylab Tignes",
     # Parkings à durée limitée ou réservés
     "Zone Bleue", "Zone bleue", "Place Roger Frison-Roche, zone bleu", "Autocar et bus",
+}
+# Restaurants placés au mauvais endroit par Overture (adresse contraire à la position, ou doublon) : ignorés
+DEPLACES = {
+    "Chalet Reynard", "Banquise 2000 Col de la Madeleine", "Au Col du Chaussy", "Châlet Refuge d'Oredon", "Restaurant d'Iraty",
+    "Restaurant La Différence Isola 2000", "Le Refuge - Restaurant Pla d'Adet", "Chalet Brasserie Col Du Granier",
+    "La Petite Chaumière - Hôtel Restaurant", "Le Chalet de Roselend", "Auberge Du Ried Luttenbach", "Olympe Café",
+    "La Taverne de Belleville", "Restaurant Chez Gaston solaison ",
 }
 FERME = ("permanently_closed", "temporarily_closed")
 RANG = {"city": 0, "town": 0, "village": 0, "hamlet": 1}
@@ -108,12 +118,12 @@ def refuges():
         return [(x["id"], x["properties"]["nom"].strip(), x["geometry"]["coordinates"]) for x in json.load(f)["features"]]
 
 
-def noms(items):
-    """Noms distincts des commerces les plus sûrs, au plus NOMS."""
+def noms(items, maxi=NOMS):
+    """Noms distincts des commerces les plus sûrs, au plus maxi."""
     out = {}
     for conf, nom in sorted(items, reverse=True):
         out.setdefault(re.sub(r"\W", "", nom.lower()), nom)
-    return list(out.values())[:NOMS]
+    return list(out.values())[:maxi]
 
 
 def tarif(r):
@@ -187,8 +197,8 @@ def main():
             shops = []
             for r in pl:
                 cat = (r["taxonomy"] or {}).get("primary") or r["basic_category"]
-                kind = next((k for k, s in RAVITO.items() if cat in s), None)
-                if not kind or r["operating_status"] in FERME:
+                kind = next((k for k, s in RAVITO.items() if cat in s), "restaurant" if "restaurant" in ((r["taxonomy"] or {}).get("hierarchy") or []) else None)
+                if not kind or r["operating_status"] in FERME or r["names"]["primary"] in DEPLACES:
                     continue
                 p = mid(r["bbox"])
                 km, dm, _ = snap(p, trace, d)
@@ -208,10 +218,12 @@ def main():
                     g["noms"][kind].append((conf, nom))
             ravito = []
             for g in groups:
+                if g["types"] & {"boulangerie", "épicerie"} or len(noms(g["noms"]["restaurant"], None)) > NOMS:
+                    g["noms"]["restaurant"] = []  # village ou station : trop d'adresses pour les nommer
                 cx, cy = sum(p[0] for p in g["pts"]) / len(g["pts"]), sum(p[1] for p in g["pts"]) / len(g["pts"])
                 best = min(loc, key=lambda x: metres((cx, cy), x[2]) * (1.6 if x[1] else 1), default=None)
                 name = best[0] if best and metres((cx, cy), best[2]) < 2500 else None
-                ravito.append([math.floor(g["debut"]), name, [k for k in RAVITO if k in g["types"]], {k: noms(n) for k, n in g["noms"].items() if n}])
+                ravito.append([min(round(g["debut"]), math.floor(v["longueur"])), name, [k for k in RAVITO if k in g["types"]], {k: noms(n) for k, n in g["noms"].items() if n}])
             named = {}
             for _, nom, prix in sorted(park, key=lambda x: (x[2] != "gratuit", x[0])):
                 if nom:
