@@ -227,6 +227,8 @@ ${V.F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trk
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     track("gpx-telecharge", {versant: V.s});
+    /* Première trace téléchargée : date gardée pour le badge « Dans la musette » du jeu (app.js) */
+    try { if (!localStorage.getItem("cdj-gpx")) { const d = new Date(); localStorage.setItem("cdj-gpx", `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); } } catch (e) { /* stockage indisponible */ }
   });
 });
 tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.hash.slice(1), true); }));
