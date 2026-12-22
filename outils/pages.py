@@ -116,7 +116,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,sv
 .nav{background:#13202c;color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
 .logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
-.nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600}
+.nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:8px 10px;border-radius:10px;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap}
 .nav nav a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
 .hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
 .hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
