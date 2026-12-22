@@ -232,6 +232,8 @@ ${V.F.trace.map(p => `<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trk
   });
 });
 tabs.forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.hash.slice(1), true); }));
+/* Tableau « face à face », sous les versants : on affiche le versant choisi et on remonte jusqu'à lui */
+document.querySelectorAll(".t a").forEach(t => t.addEventListener("click", e => { e.preventDefault(); show(t.hash.slice(1), true); $(".v.on").scrollIntoView(); }));
 new ResizeObserver(() => { if (V) draw(V); }).observe(main);
 show(location.hash.slice(1));
 
