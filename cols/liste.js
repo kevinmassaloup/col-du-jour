@@ -1,11 +1,15 @@
 "use strict";
 /* Liste des cols : recherche, filtres (difficulté, Tour), tri et carte, sur les cartes déjà dans la page */
-const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+/* Recherche par débuts de mots, sans accents, tirets ni articles, « st » lu « saint » (« petit st bernard », « croix fer ») ;
+   ou d'un seul tenant quand les espaces manquent (« alpe dhuez ») */
+const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
+const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(Boolean);
+const sens = s => words(s).filter(w => !STOP.has(w)).map(w => w === "st" ? "saint" : w === "ste" ? "sainte" : w);
 const q = document.getElementById("q"), sort = document.getElementById("tri"), count = document.getElementById("nb"), empty = document.getElementById("vide");
 const list = document.getElementById("cols"), cards = [...list.children], chips = [...document.querySelectorAll("button[data-f]")];
 const pins = new Map([...document.querySelectorAll(".pins a")].map(a => [a.dataset.i, a])), pop = document.getElementById("pop");
 let f = null, cur = null;
-cards.forEach(c => { c.ok = true; });
+cards.forEach(c => { c.ok = true; c.mots = sens(c.dataset.q); c.colle = words(c.dataset.q).join(""); });
 /* Un point touché sur la carte : on montre la carte du col sous la carte de France, le lien mène à sa page */
 const show = a => {
   cur = a;
@@ -134,10 +138,10 @@ svg.addEventListener("pointercancel", stop);
 svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; } }, true);
 new ResizeObserver(group).observe(svg);
 const run = () => {
-  const t = norm(q.value.trim());
+  const t = sens(q.value), colle = words(q.value).join("");
   let n = 0, v = 0;
   cards.forEach(c => {
-    const ok = (!t || c.dataset.q.includes(t)) && (!f || c.dataset.f.split(" ").includes(f));
+    const ok = (t.every(x => c.mots.some(w => w.startsWith(x))) || colle.length > 3 && c.colle.includes(colle)) && (!f || c.dataset.f.split(" ").includes(f));
     c.ok = ok;
     pins.get(c.dataset.i).toggleAttribute("hidden", !ok);
     if (ok) { n++; v += +c.dataset.nv; }

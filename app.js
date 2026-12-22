@@ -3,9 +3,9 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]/g, "");
-/* Mots significatifs d'un nom, sans accents ni articles ; clé = ces mots sans « col », pour reconnaître un même col écrit autrement */
+/* Mots significatifs d'un nom, sans accents ni articles, « st » lu « saint » ; clé = ces mots sans « col », pour reconnaître un même col écrit autrement */
 const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
-const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(w => w === "st" ? "saint" : w === "ste" ? "sainte" : w);
 const key = s => words(s).filter(w => w !== "col").join("");
 /* Adresse de la page d'un col (« Col du Tourmalet » → /cols/tourmalet/), même règle que outils/pages.py */
 const colUrl = n => "/cols/" + n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'").replace(/^(col (de la |de l'|du |des |de |d')?|la )/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "/";
@@ -175,8 +175,14 @@ function start(C, cal) {
     {"id": "myst", "n": "14 Juillet", "i": "<path d='M5 21V4M5 4h13l-3 4 3 4H5'/>", "f": "m", "how": "Jouer un 14 juillet, jour de fête nationale et d'attaques françaises sur le Tour.", "t": "Le col du 14 Juillet", "s": "Joué le jour de la fête nationale, jour d'attaques françaises sur le Tour."}
   ];
   let fresh = false;
-  /* « le col du Galibier », « l'Alpe d'Huez », « la Cime de la Bonette » */
-  const art = n => n.startsWith("La ") ? "la " + n.slice(3) : /^[AEIOUÉ]/.test(n) ? "l'" + n : /^(Col|Mont|Cime)\b/.test(n) ? (n.startsWith("Cime") ? "la " : "le ") + n[0].toLowerCase() + n.slice(1) : "le " + n;
+  /* « le col du Galibier », « la montée de Bisanne », « l'Alpe d'Huez », « les Deux Alpes » ; sans article pour une station (« Tignes ») */
+  const art = n => /^(La|Le|Les) /.test(n) ? n[0].toLowerCase() + n.slice(1) : n.startsWith("Alpe ") ? "l'" + n : /^Grand /.test(n) ? "le " + n
+    : /^(Cime|Côte|Croix|Hourquette|Montée|Rampe)\b/.test(n) ? "la " + n[0].toLowerCase() + n.slice(1)
+    : /^(Ballon|Col|Collet|Cormet|Golet|Mont|Pas|Pic|Pla|Plateau|Port|Puy|Sommet)\b/.test(n) ? "le " + n[0].toLowerCase() + n.slice(1) : n;
+  /* Avec « de » et « que » : « du col du Galibier », « d'Avoriaz », « qu'Avoriaz » */
+  const VOY = /^[AEIOUÉ]/;
+  const du = n => { const a = art(n); return a.startsWith("le ") ? "du " + a.slice(3) : a.startsWith("les ") ? "des " + a.slice(4) : (VOY.test(a) ? "d'" : "de ") + a; };
+  const que = n => (VOY.test(art(n)) ? "qu'" : "que ") + art(n);
   /* Phrase sous le dernier essai */
   const say = c => {
     const w = [];
@@ -184,8 +190,8 @@ function start(C, cal) {
     if (!c.out && T.l !== c.l) w.push(T.l > c.l ? "plus <b>long</b>" : "plus <b>court</b>");
     if (!c.out && T.p !== c.p) w.push(T.p > c.p ? "plus <b>raide</b>" : "<b>moins raide</b>");
     const list = w.length > 1 ? w.slice(0, -1).join(", ") + " et " + w[w.length - 1] : w[0];
-    const where = c.la == null ? "" : `à ${Math.round(km(c, T))} km <b>${CARDW[Math.round(bear(c, T) / 45) % 8]}</b>`, n = esc(art(c.n));
-    const s = list ? `Le col mystère est ${list} que ${n}${where && ", " + where}.` : where ? `Depuis ${n}, le col mystère est ${where}.` : "";
+    const where = c.la == null ? "" : `à ${Math.round(km(c, T))} km <b>${CARDW[Math.round(bear(c, T) / 45) % 8]}</b>`;
+    const s = list ? `Le col mystère est ${list} ${esc(que(c.n))}${where && ", " + where}.` : where ? `Depuis ${esc(art(c.n))}, le col mystère est ${where}.` : "";
     const mz = c.out ? "Ce col n'est pas (encore) dans le jeu : seules son altitude (OpenStreetMap, non vérifiée) et sa position comptent." : c.m === T.m ? "Même massif !" : alpes(c.m) && alpes(T.m) ? "Massif voisin." : "Autre massif.";
     return s ? s + " " + mz : mz;
   };
@@ -218,7 +224,7 @@ function start(C, cal) {
     return `<h3>Ce que tu sais</h3>${row("Altitude", range("a", 900, 2900, "m"))}
  <div class="kl"><span>Massif</span>${mz}</div>
  ${row("Pente moyenne", range("p", 3, 11, "%", 1))}
- ${near ? `<div class="kl"><span>Distance</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(art(near[0].n).replace(/^le /, "du ").replace(/^la /, "de la ").replace(/^l'/, "de l'"))}</b></div>` : ""}
+ ${near ? `<div class="kl"><span>Distance</span><b>à ~${near[1]} km ${CARDW[Math.round(bear(near[0], T) / 45) % 8]} ${esc(du(near[0].n))}</b></div>` : ""}
  ${miss >= 3 ? `<div class="kl"><span>Département</span><b class="hit">${esc(T.d)} ✓</b></div>` : ""}
  ${miss >= 5 ? `<div class="kl"><span>Départ</span><b class="hit">${esc(T.s)} ✓</b></div>` : ""}`;
   };
@@ -487,7 +493,8 @@ function start(C, cal) {
     const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
     $("count").textContent = `Prochain col dans ${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}. D'ici là, récupère.`;
   };
-  setInterval(() => { if (D.done) tick(); }, 30000);
+  /* Partie finie et page restée à l'écran à minuit : place au nouveau col */
+  setInterval(() => { if (!D.done) return; if (new Date().toDateString() !== t0.toDateString()) location.reload(); else tick(); }, 30000);
 
   const confetti = () => {
     if (RM.matches) return;
@@ -496,7 +503,7 @@ function start(C, cal) {
     setTimeout(() => { box.innerHTML = ""; }, 3200);
   };
 
-  /* Autocomplétion : accents, articles et « col » sont ignorés (« croix fer » trouve la Croix de Fer) */
+  /* Autocomplétion : accents, articles et « col » sont ignorés (« croix fer » trouve la Croix de Fer), espaces oubliés compris (« alpe dhuez ») */
   const q = $("q"), sug = $("sug");
   let opts = [], act = -1;
   const close = () => { opts = []; act = -1; sug.hidden = true; sug.innerHTML = ""; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
@@ -511,7 +518,7 @@ function start(C, cal) {
     if (norm(v).length < 2 || !t.length) return close();
     const all = await loadNames();
     if (q.value !== v) return;
-    const hit = all.filter(o => t.every(x => o.w.some(w => w.startsWith(x))));
+    const hit = all.filter(o => t.every(x => o.w.some(w => w.startsWith(x))) || norm(o.n).includes(norm(v)));
     /* d'abord les noms dont le premier mot significatif commence comme la saisie, puis l'ordre alphabétique */
     const first = o => o.w.find(w => w !== "col")?.startsWith(t[0]) ? 0 : 1;
     opts = hit.sort((a, b) => first(a) - first(b)).slice(0, 6).map(o => o.n);
@@ -538,8 +545,12 @@ function start(C, cal) {
     const v = norm(q.value);
     if (!v || D.done) return;
     let g = C.find(c => key(c.n) === key(q.value))?.ci;
-    if (!g) { const h = C.filter(c => norm(c.n).includes(v)); if (h.length === 1) g = h[0].ci; }
-    if (!g) { await loadNames(); g = OUT.get(key(q.value))?.n; }
+    /* Un col hors jeu : d'abord par son nom entier (« Col de la Cou » n'est pas la Couillole), après les morceaux de noms du jeu sinon (« bonette ») */
+    if (!g) {
+      await loadNames();
+      const h = C.filter(c => norm(c.n).includes(v)), o = OUT.get(key(q.value))?.n;
+      g = o && (norm(o) === v || h.length !== 1) ? o : h.length === 1 ? h[0].ci : null;
+    }
     if (!g) { nope("Ce col n'est pas dans notre liste. Choisis-en un parmi les suggestions."); return; }
     if (D.g.includes(g)) { nope("Déjà tenté ! Même en danseuse, ça ne passera pas mieux."); return; }
     q.value = ""; play(g);
