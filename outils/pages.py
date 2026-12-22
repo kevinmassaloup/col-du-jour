@@ -31,6 +31,7 @@ DEP = {"Savoie": "de la ", "Haute-Savoie": "de la ", "Hautes-Alpes": "des ", "Ha
        "Alpes-Maritimes": "des ", "Vaucluse": "du "}
 LVL = ["Accessible", "Costaud", "Très dur"]
 EXTERNE = re.compile(r'<a (href="https?://(?!lecoldujour\.fr)[^"]*")(?![^>]*target=)')  # liens sortants : nouvel onglet
+VUES = 5  # montées comparées en tête d'une page découpée par étapes
 MIN_DEP = 3  # une page département à partir de 3 cols dans le massif
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -137,6 +138,9 @@ main.w{padding-top:4px;padding-bottom:40px;display:grid;gap:28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 h2.big{font-size:28px}
 .src{font-size:13px;color:var(--soft);margin:0}
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.row>a,.row>button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;font:600 15px Barlow,"Barlow repli",sans-serif;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.row>a span{opacity:.65}.row>[aria-current=page],.row>[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .yel{background:var(--sign);color:var(--signink);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .yel h2{font-size:28px}.yel p{margin:4px 0 0;font-weight:600}
 .yel a{background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:13px 18px;border-radius:12px}
@@ -185,7 +189,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .tour dl{margin:0}.tour dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .tour dt{color:var(--soft)}.tour dd{margin:0;font-weight:700;text-align:right}.tour dd span{font-weight:400}
 .tour .anec{padding-top:8px;border-top:1px solid var(--line)}
-.prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}
+.prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}.box .parc{margin-top:10px;font-size:15px;font-weight:600}
 .box .src{margin-top:8px}
 .main{display:grid;gap:18px}
 .prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
@@ -225,9 +229,7 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
 .search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,"Barlow repli",sans-serif;min-height:50px}
 .search svg{flex:none;color:var(--soft)}
-.fil{display:grid;gap:10px}.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.row>a,.row>button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;font:600 15px Barlow,"Barlow repli",sans-serif;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.row>a span{opacity:.65}.row>[aria-current=page],.row>[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fil{display:grid;gap:10px}.saison{padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.saison b{font-size:20px}.saison a{font-weight:600;line-height:32px;text-underline-offset:3px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar p{margin:0;font-weight:700}
 .bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
 .bar select{font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -271,7 +273,11 @@ CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.int
 .figs div{background:var(--panel);border-radius:12px;padding:8px 4px}.figs b{display:block;font-size:23px;line-height:1.05;white-space:nowrap}.figs span{font-size:13px;color:var(--soft)}
 .pf{margin:0}.pf svg{display:block;width:100%;height:150px}.pf figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;color:var(--soft)}
 .go{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:12px;font-weight:700;text-align:center;text-decoration:none}.go:hover{background:var(--ink);color:var(--bg)}
-@media(min-width:800px){.vue a>span{display:block;margin-top:2px}.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px 28px;padding:22px}.mt header{grid-column:1/-1}.mt .pf{order:1}.mt .pf svg{height:210px}.go{justify-self:start}}"""
+.et{padding:16px;scroll-margin-top:16px}.et header p{margin:4px 0 0}.et header p:first-child{margin:0;font-weight:600;color:var(--soft)}.et h2{font-size:28px;margin-top:2px}
+.et ol{list-style:none;margin:12px 0 0;padding:0}.et li{border-top:1px solid var(--line);scroll-margin-top:16px}.et li>a,.sf{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;text-decoration:none}.sf i{background:var(--panel);border-radius:10px;padding:9px 4px;text-align:center;font-size:18px;line-height:1.05}
+.et li>a>svg{width:84px;height:56px}.et li b{font-size:22px;line-height:1.05}.et li>a:hover b{text-decoration:underline;text-underline-offset:3px}.et li span span,.et small{display:block;font-size:15px}.et small{font-size:13px;color:var(--soft)}.et em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
+.onglets{flex-wrap:wrap}.aussi{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.aussi .box{padding:18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}.aussi h2{font-size:24px}.aussi p{margin:0}.aussi p+.go{margin-top:auto}
+@media(min-width:800px){.row{flex-wrap:wrap}.et{padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}.et ol{margin:0}.et li:first-child{border-top:0}.et li:first-child>a,.sf:first-child{padding-top:0}.et li>a,.sf{grid-template-columns:132px minmax(0,1fr)}.et li>a>svg{width:132px;height:72px}.vue a>span{display:block;margin-top:2px}.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px 28px;padding:22px}.mt header{grid-column:1/-1}.mt .pf{order:1}.mt .pf svg{height:210px}.go{justify-self:start}}"""
 
 MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V166 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V166 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V166 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
@@ -416,8 +422,8 @@ def prat_html(c, v, P, start, route, sommet):
     return h + f'<p class="src">Relevé le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, vélociste à vol d\'oiseau du départ{sommet and ", restaurants à moins de 500 m du sommet" or ""}. Non vérifié sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
 
 
-def tour_html(t, y):
-    """Encart Tour de France et Tour Femmes, relevé sur Wikipédia ; une donnée absente n'est pas affichée."""
+def tour_html(t, y, liens):
+    """Encart Tour de France et Tour Femmes, relevé sur Wikipédia, et liens vers les parcours ; une donnée absente n'est pas affichée."""
     if not t:
         return ""
 
@@ -449,7 +455,7 @@ def tour_html(t, y):
             h += "<dl>" + "".join(f'<div><dt>{"Victoire au sommet" if p[2] else "En tête au sommet"} en {p[0]}</dt><dd>{e(p[1])}</dd></div>' for p in ps) + "</dl>"
             if f.get("anecdote"):
                 h += f'<p class="anec">{e(f["anecdote"])}</p>'
-    return h + "</section>"
+    return h + liens + "</section>"
 
 
 def sources_html(c, t, x, consulte, route, sommet):
@@ -467,7 +473,7 @@ def sources_html(c, t, x, consulte, route, sommet):
             f'<p class="src">Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></section>')
 
 
-def col_page(c, cols, tours, depmap, today, P, X, H):
+def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
     mid, vs = slug(c["massif"]), c["versants"]
     d0 = deps(c)[0]
     crumbs = [("Les cols", "/cols/"), (c["massif"], f"/cols/{mid}/")]
@@ -528,7 +534,7 @@ def col_page(c, cols, tours, depmap, today, P, X, H):
 <p class="src">Prévisions <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), calculées pour l'altitude du pied et du sommet. Ciel, pluie et vent du tableau : au sommet, rafales entre parenthèses.</p>
 </section>""")
     body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"]) + "</section>")
-    body.append('</div><div class="side">' + tour_html(t, today))
+    body.append('</div><div class="side">' + tour_html(t, today, parcours_liens(c, parcours)))
     body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p></section></div></div>')
     near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
@@ -598,7 +604,7 @@ def carte(cols, FR, dep=None):
             '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col, une pastille pour zoomer.</p>')
 
 
-def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None):
+def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, liens=""):
     year = min((p["annee"] for t in tours.values() if t for p in [t.get("programme"), (t.get("femmes") or {}).get("programme")] if p), default=None)
     rows = []
     for c in sorted(cols, key=lambda c: -c["altitude"]):
@@ -633,7 +639,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
-<main class="w"><div class="fil">{fil}
+<main class="w">{liens}<div class="fil">{fil}
 <div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label>
 <div class="seg js-only" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
 <div class="res"><div class="lst"><p id="zone" hidden><span></span> · <button type="button">Voir tous les cols</button></p><ul id="cols">{"".join(rows)}</ul>
@@ -656,36 +662,95 @@ def profil_svg(c, v, bas, haut):
     return f'<svg viewBox="0 0 {L * 100:.0f} {haut - bas}" preserveAspectRatio="none" aria-hidden="true">{bandes}</svg>'
 
 
-def parcours_page(cle, p, cols, P):
-    """Page d'un parcours (data/parcours.json) : ses montées dans l'ordre, du côté où passe la course."""
-    trouve = {v["id"]: (c, v) for c in cols for v in c["versants"]}
-    montees = [(*trouve[m["versant"]], m) for m in p["montees"]]
-    bas, haut = min(v["altitudeDepart"] for _, v, _ in montees) - 150, max(c["altitude"] for c, _, _ in montees)
-    crumbs = [("Les cols", "/cols/"), (p["nom"], f"/cols/{cle}/")]
-    vue = "".join(f'<li style="flex:{v["longueur"]} 1 0"><a href="#{url(c)}" aria-label="{i}. {e(c["nom"])}">{profil_svg(c, v, bas, haut)}<b class="big">{i}</b><span>{e(c["nom"])}</span></a></li>'
-                  for i, (c, v, _) in enumerate(montees, 1))
-    cartes = []
-    for i, (c, v, m) in enumerate(montees, 1):
-        k, eau = v["pentesKm"], P[v["id"]]["eau"]
-        figs = [(f"{fr(v['longueur'])} km", "longueur"), (f"{fr(v['pente'])} %", "pente moy."), (f"{sp(v['denivele'])} m", "D+"), (f"{fr(max(k))} %", "pire km")]
-        dernier = f"Dernier point d'eau repéré : {'au départ' if eau[-1][0] < .3 else 'km ' + fr(eau[-1][0])}." if eau else "Aucun point d'eau repéré sur la montée : pars avec les bidons pleins."
-        cartes.append(f"""<li class="card mt" id="{url(c)}"><header><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])} m</b></span><div><h2 class="big">{i}. {e(c["nom"])}</h2><p>Depuis {e(v["depart"])} · {LVL[lvl(c, v)]}</p></div></header>
+def montees_de(p):
+    """Montées d'un parcours, dans l'ordre : toutes à la suite, ou réparties par étape."""
+    return p["montees"] if "montees" in p else [m for s in p["etapes"] for m in s["montees"]]
+
+
+def parcours_liens(c, parcours):
+    """Liens de la fiche d'un col vers les parcours qui l'empruntent."""
+    ids = {v["id"] for v in c["versants"]}
+    liens = [f'<a href="/cols/{cle}/">{e(p["nom"])} {p["annee"]}</a>' for cle, p in parcours.items()
+             if any(m.get("versant") in ids for m in montees_de(p)) or any(s.get("arrivee") == c["id"] for s in p.get("etapes", []))]
+    return f'<p class="parc">Voir tous les cols : {", ".join(liens)}</p>' if liens else ""
+
+
+def annonce(m):
+    """Chiffres de la course : « 15,9 km à 7 % »."""
+    return " km à ".join(fr(x).removesuffix(",0") for x in m["annonce"]) + "\u00a0%"
+
+
+def montee_carte(i, c, v, m, P):
+    """Grande carte d'une montée : profil, chiffres, point d'eau et lien vers la fiche."""
+    k, eau = v["pentesKm"], P[v["id"]]["eau"]
+    figs = [(f"{fr(v['longueur'])} km", "longueur"), (f"{fr(v['pente'])} %", "pente moy."), (f"{sp(v['denivele'])} m", "D+"), (f"{fr(max(k))} %", "pire km")]
+    dernier = f"Dernier point d'eau repéré : {'au départ' if eau[-1][0] < .3 else 'km ' + fr(eau[-1][0])}." if eau else "Aucun point d'eau repéré sur la montée : pars avec les bidons pleins."
+    return f"""<li class="card mt" id="{url(c)}"><header><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])} m</b></span><div><h2 class="big">{i}. {e(c["nom"])}</h2><p>Depuis {e(v["depart"])} · {LVL[lvl(c, v)]}</p></div></header>
 <figure class="pf">{profil_svg(c, v, v["altitudeDepart"] - 80, c["altitude"])}<figcaption><span>{e(v["depart"])}, {sp(v["altitudeDepart"])} m</span><span>Sommet, {sp(c["altitude"])} m</span></figcaption></figure>
 <div class="g"><div class="figs">{"".join(f'<div><b class="big">{a}</b><span>{b}</span></div>' for a, b in figs)}</div>
 <p>Le kilomètre le plus dur est le {nth(k.index(max(k)) + 1)}. {dernier}</p>
-<p class="src">Annoncé pour la course : {" km à ".join(fr(x).removesuffix(",0") for x in m["annonce"])} %.{" " + e(m["note"]) if "note" in m else ""}</p>
-<a class="go" href="/cols/{url(c)}/#{v["id"][len(c["id"]) + 1:]}">Carte, GPX et météo de la montée</a></div></li>""")
+<p class="src">Annoncé pour la course : {annonce(m)}.{" " + e(m["note"]) if "note" in m else ""}</p>
+<a class="go" href="{fiche(c, v)}">Carte, GPX et météo de la montée</a></div></li>"""
+
+
+def fiche(c, v):
+    """Adresse d'un versant sur la fiche de son col."""
+    return f'/cols/{url(c)}/#{v["id"][len(c["id"]) + 1:]}'
+
+
+def etape_carte(s, trouve):
+    """Carte d'une étape : ses montées dans l'ordre, avec leur profil et leur fiche quand le col est dans la base."""
+    lignes = []
+    for m in s["montees"]:
+        sommet = (f', sommet au km\u00a0{fr(m["km"]).removesuffix(",0")}' if "km" in m else "") + (f'. {e(m["note"])}' if "note" in m else "")
+        if "versant" in m:
+            c, v = trouve[m["versant"]]
+            lignes.append(f'<li id="{url(c)}"><a href="{fiche(c, v)}">{profil_svg(c, v, v["altitudeDepart"] - 80, c["altitude"])}<span><b class="big">{e(c["nom"])}</b>{" <em>deux passages</em>" if m.get("fois") == 2 else ""}'
+                          f'<span>Depuis {e(v["depart"])} : {fr(v["longueur"])}\u00a0km à {fr(v["pente"])}\u00a0% · {LVL[lvl(c, v)].replace(" ", "\u00a0")}</span><small>Course : {annonce(m)}{sommet}</small></span></a></li>')
+        else:
+            km, pente = annonce(m).split(" à ")
+            voir = f' <a href="{fiche(*trouve[m["fiche"]])}">Voir la fiche</a>' if "fiche" in m else ""
+            lignes.append(f'<li class="sf"><i class="big">{km}<br>à {pente}</i><span><b class="big">{e(m["nom"])}</b><small>Chiffres de la course{sommet}{voir}</small></span></li>')
+    lien = f' <a href="{s["lien"][1]}">{e(s["lien"][0])}</a>' if "lien" in s else ""
+    return f"""<section class="card et" id="etape-{s["n"]}" aria-labelledby="e{s["n"]}"><header><p>{nth(s["n"])} étape · {jour(s["date"]).rsplit(" ", 1)[0]} · {s["distance"]} km</p><h2 id="e{s["n"]}" class="big">{e(s["trajet"])}</h2><p>{e(s["texte"])}{lien}</p></header>
+<ol>{"".join(lignes)}</ol></section>"""
+
+
+def parcours_page(cle, parcours, cols, P):
+    """Page d'un parcours (data/parcours.json) : ses montées dans l'ordre, du côté où passe la course."""
+    p, path = parcours[cle], f"/cols/{cle}/"
+    trouve = {v["id"]: (c, v) for c in cols for v in c["versants"]}
+    crumbs = [("Les cols", "/cols/"), (p["nom"], path)]
+    if "montees" in p:
+        vues = [(i, *trouve[m["versant"]]) for i, m in enumerate(p["montees"], 1)]
+        titre, aide = f"Les {len(vues)} montées à la même échelle", "Dans l'ordre du parcours, sans les descentes ni les vallées. Touche un profil pour voir la montée."
+        detail = f'<ol class="mts">{"".join(montee_carte(i, c, v, m, P) for (i, c, v), m in zip(vues, p["montees"]))}</ol>'
+    else:
+        vues = [(nth(s["n"]), *trouve[m["versant"]]) for s in p["etapes"] for m in s["montees"] if "versant" in m]
+        n = len(vues)
+        dures = sorted(vues, key=lambda x: -fiets(*x[1:]))[:VUES]
+        vues = [x for x in vues if x in dures]
+        titre, aide = f"Les {VUES} montées les plus dures" if len(vues) < n else f"{n} montées à la même échelle", "Du pied au sommet, avec le numéro de l'étape. Touche un profil pour voir la montée."
+        detail = '<nav class="row" aria-label="Étapes">' + "".join(f'<a href="#etape-{s["n"]}">{nth(s["n"])} étape <span>{jour(s["date"]).split(" ", 1)[1].rsplit(" ", 1)[0]}</span></a>' for s in p["etapes"]) + "</nav>"
+        detail += "".join(etape_carte(s, trouve) for s in p["etapes"])
+    bas, haut = min(v["altitudeDepart"] for _, _, v in vues) - 150, max(c["altitude"] for _, c, _ in vues)
+    vue = "".join(f'<li style="flex:{v["longueur"]} 1 0"><a href="#{url(c)}" aria-label="{n}{" étape" if "etapes" in p else "."} {e(c["nom"])}">{profil_svg(c, v, bas, haut)}<b class="big">{n}</b><span>{e(c["nom"])}</span></a></li>' for n, c, v in vues)
     fin = [trouve[i][1] for i in p["cle"]["versants"]]
     texte = p["cle"]["texte"].format(km=fr(sum(v["longueur"] for v in fin)), d=sp(sum(v["denivele"] for v in fin)))
+    reperes = '<ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in p["reperes"]) + "</ul>" if "reperes" in p else ""
+    onglets = "".join(f'<a href="/cols/{k}/"{" aria-current=page" if k == cle else ""}>{e(x["court"])}</a>' for k, x in parcours.items())
+    aussi = "".join(f'<section class="card box"{f' id="{x["id"]}"' if "id" in x else ""}><h2 class="big">{e(x["titre"])}</h2><p>{e(x["texte"])}</p>'
+                    + "".join(f'<a class="go" href="{u}">{e(t)}</a>' for t, u in x["liens"]) + "</section>" for x in p["aussi"])
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<h1 class="big">{e(p["h1"])}</h1>
-<div class="intro"><p class="lede">{e(p["intro"])}</p><ul class="chips">{"".join(f'<li class="tag">{e(x)}</li>' for x in p["reperes"])}</ul></div></div></section>
-<main class="w"><p class="src">Page indépendante, sans lien avec l'organisateur. Inscriptions et règlement : <a href="{e(p["officiel"])}">site officiel</a>.</p><section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">Les {len(montees)} montées à la même échelle</h2><p>Dans l'ordre du parcours, sans les descentes ni les vallées. Touche un profil pour voir la montée.</p><ol>{vue}</ol>{LEG}</section>
-<section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
+<div class="intro"><p class="lede">{e(p["intro"])}</p>{reperes}</div></div></section>
+<main class="w"><nav class="row onglets" aria-label="Parcours {p["annee"]}">{onglets}</nav>
+<p class="src">Page indépendante, sans lien avec l'organisateur. {e(p["infos"])} : <a href="{e(p["officiel"])}">site officiel</a>.</p><section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">{titre}</h2><p>{aide}</p><ol>{vue}</ol>{LEG}</section>
+<section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
 <section class="txt" aria-labelledby="fin"><h2 id="fin" class="big">{e(p["cle"]["titre"])}</h2><p>{e(texte)}</p></section>
-<ol class="mts">{"".join(cartes)}</ol>
-<section class="txt" aria-labelledby="aussi"><h2 id="aussi" class="big">{e(p["aussi"]["titre"])}</h2><p>{e(p["aussi"]["texte"])} <a href="{e(p["aussi"]["source"])}">Source</a></p></section>
-<p class="src">{", ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p["sources"])}. Profils calculés par Le Col du jour : routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN. Eau relevée à moins de 150 m de la route, non vérifiée sur place. Nos chiffres diffèrent de ceux de la course quand le point de départ n'est pas le même.</p></main>"""
-    return page(f"/cols/{cle}/", p["titre"], p["intro"] + " Le profil de chaque col, kilomètre par kilomètre.", CSS_PARCOURS, body, crumbs)
+{detail}
+<div class="aussi">{aussi}</div>
+<p class="src">{", ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p["sources"])}. {e(p["reste"]) + " " if "reste" in p else ""}Profils calculés par Le Col du jour : routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN. {"Eau relevée à moins de 150 m de la route, non vérifiée sur place. " if "montees" in p else ""}Nos chiffres diffèrent de ceux de la course quand le point de départ n'est pas le même.</p></main>"""
+    return page(path, p["titre"], p["intro"] + " Le profil de chaque col, kilomètre par kilomètre.", CSS_PARCOURS, body, crumbs, image=(f"/apercus/{cle}.jpg", p["h1"]))
 
 
 def main():
@@ -696,6 +761,7 @@ def main():
     H = json.loads((ROOT / "data/sommets.json").read_text())
     X = json.loads((ROOT / "data/textes.json").read_text())
     FR = json.loads((ROOT / "data/france.json").read_text())
+    parcours = json.loads((ROOT / "data/parcours.json").read_text())
     assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
     tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
     urls = [url(c) for c in cols]
@@ -715,7 +781,9 @@ def main():
     nv = sum(len(c["versants"]) for c in cols)
     pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols de France",
                                 f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
-                                [("Les cols", "/cols/")], cols, cols, tours, depmap, FR)
+                                [("Les cols", "/cols/")], cols, cols, tours, depmap, FR,
+                                liens=f'<nav class="card saison" aria-label="Les parcours de la saison"><b class="big">Au programme en {max(p["annee"] for p in parcours.values())}</b>' + "".join(
+                                    f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>")
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
         if not mc:
@@ -735,9 +803,9 @@ def main():
                                                              f"{len(dc)} cols {label} mesurés kilomètre par kilomètre, de {sp(min(alts))} à {sp(max(alts))} m d'altitude.",
                                                              [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, FR, massif=m, dep=d)
     for c in cols:
-        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X, H)
-    for cle, p in json.loads((ROOT / "data/parcours.json").read_text()).items():
-        pages[f"/cols/{cle}/"] = parcours_page(cle, p, cols, P)
+        pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X, H, parcours)
+    for cle in parcours:
+        pages[f"/cols/{cle}/"] = parcours_page(cle, parcours, cols, P)
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)

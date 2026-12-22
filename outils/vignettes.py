@@ -1,4 +1,4 @@
-"""Vignettes d'aperçu des liens partagés (WhatsApp, Messages, Facebook…) : une par col, plus une pour le jeu et les listes.
+"""Vignettes d'aperçu des liens partagés (WhatsApp, Messages, Facebook…) : une par col et par parcours, plus une pour le jeu et les listes.
 
 Format 1200 × 630 (og:image), en JPEG : la borne du col, le profil de son premier versant (celui affiché à l'ouverture de la fiche) et la marque.
 Écrites dans apercus/<col>.jpg (adresse de la page du col) et apercus/jeu.jpg, hors de cols/ que outils/pages.py vide à chaque lancement ;
@@ -22,6 +22,7 @@ from pages import url  # noqa: E402
 
 RACINE = RACINE.parent
 COLS = json.loads((RACINE / "data/cols.json").read_text())["cols"]
+PARCOURS = json.loads((RACINE / "data/parcours.json").read_text())
 L, H = 1200, 630
 # Chromium déjà installé ailleurs (variable CHROMIUM), sinon celui de playwright
 LANCEMENT = {"executable_path": os.environ["CHROMIUM"]} if os.environ.get("CHROMIUM") else {}
@@ -70,6 +71,17 @@ def vignette_col(c):
 {profil(v, 608, 250)}</div>''')
 
 
+def vignette_parcours(p):
+    """Page d'un parcours (data/parcours.json) : le profil de sa montée phare."""
+    c, v = next((c, v) for c in COLS for v in c["versants"] if v["id"] == p["cle"]["versants"][-1])
+    nom = p["h1"].removesuffix(f" {p['annee']}")
+    return _page(f'''<div class="borne"><h1 class="big" style="--t:{taille_nom(nom)}px">{html.escape(nom)}</h1>
+<p class="big">{p["annee"]}</p><small>Profil par profil</small></div>
+<div class="carte"><h2 class="big">{html.escape(c["nom"])}</h2>
+<div class="s">{virgule(v["longueur"])} km à {virgule(v["pente"])} % · {milliers(v["denivele"])} m D+</div>
+{profil(v, 608, 250)}</div>''')
+
+
 def vignette_jeu():
     """Jeu et listes : sans profil, pour ne jamais dévoiler le col du jour."""
     return _page('''<div class="borne"><h1 class="big" style="--t:64px">Quel est ce col ?</h1><p class="big">? m</p><small>Un col de France chaque jour</small></div>
@@ -96,6 +108,7 @@ def rendre(pages):
 if __name__ == "__main__":
     choix = set(sys.argv[1:])
     pages = {RACINE / "apercus" / f"{url(c)}.jpg": vignette_col(c) for c in COLS if not choix or url(c) in choix}
+    pages |= {RACINE / "apercus" / f"{cle}.jpg": vignette_parcours(p) for cle, p in PARCOURS.items() if not choix or cle in choix}
     if not choix:
         pages[RACINE / "apercus/jeu.jpg"] = vignette_jeu()
     (RACINE / "apercus").mkdir(exist_ok=True)
