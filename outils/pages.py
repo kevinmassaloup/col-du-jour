@@ -298,7 +298,7 @@ def page(path, title, desc, css, body, crumbs, script=None, image=("/apercus/jeu
 {body}
 <footer><div class="w">
   <span class="big">Directeur de course : <a href="https://kevinmassaloup.fr" target="_blank" rel="author noopener">Kevin Massaloup</a></span>
-  <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour">Contact</a><a href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener">Instagram</a><a href="/mentions-legales.html">Mentions légales</a>
+  <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour">Contact</a><a href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.facebook.com/lecoldujour/" target="_blank" rel="me noopener">Facebook</a><a href="/mentions-legales.html">Mentions légales</a>
 </div></footer>
 </body>
 </html>
