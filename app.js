@@ -2,13 +2,13 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]/g, "");
 /* Mots significatifs d'un nom, sans accents ni articles ; clé = ces mots sans « col », pour reconnaître un même col écrit autrement */
 const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
-const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
 const key = s => words(s).filter(w => w !== "col").join("");
 /* Adresse de la page d'un col (« Col du Tourmalet » → /cols/tourmalet/), même règle que outils/pages.py */
-const colUrl = n => "/cols/" + n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/’/g, "'").replace(/^(col (de la |de l'|du |des |de |d')?|la )/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "/";
+const colUrl = n => "/cols/" + n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'").replace(/^(col (de la |de l'|du |des |de |d')?|la )/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "/";
 const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 /* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
