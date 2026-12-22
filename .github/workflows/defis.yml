@@ -1,0 +1,42 @@
+# Aperçus des scores partagés pour les 30 prochains jours, voir outils/defis.py
+name: Défis
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"  # chaque lundi : plus de trois semaines de marge si un lancement échoue
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: defis
+
+jobs:
+  defis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Préparer les pages et les aperçus
+        run: |
+          pip install --quiet playwright==1.66.0
+          python -m playwright install --with-deps chromium
+          python outils/defis.py
+
+      # Un envoi fait avec le jeton du robot ne republie pas GitHub Pages : la publication est demandée à part
+      - name: Mettre en ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add defi apercus/defi
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Aperçus des scores partagés jusqu'au $(date -d '+30 days' +%d/%m/%Y)"
+          git pull --quiet --rebase
+          git push --quiet
+          gh api --silent -X POST "repos/${{ github.repository }}/pages/builds"
