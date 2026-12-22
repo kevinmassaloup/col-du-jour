@@ -357,17 +357,20 @@ def prat_html(c, v, P, start, route):
         h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="#53616d"/></svg>toilettes</span></p>'
     eau = p["eau"]
     if not eau:
-        note = "Aucun point d'eau connu sur la montée : remplis tes bidons avant de partir."
+        note = "Aucun point d'eau potable connu sur la montée : remplis tes bidons avant de partir."
     elif L - eau[-1][0] < 1:
         note = f"De l'eau jusqu'au sommet ou presque : dernier point d'eau connu au km {fr(eau[-1][0])}."
     else:
         note = f"Dernier point d'eau connu au km {fr(eau[-1][0])} ({sp(eau[-1][1])} m), à {fr(L - eau[-1][0])} km du sommet."
-    h += f'<p class="last">{note}</p><p class="fh"><b>Ravito sur la route</b></p>'
+    h += f'<p class="last">{note}</p>'
+    if p["eauDouteuse"]:
+        h += f'<p class="last">À vérifier sur place, eau peut-être non potable ou coupée : {", ".join(f"{e(nom)} (km {fr(km)})" for km, nom in p["eauDouteuse"])}.</p>'
+    h += '<p class="fh"><b>Ravito sur la route</b></p>'
     if p["ravito"]:
         h += '<ul class="rav">' + "".join(f'<li><b class="big">km {km}</b><span><b>{e(lieu)}</b> · {", ".join(t)}</span></li>' if lieu else f'<li><b class="big">km {km}</b><span>{"<b>Au sommet</b> · " if km >= L - 1.5 else ""}{", ".join(t)}</span></li>' for km, lieu, t in p["ravito"]) + "</ul>"
     else:
         h += '<p class="last">Aucun commerce repéré à moins de 150 m de la route : prévois ta musette.</p>'
-    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; commerces : Overture Maps{" ; ouverture de la route : Wikipédia" if route else ""}. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
+    return h + f'<p class="src">Eau, toilettes et parkings : © contributeurs OpenStreetMap (ODbL) ; eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0) ; commerces : Overture Maps{" ; ouverture de la route : Wikipédia" if route else ""}. Relevés le {jour(P["_"]["releve"]).split(" ", 1)[1]} à moins de 150 m de la route, non vérifiés sur place : une fontaine peut être coupée l\'hiver, un commerce fermé hors saison.</p></section>'
 
 
 def tour_html(t, y):
