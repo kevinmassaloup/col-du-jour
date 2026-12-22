@@ -1,8 +1,7 @@
 """Pages d'arrivée des scores partagés : defi/<jour>/index.html, avec le profil du jour en aperçu (apercus/defi/<jour>.jpg).
 
 Un site statique ne peut pas changer l'aperçu d'une même adresse selon le jour : chaque col du jour a donc sa page, qui renvoie
-aussitôt vers le jeu avec le score de l'ami (defi/6/?o2 → /?defi=6o2), ou vers la fiche du col depuis la réponse à un défi
-(defi/6/?fiche). Le nom du col n'est affiché ni dans la page ni dans l'image.
+aussitôt vers le jeu avec le score de l'ami (defi/6/?o2 → /?defi=6o2). Le nom du col n'est affiché ni dans la page ni dans l'image.
 Couvre aujourd'hui et les jours figés du calendrier (outils/calendrier.py). Un jour déjà prêt n'est refait que si son versant a changé.
 Dépendance : playwright (Chromium), comme outils/vignettes.py. Lancé chaque lundi par .github/workflows/defis.yml ;
 à la main : python3 outils/defis.py
@@ -13,12 +12,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from calendrier import FICHIER, FIGE
-from vignettes import COLS, RACINE, _page, profil, rendre, url
+from vignettes import COLS, RACINE, _page, profil, rendre
 
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 VERSANTS = {v["id"]: v for c in COLS for v in c["versants"]}
-FICHES = {v["id"]: f"/cols/{url(c)}/#{v['id'][len(c['id']) + 1:]}" for c in COLS for v in c["versants"]}
 
 
 def vignette(v, jour):
@@ -37,7 +35,7 @@ def page(n, versant):
 <title>Le Col du jour n°{n}</title>
 <meta property="og:type" content="website"><meta property="og:url" content="https://lecoldujour.fr/defi/{n}/"><meta property="og:title" content="Le Col du jour n°{n}"><meta property="og:description" content="Trouve le col d'après son profil, avec ou sans oreillette."><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Le Col du jour">
 <meta property="og:image" content="https://lecoldujour.fr/apercus/defi/{n}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le profil du col du jour n°{n}, à reconnaître"><meta name="twitter:card" content="summary_large_image">
-<script>location.replace(location.search.startsWith("?fiche") ? "{FICHES[versant]}" : "/?defi={n}" + location.search.slice(1))</script>
+<script>location.replace("/?defi={n}" + location.search.slice(1))</script>
 </head>
 <body><p><a href="/">Jouer au Col du jour</a></p></body>
 </html>
