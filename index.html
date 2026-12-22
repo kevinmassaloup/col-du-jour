@@ -56,6 +56,7 @@ header .col{position:relative;z-index:1;padding-top:18px;padding-bottom:calc(cla
 .borne i{display:block;height:24px;background:var(--sign)}
 .borne b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed"}
 header h1{font:italic 800 clamp(36px,8vw,52px)/1 "Barlow Condensed",sans-serif;color:light-dark(#0f2b45,#f4f8fb)}
+@media(min-width:390px){header h1{white-space:nowrap}} /* sinon il passe sur deux lignes le temps que sa police charge, et la page saute */
 header p{margin:2px 0 0;color:light-dark(#1d4466,#b9cbda);font-weight:600}
 header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;padding:4px;border-radius:14px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));max-width:380px}
