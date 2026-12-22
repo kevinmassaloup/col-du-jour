@@ -19,6 +19,7 @@ from calendrier import FICHIER, jeu
 from vignettes import LANCEMENT, RACINE
 
 FICHES = ["tourmalet", "mont-ventoux", "burdincurutcheta", "saint-nizier-du-moucherotte", "alpe-d-huez"]  # versants multiples, noms longs, apostrophe
+PAGES = ["tour-de-france", "tour-de-france-femmes", "etape-du-tour"]  # pages de data/parcours.json
 DEPASSE = """() => { const W = document.documentElement.clientWidth;
   return document.documentElement.scrollWidth > W ? [...document.querySelectorAll("body *")].filter(e => !e.closest("svg") && e.getBoundingClientRect().right > W + 1)
     .slice(0, 3).map(e => e.tagName + "." + e.className) : []; }"""
@@ -114,6 +115,14 @@ def liste(v):
     expect(v.page.locator(".cl g").first).to_be_visible()
 
 
+def saison(v, cle):
+    """Page d'un parcours : un profil du haut de page mène à sa montée."""
+    v.ouvrir(f"/cols/{cle}/")
+    lien = v.page.locator(".vue a").last
+    lien.click()
+    expect(v.page.locator(lien.get_attribute("href"))).to_be_in_viewport()
+
+
 def fiche(v, col):
     v.ouvrir(f"/cols/{col}/")
     for k in range(max(1, v.page.locator(".tabs a").count())):
@@ -128,7 +137,7 @@ def main():
     col = jeu()[cal["versants"][k]]
     nom = next(c["nom"] for c in json.loads((RACINE / "data/cols.json").read_text())["cols"] if c["id"] == col)
     parcours = [("Oreillette, gagné", oreillette, col, True), ("Oreillette, perdu", oreillette, col, False), ("Hors catégorie", hors_categorie, col, nom),
-                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste)] + [(f"Fiche {c}", fiche, c) for c in FICHES]
+                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste)] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), partial(Serveur, directory=RACINE))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     rates = 0

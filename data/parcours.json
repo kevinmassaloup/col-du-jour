@@ -1,0 +1,269 @@
+{
+  "tour-de-france": {
+    "nom": "Tour de France",
+    "court": "Tour de France",
+    "annee": 2027,
+    "titre": "Les cols du Tour de France 2027 : dates, étapes et profils",
+    "h1": "Les cols du Tour de France 2027",
+    "intro": "De la côte de Cadoudal au col de Portet, les grandes montées françaises du Tour 2027, étape par étape et du côté où passe la course.",
+    "infos": "Parcours complet",
+    "officiel": "https://www.letour.fr/fr/parcours-general",
+    "sources": [
+      ["Étapes et montées annoncées", "https://www.cyclingnews.com/pro-cycling/racing/tour-de-france-2027-route-the-complete-stage-by-stage-guide/"]
+    ],
+    "reste": "Ne sont pas détaillées : les côtes des trois étapes britanniques, la côte de Pech David (16e étape) et la butte Montmartre (21e étape).",
+    "cle": {
+      "titre": "Le jour à ne pas rater : le 22 juillet",
+      "texte": "Soulor, Tourmalet, Hourquette d'Ancizan, Portet : la 18e étape empile {km} km de montée et {d} m de dénivelé, le plus gros total de cette page. Elle finit au col de Portet, à 2 215 m.",
+      "versants": ["soulor-ferrieres", "tourmalet-luz-saint-sauveur", "ancizan-sainte-marie-de-campan", "portet-saint-lary-soulan"]
+    },
+    "etapes": [
+      {
+        "n": 5,
+        "date": "2027-07-07",
+        "trajet": "Pontorson – Plumelec",
+        "distance": 178,
+        "texte": "Une côte courte et raide, montée deux fois dans le final.",
+        "montees": [
+          {"versant": "cadoudal-plumelec-manoir-de-cadoudal", "annonce": [1.7, 6.2], "fois": 2}
+        ]
+      },
+      {
+        "n": 8,
+        "date": "2027-07-10",
+        "trajet": "Bourges – Le Creusot",
+        "distance": 224,
+        "texte": "Deux montées autour du Creusot, dans les 40 derniers kilomètres.",
+        "montees": [
+          {"nom": "Côte de la Croix de la Libération", "annonce": [4.6, 5.3], "km": 189},
+          {"nom": "Signal d'Uchon", "annonce": [5.7, 5.7], "km": 206.5}
+        ]
+      },
+      {
+        "n": 9,
+        "date": "2027-07-11",
+        "trajet": "Villars-les-Dombes – Grand Colombier",
+        "distance": 162,
+        "texte": "Quatre montées dans l'Ain et une arrivée au sommet.",
+        "montees": [
+          {"versant": "berthiand-serrieres-sur-ain", "annonce": [6.3, 7.5], "km": 57.5},
+          {"nom": "Côte des Neyrolles", "annonce": [3.6, 7.7], "km": 77},
+          {"versant": "richemond-injoux-genissiat", "annonce": [7.7, 6.0], "km": 115, "note": "Côté déduit du tracé annoncé, à confirmer."},
+          {"versant": "colombier-culoz", "annonce": [17.4, 7.1], "km": 162}
+        ]
+      },
+      {
+        "n": 10,
+        "date": "2027-07-13",
+        "trajet": "Annecy – Sallanches",
+        "distance": 171,
+        "texte": "Du Salève au pied du Mont-Blanc, avec deux passages dans la côte de Domancy, celle du titre mondial de Bernard Hinault en 1980.",
+        "montees": [
+          {"versant": "plansaleve-cruseilles", "annonce": [9.6, 5.4], "km": 26},
+          {"nom": "Montée de Brison", "annonce": [5.0, 10.2], "km": 74, "fiche": "solaison-bonneville-par-brizon", "note": "C'est une partie de la montée du col de Solaison."},
+          {"nom": "Côte de Domancy", "annonce": [2.5, 9.4], "km": 111.5},
+          {"versant": "bettex-saint-gervais-les-bains", "annonce": [5.5, 8.0], "km": 126.5},
+          {"nom": "Côte du plateau d'Assy", "annonce": [5.1, 7.5], "km": 147.5},
+          {"nom": "Côte de Domancy, deuxième passage", "annonce": [2.5, 9.4], "km": 162}
+        ]
+      },
+      {
+        "n": 11,
+        "date": "2027-07-14",
+        "trajet": "Cluses – Les Saisies",
+        "distance": 150,
+        "texte": "Les cinq montées de L'Étape du Tour, que des milliers d'amateurs grimpent trois jours plus tôt.",
+        "lien": ["Les cols de L'Étape du Tour", "/cols/etape-du-tour/"],
+        "arrivee": "saisies",
+        "montees": [
+          {"versant": "colombiere-cluses", "annonce": [15.9, 7.0], "km": 16},
+          {"versant": "croixfry-la-clusaz", "annonce": [7.2, 5.5], "km": 40},
+          {"versant": "forclazqueige-ugine", "annonce": [5.1, 8.2], "km": 85},
+          {"versant": "pre-beaufort", "annonce": [12.6, 7.8], "km": 113},
+          {"versant": "bisanne-villard-sur-doron", "annonce": [12.4, 8.3], "km": 146}
+        ]
+      },
+      {
+        "n": 14,
+        "date": "2027-07-17",
+        "trajet": "Montpellier – Mende",
+        "distance": 199,
+        "texte": "Une traversée des Cévennes, et la Croix Neuve à 1,5 km de l'arrivée.",
+        "montees": [
+          {"nom": "Col du Vent", "annonce": [8.4, 5.8], "km": 40.5},
+          {"versant": "lusette-le-vigan", "annonce": [11.6, 7.3], "km": 108.5},
+          {"nom": "Côte de l'Estrade", "annonce": [5.7, 8.3], "km": 175},
+          {"versant": "croixneuve-mende", "annonce": [3.0, 10.1], "km": 197.5}
+        ]
+      },
+      {
+        "n": 18,
+        "date": "2027-07-22",
+        "trajet": "Pau – Saint-Lary-Soulan",
+        "distance": 174,
+        "texte": "Quatre cols des Pyrénées, et l'arrivée tout en haut du col de Portet.",
+        "montees": [
+          {"versant": "soulor-ferrieres", "annonce": [11.8, 7.3], "km": 50},
+          {"versant": "tourmalet-luz-saint-sauveur", "annonce": [19.0, 7.4], "km": 106.5},
+          {"versant": "ancizan-sainte-marie-de-campan", "annonce": [8.2, 5.1], "km": 140.5},
+          {"versant": "portet-saint-lary-soulan", "annonce": [16.0, 8.7], "km": 174}
+        ]
+      },
+      {
+        "n": 19,
+        "date": "2027-07-23",
+        "trajet": "Hasparren – Laruns",
+        "distance": 160,
+        "texte": "Le Pays basque puis le Béarn, avec Marie-Blanque à moins de 20 km de l'arrivée.",
+        "montees": [
+          {"versant": "burdin-mendive", "annonce": [8.7, 9.3], "km": 44.5},
+          {"versant": "bagargui-iraty-plateau-de-cize", "annonce": [4.8, 6.4], "km": 52.5},
+          {"versant": "soudet-sainte-engrace", "annonce": [15.1, 7.2], "km": 95.5},
+          {"versant": "marieblanque-escot", "annonce": [7.7, 8.6], "km": 141.5}
+        ]
+      }
+    ],
+    "aussi": [
+      {
+        "titre": "Et le Tour de France Femmes ?",
+        "texte": "Il se joue du 30 juillet au 7 août 2027 : La Loge des Gardes, le massif du Sancy, puis l'arrivée finale au sommet du puy de Dôme.",
+        "liens": [
+          ["Voir les cols du Tour Femmes", "/cols/tour-de-france-femmes/"]
+        ]
+      },
+      {
+        "titre": "À ton tour, le 11 juillet",
+        "texte": "L'Étape du Tour emmène des amateurs sur les cinq montées de la 11e étape, de Cluses aux Saisies.",
+        "liens": [
+          ["Voir les cols de L'Étape du Tour", "/cols/etape-du-tour/"]
+        ]
+      }
+    ]
+  },
+  "tour-de-france-femmes": {
+    "nom": "Tour de France Femmes",
+    "court": "Tour Femmes",
+    "annee": 2027,
+    "titre": "Les cols du Tour de France Femmes 2027 : dates et profils",
+    "h1": "Les cols du Tour de France Femmes 2027",
+    "intro": "Trois étapes de montagne pour finir, de La Loge des Gardes au puy de Dôme, du 5 au 7 août 2027.",
+    "infos": "Parcours complet",
+    "officiel": "https://www.letourfemmes.fr/fr/parcours-general",
+    "sources": [
+      ["Étapes et montées annoncées", "https://www.cyclingnews.com/pro-cycling/womens-cycling/tour-de-france-femmes-2027-route-the-complete-stage-by-stage-guide/"],
+      ["L'Étape du Tour Femmes", "https://www.letourfemmes.fr/fr/actus/2027/sacre-au-puy-de-dome/1302629"]
+    ],
+    "reste": "Les côtes des étapes 1 à 6, plus courtes, ne sont pas détaillées.",
+    "cle": {
+      "titre": "Tout se joue au puy de Dôme",
+      "texte": "Le Tour Femmes s'achève le samedi 7 août au sommet du volcan, après sept autres côtes. Depuis Orcines, notre profil compte {km} km et {d} m de dénivelé ; la course annonce la montée de plus bas, sur 11,3 km.",
+      "versants": ["puydedome-orcines"]
+    },
+    "etapes": [
+      {
+        "n": 7,
+        "date": "2027-08-05",
+        "trajet": "Nevers – La Loge des Gardes",
+        "distance": 155,
+        "texte": "Arrivée au sommet, dans les monts de la Madeleine.",
+        "montees": [
+          {"nom": "Côte du Point du Jour", "annonce": [2.1, 8.6]},
+          {"versant": "logedesgardes-laprugne", "annonce": [6.7, 7.1]}
+        ]
+      },
+      {
+        "n": 8,
+        "date": "2027-08-06",
+        "trajet": "La Bourboule – Clermont-Ferrand",
+        "distance": 151,
+        "texte": "Six montées à travers le Sancy et la chaîne des Puys.",
+        "montees": [
+          {"nom": "Côte de la Stèle", "annonce": [5.4, 5.0]},
+          {"versant": "croixstrobert-monneaux-chambon-sur-lac", "annonce": [5.2, 6.4]},
+          {"versant": "croixmorand-mont-dore", "annonce": [6.8, 5.0]},
+          {"nom": "Côte de Murol", "annonce": [3.3, 5.3]},
+          {"nom": "Côte de Rouillas", "annonce": [2.3, 6.1]},
+          {"nom": "Côte de Charade", "annonce": [6.0, 5.9]}
+        ]
+      },
+      {
+        "n": 9,
+        "date": "2027-08-07",
+        "trajet": "Clermont-Ferrand – Puy de Dôme",
+        "distance": 170,
+        "texte": "Huit montées pour la dernière étape, dont l'arrivée au sommet.",
+        "montees": [
+          {"nom": "Côte de Ternant", "annonce": [5.1, 6.3]},
+          {"nom": "Côte de l'Étang des Ouches", "annonce": [4.7, 5.1]},
+          {"nom": "Côte des Fades", "annonce": [4.2, 4.6]},
+          {"nom": "Côte du Bouchet", "annonce": [1.9, 7.0]},
+          {"nom": "Côte de Boisse", "annonce": [1.3, 7.3]},
+          {"nom": "Côte de Saint-Jacques-d'Ambur", "annonce": [2.6, 5.9]},
+          {"nom": "Côte de La Mouteyre", "annonce": [5.3, 6.2]},
+          {"versant": "puydedome-orcines", "annonce": [11.3, 7.8]}
+        ]
+      }
+    ],
+    "aussi": [
+      {
+        "id": "etape-du-tour-femmes",
+        "titre": "L'Étape du Tour Femmes",
+        "texte": "Le dimanche 8 août 2027, les amateurs partent du pied du puy de Dôme pour rejoindre le circuit de Charade : 138 km et 2 460 m de dénivelé. Deux montées sont annoncées, la côte de Guéry et Super-Besse. Le tracé détaillé n'est pas encore publié.",
+        "liens": [
+          ["Voir la fiche de Super-Besse", "/cols/super-besse/"],
+          ["Voir les cols de L'Étape du Tour", "/cols/etape-du-tour/"]
+        ]
+      },
+      {
+        "titre": "Et le Tour de France ?",
+        "texte": "En juillet, le Tour passe par le Grand Colombier, le Beaufortain et le Tourmalet, avant une arrivée au col de Portet.",
+        "liens": [
+          ["Voir les cols du Tour de France", "/cols/tour-de-france/"]
+        ]
+      }
+    ]
+  },
+  "etape-du-tour": {
+    "nom": "L'Étape du Tour",
+    "court": "L'Étape du Tour",
+    "annee": 2027,
+    "titre": "Les 5 cols de L'Étape du Tour 2027 : profils, pentes et GPX",
+    "h1": "Les cols de L'Étape du Tour 2027",
+    "intro": "Cinq montées de Cluses aux Saisies, le dimanche 11 juillet 2027, sur les routes de la 11e étape du Tour.",
+    "reperes": ["154 km", "4 850 m de dénivelé", "16 000 participants"],
+    "infos": "Inscriptions et règlement",
+    "officiel": "https://www.letapedutourdefrance.com/",
+    "sources": [
+      ["Parcours", "https://www.letapedutourdefrance.com/en/news/discover-the-route-of-letape-du-tour-de-france-2027/203"],
+      ["montées annoncées", "https://www.cyclingnews.com/pro-cycling/racing/tour-de-france-2027-route-the-complete-stage-by-stage-guide/"]
+    ],
+    "cle": {
+      "titre": "Garde des jambes pour la fin",
+      "texte": "Le col du Pré et la montée de Bisanne s'enchaînent dans les 50 derniers kilomètres : {km} km de montée et {d} m de dénivelé à eux deux. Après Bisanne, il reste environ 4 km jusqu'à l'arrivée aux Saisies.",
+      "versants": ["pre-beaufort", "bisanne-villard-sur-doron"]
+    },
+    "montees": [
+      {"versant": "colombiere-cluses", "annonce": [15.9, 7.0], "note": "Notre profil part du centre de Cluses, avec trois kilomètres presque plats avant la pente."},
+      {"versant": "croixfry-la-clusaz", "annonce": [7.2, 5.5]},
+      {"versant": "forclazqueige-ugine", "annonce": [5.1, 8.2]},
+      {"versant": "pre-beaufort", "annonce": [12.6, 7.8]},
+      {"versant": "bisanne-villard-sur-doron", "annonce": [12.4, 8.3]}
+    ],
+    "aussi": [
+      {
+        "titre": "Et L'Étape du Tour Femmes ?",
+        "texte": "Elle se court le dimanche 8 août 2027, au lendemain de l'arrivée du Tour Femmes au puy de Dôme : 138 km et 2 460 m de dénivelé dans le massif du Sancy.",
+        "liens": [
+          ["Voir L'Étape du Tour Femmes", "/cols/tour-de-france-femmes/#etape-du-tour-femmes"]
+        ]
+      },
+      {
+        "titre": "Trois jours plus tard, les pros",
+        "texte": "Le mercredi 14 juillet, le Tour prend la même direction, de Cluses aux Saisies, par les cinq mêmes montées.",
+        "liens": [
+          ["Voir les cols du Tour de France", "/cols/tour-de-france/"]
+        ]
+      }
+    ]
+  }
+}
