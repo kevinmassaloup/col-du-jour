@@ -331,7 +331,7 @@ def prat_html(c, v, P, start, route):
         nom, km = p["velo"]
         rows.append(("Vélociste", f"{e(nom)}, {f'à {fr(km)} km' if km >= .5 else 'au départ'}"))
     if route:
-        rows.append(("Route", e(route["texte"])))
+        rows.append(("Info route", e(route["texte"])))
     rows.append(("Carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
     h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
     # Repères eau et toilettes, fusionnés à moins de 300 m
