@@ -589,14 +589,13 @@ function start(C, cal) {
   });
 
   /* Partage : menu de partage du système sur mobile, copie dans le presse-papiers ailleurs.
-     Le lien porte le score (defi/<jour>/?o2) : l'ami qui l'ouvre est défié. Sa réponse mène à la fiche du col (defi/<jour>/?fiche),
-     par une adresse et un aperçu qui ne donnent pas la réponse à ceux de la conversation qui n'ont pas encore joué. */
+     Le lien porte le score (defi/<jour>/?o2) : l'ami qui l'ouvre est défié. Sa réponse mène à la fiche du col, dont l'aperçu montre le nom. */
   $("share").addEventListener("click", async () => {
     const n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = D.g.map(g => g === T.ci ? "✅" : "❌").join("");
     const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qa != null ? " · avec oreillette" : "");
     const txt = `${D.df ? duelAmi(D.df).s + "\n" : ""}${verdict} ${D.win ? "🚴" : "🚐"}\nLe Col du jour n°${N} · Mode ${LVN[L]}\n${row}\n` +
-      (D.df ? "Déjà joué ? Découvre les infos et anecdotes de ce col : " : `Tu fais ${D.win && n === 1 ? "aussi bien" : "mieux"} ? `) +
-      `https://lecoldujour.fr/defi/${N}/?${D.df ? "fiche" : (L === "o" ? "o" : "h") + (D.win ? n : 0)}`;
+      (D.df ? `Découvre les infos et anecdotes de ce col : https://lecoldujour.fr${colUrl(T.n)}?partage#${T.id.slice(T.ci.length + 1)}`
+        : `Tu fais ${D.win && n === 1 ? "aussi bien" : "mieux"} ? https://lecoldujour.fr/defi/${N}/?${L === "o" ? "o" : "h"}${D.win ? n : 0}`);
     /* Premier score partagé : badge Radio Tour */
     const radio = () => { track("partage"); if (!S.bx?.radio) { (S.bx ||= {}).radio = N; save(); showBadges(); } };
     if (SHARE) { try { await navigator.share({text: txt}); radio(); } catch (e) { /* partage annulé */ } return; }
