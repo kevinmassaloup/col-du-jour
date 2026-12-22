@@ -112,13 +112,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,sv
 .big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
 .w{max-width:1120px;margin-inline:auto;padding-inline:16px}
 /* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
-.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:#13202c}}}
-.nav{background:#13202c;color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:light-dark(#13202c,#1f384f)}}}
+.nav{background:light-dark(#13202c,#1f384f);color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
 .logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
 .nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:8px 10px;border-radius:10px;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap}
 .nav nav a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
-.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+/* Bas en --bg, et montagnes arrêtées un peu avant (V166) : sinon un trait apparaît quand la hauteur tombe sur une fraction de pixel */
+.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2) calc(100% - 2px),var(--bg) 0);overflow:hidden}
 .hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
 .hero .w{position:relative;padding-top:14px;padding-bottom:56px}
 .crumb{margin:0 0 18px;font-size:14px;font-weight:600;color:light-dark(#1d4466,#b9cbda)}.crumb a{text-underline-offset:2px}
@@ -245,7 +246,7 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14
 #zone{margin:0 0 10px;font-weight:600}#zone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}#cols>.hl{outline:3px solid var(--sign);outline-offset:2px}
 @media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
-MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V170 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V170 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V170 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
+MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V166 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V166 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V166 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
 LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
 

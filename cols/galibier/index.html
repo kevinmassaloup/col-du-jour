@@ -35,13 +35,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,sv
 .big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
 .w{max-width:1120px;margin-inline:auto;padding-inline:16px}
 /* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
-.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:#13202c}}}
-.nav{background:#13202c;color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:light-dark(#13202c,#1f384f)}}}
+.nav{background:light-dark(#13202c,#1f384f);color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
 .logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
 .nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:8px 10px;border-radius:10px;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap}
 .nav nav a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
-.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+/* Bas en --bg, et montagnes arrêtées un peu avant (V166) : sinon un trait apparaît quand la hauteur tombe sur une fraction de pixel */
+.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2) calc(100% - 2px),var(--bg) 0);overflow:hidden}
 .hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
 .hero .w{position:relative;padding-top:14px;padding-bottom:56px}
 .crumb{margin:0 0 18px;font-size:14px;font-weight:600;color:light-dark(#1d4466,#b9cbda)}.crumb a{text-underline-offset:2px}
@@ -136,7 +137,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
   <a class="logo big" href="/"><i aria-hidden="true"></i>Le Col du jour</a>
   <nav aria-label="Navigation principale"><a href="/">Jouer</a><a href="/cols/" aria-current="page">Les cols</a></nav>
 </div></header>
-<section class="hero"><svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V170 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V170 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V170 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg><div class="w"><nav aria-label="Fil d'Ariane"><p class="crumb"><a href="/cols/">Les cols</a> › <a href="/cols/alpes-du-nord/">Alpes du Nord</a> › <a href="/cols/alpes-du-nord/savoie/">Savoie</a> › <span aria-current="page">Col du Galibier</span></p></nav><div class="hero-in">
+<section class="hero"><svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V166 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V166 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V166 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg><div class="w"><nav aria-label="Fil d'Ariane"><p class="crumb"><a href="/cols/">Les cols</a> › <a href="/cols/alpes-du-nord/">Alpes du Nord</a> › <a href="/cols/alpes-du-nord/savoie/">Savoie</a> › <span aria-current="page">Col du Galibier</span></p></nav><div class="hero-in">
 <div class="borne"><h1 class="big">Col du Galibier</h1><p class="big">2 642 m</p><small>Savoie</small></div>
 <div class="intro"><p class="lede">L&#x27;un des plus hauts cols routiers franchis par le Tour de France.</p><ul class="chips"><li class="tag">Massif : Arves / Cerces</li><li class="tag">Entre la Maurienne et le Briançonnais</li><li class="tag">2 versants</li><li class="tag">Au Tour depuis 1911</li></ul><button class="share" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg><span>Partager ce col</span></button></div></div></div></section>
 <main class="w" data-id="galibier" data-n="Col du Galibier" data-a="2642">
