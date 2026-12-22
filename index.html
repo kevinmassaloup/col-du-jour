@@ -65,13 +65,13 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 .th{margin-left:auto;align-self:flex-start;flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1));color:light-dark(#0f2b45,#dbe6ef);display:grid;place-items:center}
 .th svg{width:20px;height:20px}
 .th+.ig{margin-left:-6px}
-.site{background:#13202c;color:#fff}.site .col{display:flex;justify-content:flex-end;gap:4px;padding-block:6px}
+.site{background:light-dark(#13202c,#1f384f);color:#fff}.site .col{display:flex;justify-content:flex-end;gap:4px;padding-block:6px}
 .site a{padding:6px 12px;border-radius:10px;text-decoration:none;font-size:19px;font-weight:600;color:inherit;min-height:40px}
 .site a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
 .site a:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 /* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
-.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:#13202c}}}
-.mnt{position:absolute;inset:auto 0 0 0;width:100%;height:clamp(96px,20vw,150px);display:block}
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:light-dark(#13202c,#1f384f)}}}
+.mnt{position:absolute;inset:auto 0 -1px;width:100%;height:clamp(96px,20vw,150px);display:block}
 
 /* Col du jour */
 #daily .col{display:grid;gap:16px;padding-top:4px;padding-bottom:28px}

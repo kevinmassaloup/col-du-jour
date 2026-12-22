@@ -112,14 +112,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,sv
 .big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
 .w{max-width:1120px;margin-inline:auto;padding-inline:16px}
 /* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
-.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:#13202c}}}
-.nav{background:#13202c;color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:light-dark(#13202c,#1f384f)}}}
+.nav{background:light-dark(#13202c,#1f384f);color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
 .logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
 .nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:8px 10px;border-radius:10px;text-decoration:none;font-size:19px;font-weight:600;white-space:nowrap}
 .nav nav a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
 .hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
-.hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
+.hero>svg{position:absolute;inset:auto 0 -1px;width:100%;height:150px;display:block}
 .hero .w{position:relative;padding-top:14px;padding-bottom:56px}
 .crumb{margin:0 0 18px;font-size:14px;font-weight:600;color:light-dark(#1d4466,#b9cbda)}.crumb a{text-underline-offset:2px}
 .lede{margin:0;font-size:19px;font-weight:600;line-height:1.35;color:var(--deep)}
