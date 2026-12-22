@@ -1,0 +1,31 @@
+{
+  "etape-du-tour": {
+    "nom": "L'Étape du Tour",
+    "titre": "Les 5 cols de L'Étape du Tour 2027 : profils, pentes et GPX",
+    "h1": "Les cols de L'Étape du Tour 2027",
+    "intro": "Cinq montées de Cluses aux Saisies, le dimanche 11 juillet 2027, sur les routes de la 11e étape du Tour.",
+    "reperes": ["154 km", "4 850 m de dénivelé", "16 000 participants"],
+    "officiel": "https://www.letapedutourdefrance.com/",
+    "sources": [
+      ["Parcours", "https://www.letapedutourdefrance.com/en/news/discover-the-route-of-letape-du-tour-de-france-2027/203"],
+      ["montées annoncées", "https://www.cyclingnews.com/pro-cycling/racing/tour-de-france-2027-route-the-complete-stage-by-stage-guide/"]
+    ],
+    "cle": {
+      "titre": "Garde des jambes pour la fin",
+      "texte": "Le col du Pré et la montée de Bisanne s'enchaînent dans les 50 derniers kilomètres : {km} km de montée et {d} m de dénivelé à eux deux. Après Bisanne, il reste environ 4 km jusqu'à l'arrivée aux Saisies.",
+      "versants": ["pre-beaufort", "bisanne-villard-sur-doron"]
+    },
+    "montees": [
+      {"versant": "colombiere-cluses", "annonce": [15.9, 7.0], "note": "Notre profil part du centre de Cluses, avec trois kilomètres presque plats avant la pente."},
+      {"versant": "croixfry-la-clusaz", "annonce": [7.2, 5.5]},
+      {"versant": "forclazqueige-ugine", "annonce": [5.1, 8.2]},
+      {"versant": "pre-beaufort", "annonce": [12.6, 7.8]},
+      {"versant": "bisanne-villard-sur-doron", "annonce": [12.4, 8.3]}
+    ],
+    "aussi": {
+      "titre": "Et L'Étape du Tour Femmes ?",
+      "texte": "Elle se court le dimanche 8 août 2027 autour du puy de Dôme : 138 km et 2 460 m de dénivelé, avec notamment la côte de Guéry et la montée de Super-Besse.",
+      "source": "https://www.letourfemmes.fr/fr/actus/2027/sacre-au-puy-de-dome/1302629"
+    }
+  }
+}

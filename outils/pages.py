@@ -1,7 +1,8 @@
 """Génère les pages de l'onglet « Les cols » (HTML statique, pour le référencement).
 
 Entrées : data/cols.json et data/versants/<id>.json. Sorties : cols/index.html (liste), cols/<massif>/index.html,
-cols/<massif>/<département>/index.html (dès 3 cols), cols/<col>/index.html et sitemap.xml ; met aussi à jour
+cols/<massif>/<département>/index.html (dès 3 cols), cols/<col>/index.html, cols/<parcours>/index.html
+(data/parcours.json) et sitemap.xml ; met aussi à jour
 data/calendrier.json (outils/calendrier.py).
 À relancer après chaque changement de données : python3 outils/pages.py (depuis la racine du dépôt).
 """
@@ -255,6 +256,22 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 #pop{list-style:none;margin:0;padding:0}
 #zone{margin:0 0 10px;font-weight:600}#zone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}#cols>.hl{outline:3px solid var(--sign);outline-offset:2px}
 @media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
+
+CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.intro{display:grid;gap:14px;max-width:680px;margin-top:6px}@media(max-width:480px){.lede{font-size:17px}}
+.vue{padding:16px}.vue h2{font-size:24px}.vue>p{margin:4px 0 14px;font-size:14px;color:var(--soft)}
+.vue ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(4px,1.2vw,14px)}
+.vue li>a{display:block;text-align:center;text-decoration:none;font-size:13px;line-height:1.2}.vue svg{display:block;width:100%;height:clamp(130px,22vw,220px)}
+.vue b{display:block;margin-top:6px;font-size:22px;line-height:1}.vue a>span{display:none;font-weight:600}.vue a:hover b,.vue a:hover span{text-decoration:underline;text-underline-offset:3px}
+.vue .leg{margin-top:12px}.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.txt{max-width:760px}.txt p{margin:8px 0 0}
+.mts{list-style:none;margin:0;padding:0;display:grid;gap:16px}.mt{padding:16px;display:grid;gap:14px;scroll-margin-top:16px}
+.mt header{display:flex;gap:14px;align-items:center}.mt h2{font-size:28px;line-height:1}.mt header p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.mt .g{display:grid;gap:12px;align-content:start}.mt .g p{margin:0;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.figs div{background:var(--panel);border-radius:12px;padding:8px 4px}.figs b{display:block;font-size:23px;line-height:1.05;white-space:nowrap}.figs span{font-size:13px;color:var(--soft)}
+.pf{margin:0}.pf svg{display:block;width:100%;height:150px}.pf figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;color:var(--soft)}
+.go{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:12px;font-weight:700;text-align:center;text-decoration:none}.go:hover{background:var(--ink);color:var(--bg)}
+@media(min-width:800px){.vue a>span{display:block;margin-top:2px}.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px 28px;padding:22px}.mt header{grid-column:1/-1}.mt .pf{order:1}.mt .pf svg{height:210px}.go{justify-self:start}}"""
 
 MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V166 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V166 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V166 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
@@ -628,6 +645,49 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js")
 
 
+def profil_svg(c, v, bas, haut):
+    """Profil statique d'une montée, une bande de couleur par kilomètre, entre les altitudes bas et haut."""
+    L, z, bandes = v["longueur"], v["altitudeDepart"], ""
+    for i, g in enumerate(v["pentesKm"]):
+        x1 = min(i + 1, L)
+        z1 = c["altitude"] if i == len(v["pentesKm"]) - 1 else z + g * 10
+        bandes += f'<path style="fill:{color(g)}" d="M{i * 100} {haut - bas}V{haut - z:.0f}L{x1 * 100:.0f} {haut - z1:.0f}V{haut - bas}Z"/>'
+        z = z1
+    return f'<svg viewBox="0 0 {L * 100:.0f} {haut - bas}" preserveAspectRatio="none" aria-hidden="true">{bandes}</svg>'
+
+
+def parcours_page(cle, p, cols, P):
+    """Page d'un parcours (data/parcours.json) : ses montées dans l'ordre, du côté où passe la course."""
+    trouve = {v["id"]: (c, v) for c in cols for v in c["versants"]}
+    montees = [(*trouve[m["versant"]], m) for m in p["montees"]]
+    bas, haut = min(v["altitudeDepart"] for _, v, _ in montees) - 150, max(c["altitude"] for c, _, _ in montees)
+    crumbs = [("Les cols", "/cols/"), (p["nom"], f"/cols/{cle}/")]
+    vue = "".join(f'<li style="flex:{v["longueur"]} 1 0"><a href="#{url(c)}" aria-label="{i}. {e(c["nom"])}">{profil_svg(c, v, bas, haut)}<b class="big">{i}</b><span>{e(c["nom"])}</span></a></li>'
+                  for i, (c, v, _) in enumerate(montees, 1))
+    cartes = []
+    for i, (c, v, m) in enumerate(montees, 1):
+        k, eau = v["pentesKm"], P[v["id"]]["eau"]
+        figs = [(f"{fr(v['longueur'])} km", "longueur"), (f"{fr(v['pente'])} %", "pente moy."), (f"{sp(v['denivele'])} m", "D+"), (f"{fr(max(k))} %", "pire km")]
+        dernier = f"Dernier point d'eau repéré : {'au départ' if eau[-1][0] < .3 else 'km ' + fr(eau[-1][0])}." if eau else "Aucun point d'eau repéré sur la montée : pars avec les bidons pleins."
+        cartes.append(f"""<li class="card mt" id="{url(c)}"><header><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])} m</b></span><div><h2 class="big">{i}. {e(c["nom"])}</h2><p>Depuis {e(v["depart"])} · {LVL[lvl(c, v)]}</p></div></header>
+<figure class="pf">{profil_svg(c, v, v["altitudeDepart"] - 80, c["altitude"])}<figcaption><span>{e(v["depart"])}, {sp(v["altitudeDepart"])} m</span><span>Sommet, {sp(c["altitude"])} m</span></figcaption></figure>
+<div class="g"><div class="figs">{"".join(f'<div><b class="big">{a}</b><span>{b}</span></div>' for a, b in figs)}</div>
+<p>Le kilomètre le plus dur est le {nth(k.index(max(k)) + 1)}. {dernier}</p>
+<p class="src">Annoncé pour la course : {" km à ".join(fr(x).removesuffix(",0") for x in m["annonce"])} %.{" " + e(m["note"]) if "note" in m else ""}</p>
+<a class="go" href="/cols/{url(c)}/#{v["id"][len(c["id"]) + 1:]}">Carte, GPX et météo de la montée</a></div></li>""")
+    fin = [trouve[i][1] for i in p["cle"]["versants"]]
+    texte = p["cle"]["texte"].format(km=fr(sum(v["longueur"] for v in fin)), d=sp(sum(v["denivele"] for v in fin)))
+    body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<h1 class="big">{e(p["h1"])}</h1>
+<div class="intro"><p class="lede">{e(p["intro"])}</p><ul class="chips">{"".join(f'<li class="tag">{e(x)}</li>' for x in p["reperes"])}</ul></div></div></section>
+<main class="w"><p class="src">Page indépendante, sans lien avec l'organisateur. Inscriptions et règlement : <a href="{e(p["officiel"])}">site officiel</a>.</p><section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">Les {len(montees)} montées à la même échelle</h2><p>Dans l'ordre du parcours, sans les descentes ni les vallées. Touche un profil pour voir la montée.</p><ol>{vue}</ol>{LEG}</section>
+<section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
+<section class="txt" aria-labelledby="fin"><h2 id="fin" class="big">{e(p["cle"]["titre"])}</h2><p>{e(texte)}</p></section>
+<ol class="mts">{"".join(cartes)}</ol>
+<section class="txt" aria-labelledby="aussi"><h2 id="aussi" class="big">{e(p["aussi"]["titre"])}</h2><p>{e(p["aussi"]["texte"])} <a href="{e(p["aussi"]["source"])}">Source</a></p></section>
+<p class="src">{", ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p["sources"])}. Profils calculés par Le Col du jour : routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN. Eau relevée à moins de 150 m de la route, non vérifiée sur place. Nos chiffres diffèrent de ceux de la course quand le point de départ n'est pas le même.</p></main>"""
+    return page(f"/cols/{cle}/", p["titre"], p["intro"] + " Le profil de chaque col, kilomètre par kilomètre.", CSS_PARCOURS, body, crumbs)
+
+
 def main():
     calendrier.main()
     data = json.loads((ROOT / "data/cols.json").read_text())
@@ -676,6 +736,8 @@ def main():
                                                              [("Les cols", "/cols/"), (m, f"/cols/{slug(m)}/"), (d, f"/cols/{slug(m)}/{slug(d)}/")], dc, cols, tours, depmap, FR, massif=m, dep=d)
     for c in cols:
         pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X, H)
+    for cle, p in json.loads((ROOT / "data/parcours.json").read_text()).items():
+        pages[f"/cols/{cle}/"] = parcours_page(cle, p, cols, P)
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
