@@ -210,7 +210,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .near li{transition:transform .15s,border-color .15s}.near li:hover,.near li:focus-within{border-color:var(--sign);transform:translateY(-2px)}.near li:hover .big,.near li:focus-within .big{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.near li:hover a::after,.near li:focus-within a::after{color:var(--ink)}.near a{-webkit-tap-highlight-color:transparent}.near li:active{border-color:var(--sign);box-shadow:0 0 0 2px var(--sign);transform:scale(.98)}.near .big{display:block;font-size:20px;line-height:1.05}.near .big+span{font-size:14px;color:var(--soft)}
 @media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}.share{justify-self:start}}"""
 
-CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
+CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.lede{font-size:17px}}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
 .search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,sans-serif;min-height:50px}
 .search svg{flex:none;color:var(--soft)}
