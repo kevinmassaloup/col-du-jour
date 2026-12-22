@@ -103,7 +103,7 @@ CSS = """@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(/fonts/barlow-condensed-800-italic.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1822);--ink:light-dark(#13202c,#eef3f7);--soft:light-dark(#53616d,#9fb0bf);--line:light-dark(#e2e8ee,#24384a);--panel:light-dark(#f4f7fa,#142332);--card:light-dark(#fff,#172838);--sky1:light-dark(#7cc4ec,#0a1420);--sky2:light-dark(#dff2fb,#1c3348);--m1:light-dark(#b5d3e6,#2f4c68);--m2:light-dark(#7fa8c4,#243d56);--m3:light-dark(#3d6f93,#182d42);--sign:#ffd100;--signink:#1a1a12;--g10:light-dark(#222,#6b0f0a);--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--deep:light-dark(#0f2b45,#eef3f7);--shadow:0 1px 0 light-dark(#dfe6ec,#0a121a),0 8px 24px -12px light-dark(rgba(19,32,44,.25),rgba(0,0,0,.6))}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1822);--ink:light-dark(#13202c,#eef3f7);--soft:light-dark(#53616d,#9fb0bf);--wc:light-dark(#7a4fb5,#b794f0);--line:light-dark(#e2e8ee,#24384a);--panel:light-dark(#f4f7fa,#142332);--card:light-dark(#fff,#172838);--sky1:light-dark(#7cc4ec,#0a1420);--sky2:light-dark(#dff2fb,#1c3348);--m1:light-dark(#b5d3e6,#2f4c68);--m2:light-dark(#7fa8c4,#243d56);--m3:light-dark(#3d6f93,#182d42);--sign:#ffd100;--signink:#1a1a12;--g10:light-dark(#222,#6b0f0a);--r0:light-dark(#8693a0,#8193a5);--r1:light-dark(#a6b1bc,#5f7387);--r2:light-dark(#c3ccd4,#45596d);--r3:light-dark(#dce2e8,#2d3f51);--deep:light-dark(#0f2b45,#eef3f7);--shadow:0 1px 0 light-dark(#dfe6ec,#0a121a),0 8px 24px -12px light-dark(rgba(19,32,44,.25),rgba(0,0,0,.6))}
 :root[data-cdj=light]{color-scheme:light}:root[data-cdj=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -183,18 +183,19 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .box .src{margin-top:8px}
 .main{display:grid;gap:18px}
 .prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
-.prat dl{margin:0}.prat dl div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
-.prat dt{color:var(--soft)}.prat dd{margin:0;font-weight:700;text-align:right}
+.prat dl{margin:0;font-size:15px}.prat dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.prat dl div:first-child{border-top:0}
+.prat dt{color:var(--soft)}.prat dd{margin:0}
 .fh{margin:8px 0 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fh span{font-size:13px;color:var(--soft)}
 .frise{position:relative;height:62px;margin:0 12px}.fb{position:absolute;inset:22px 0 auto;height:6px;border-radius:3px;overflow:hidden;display:flex}
 .frise ol{list-style:none;margin:0;padding:0}.frise li{position:absolute;top:0;transform:translateX(-50%);text-align:center}
-.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;font-weight:700;white-space:nowrap;margin-top:10px}
+.frise svg{display:block;margin:0 auto;overflow:visible}.frise li>span{display:block;font-size:12px;white-space:nowrap;margin-top:10px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .leg2{margin:0;display:flex;gap:14px;font-size:12px;color:var(--soft)}.leg2 span{display:flex;align-items:center;gap:4px}
 .last{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px}
-.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rav li:first-child{border-top:0}.rav small{display:block;margin-top:2px;font-size:13px;color:var(--soft)}
+.rav{list-style:none;margin:0;padding:0}.rav li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rav li:first-child{border-top:0}.rav small{display:block;margin-top:2px;font-size:13px;color:var(--soft)}
 .hs{margin:0;padding:10px 12px;border-radius:12px;background:var(--sign);color:var(--signink);font-size:14px}
 .txt{display:grid;gap:10px;max-width:760px}.txt h2{font-size:28px}.txt p{margin:0}
+.sources summary{padding:14px 0}.sources summary small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--soft)}.sources ul{list-style:none;margin:0;padding:0 0 14px;display:grid;gap:8px}
 .met{display:grid;gap:12px}.met h2{margin:0}.met .sub{margin:-12px 0 0;font-size:14px;color:var(--soft)}.met .src{margin:0}
 .mbody{display:grid;gap:12px;min-height:520px}.mbody.err{min-height:0}
 .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -323,15 +324,15 @@ def prat_html(c, v, P, start, route):
     p, L = P[v["id"]], v["longueur"]
     rows = [("Départ", f"{e(v['depart'])}, {sp(v['altitudeDepart'])} m")]
     if p["parking"]["noms"]:
-        rows.append(("Se garer au départ", e(", ".join(nom + (f" ({prix})" if prix else "") for nom, prix in p["parking"]["noms"]))))
+        rows.append(("Se garer", e(", ".join(nom + (f" ({prix})" if prix else "") for nom, prix in p["parking"]["noms"]))))
     elif p["parking"]["n"]:
-        rows.append(("Se garer au départ", f"Parking {'gratuit ' if p['parking']['gratuit'] else ''}à moins de 1 km"))
+        rows.append(("Se garer", f"Parking {'gratuit ' if p['parking']['gratuit'] else ''}à moins de 1 km"))
     if p["velo"]:
         nom, km = p["velo"]
         rows.append(("Vélociste", f"{e(nom)}, {f'à {fr(km)} km' if km >= .5 else 'au départ'}"))
     if route:
-        rows.append(("Ouverture de la route", e(route["texte"])))
-    rows.append(("Sur la carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
+        rows.append(("Route", e(route["texte"])))
+    rows.append(("Carte", f'<a href="https://www.openstreetmap.org/?mlat={start[1]:.5f}&amp;mlon={start[0]:.5f}#map=15/{start[1]:.5f}/{start[0]:.5f}">Ouvrir dans OpenStreetMap</a>'))
     h = '<section class="prat" aria-label="Infos pratiques"><h3 class="big">Infos pratiques</h3><dl>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
     # Repères eau et toilettes, fusionnés à moins de 300 m
     marks = []
@@ -353,11 +354,11 @@ def prat_html(c, v, P, start, route):
             if lab:
                 last = x
             icon = (f'<path d="{DROP}" fill="#2f8fd8" stroke="var(--card)" stroke-width="2"/>' if "eau" in kinds else "") + (
-                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="#53616d" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
+                f'<path d="{"M13 13h10v10H13z" if "eau" in kinds else "M5 5h14v14H5z"}" fill="var(--wc)" stroke="var(--card)" stroke-width="1.5"/>' if "wc" in kinds else "")
             what = " et ".join(x for x in ("point d'eau" if "eau" in kinds else "", "toilettes" if "wc" in kinds else "") if x)
             out.append(f'<li style="left:{x:.1f}%"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">{icon}</svg><span{"" if lab else " class=sr"}>{"Départ" if km < .3 else "km " + fr(km)}</span><span class="sr"> : {what}, {sp(z)} m</span></li>')
         h += f'<div class="frise"><span class="fb" aria-hidden="true">{bar}</span><ol>{"".join(out)}</ol></div>'
-        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="#53616d"/></svg>toilettes</span></p>'
+        h += '<p class="leg2" aria-hidden="true"><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="' + DROP + '" fill="#2f8fd8"/></svg>point d\'eau</span><span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="var(--wc)"/></svg>toilettes</span></p>'
     eau = p["eau"]
     if not eau:
         note = "Aucun point d'eau potable connu sur la montée : remplis tes bidons avant de partir."
@@ -424,10 +425,11 @@ def sources_html(c, t, x, consulte, route):
     passages = (t.get("femmes") or {}).get("passages")
     liens = [("présentation", x["source"]), ("anecdote", c["source"]), ("Tour de France", t.get("source")), ("Tour Femmes", passages and passages[-1][3])]
     wiki = ", ".join(f'<a href="{e(u)}">{nom}</a>' for nom, u in liens if u)
-    return (f'<section class="sources" aria-labelledby="so"><h2 id="so" class="lab">Sources</h2>'
-            f'<p class="src">Wikipédia (CC BY-SA), consulté en {consulte} : {wiki}{", ouverture de la route" if route else ""}, altitude du col. Textes rédigés par Le Col du jour.</p>'
-            '<p class="src">Profils calculés par Le Col du jour : routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes RGE ALTI de l\'IGN (Licence Ouverte 2.0). Difficulté : indice FIETS de chaque versant.</p>'
-            '<p class="src">Infos pratiques : eau, toilettes et parkings © contributeurs OpenStreetMap (ODbL), eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0), commerces et vélocistes Overture Maps.</p>'
+    return (f'<section class="sources"><details><summary><span>Sources<small>© OpenStreetMap, IGN, Wikipédia, refuges.info, Overture Maps</small></span>{CHEV}</summary><ul class="src">'
+            f'<li><b>Textes et Tour de France</b> : rédigés par Le Col du jour d\'après Wikipédia (CC BY-SA), consulté en {consulte} : {wiki}{", ouverture de la route" if route else ""}, altitude du col.</li>'
+            '<li><b>Profils</b> : calculés par Le Col du jour, routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes RGE ALTI de l\'IGN (Licence Ouverte 2.0). Difficulté : indice FIETS de chaque versant.</li>'
+            '<li><b>Eau, toilettes, parkings</b> : © contributeurs OpenStreetMap (ODbL), eau complétée avec <a href="https://www.refuges.info/">refuges.info</a> (CC BY-SA 2.0).</li>'
+            '<li><b>Commerces et vélocistes</b> : Overture Maps.</li></ul></details>'
             f'<p class="src">Une erreur ? <a href="mailto:bonjour@kevinmassaloup.fr?subject=Le%20Col%20du%20jour%20%3A%20{e(c["nom"])}">Signale-la</a>.</p></section>')
 
 
