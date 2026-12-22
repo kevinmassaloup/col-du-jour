@@ -96,7 +96,7 @@ header #day{font-size:14px;font-weight:600;opacity:.85;min-height:1lh}
 .legend span{white-space:nowrap}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
 .hints{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 6px}
-.clues h2{font:600 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.clues{scroll-margin-bottom:12px}.clues h2{font:600 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
 .rav{margin:0;font:italic 800 15px/1 "Barlow Condensed",sans-serif;color:light-dark(#8a6a00,var(--sign))}.rav.in{animation:pop .4s}
 .hint{font-size:13px;line-height:1.25;padding:6px 9px;border-radius:12px;border:1.5px dashed var(--line);color:var(--soft);display:grid;gap:1px}.hint small{font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:4px}.hint b{font-weight:600}
 .hint:not(.on) small::after{content:"";flex:none;width:9px;height:11px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M2 4.5V3a2.5 2.5 0 0 1 5 0v1.5h.5a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1Zm1.2 0h2.6V3a1.3 1.3 0 0 0-2.6 0Z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -270,6 +270,8 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 .rec.out{background:var(--ko);color:var(--ink)}
 #iN{background:var(--ink);color:var(--bg);width:100%;min-height:52px}
 .inote{font-size:14px;color:var(--soft);margin:0;text-align:center}
+/* Téléphone ou fenêtre basse : montagnes et profil moins hauts, pour voir les noms à toucher sans défiler */
+@media(max-width:480px),(max-height:800px){header .col{padding-bottom:62px}.mnt{height:56px}.prof svg{height:170px}}
 @media(max-width:480px){.duel{grid-template-columns:1fr}.vs{justify-self:center;margin-block:-18px;position:relative;z-index:1}}
 
 /* Pied de page */
@@ -334,7 +336,6 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
         <span style="--c:#4aa3e0">&lt; 4 %</span><span style="--c:#f2c200">4 à 6 %</span><span style="--c:#f07a1a">6 à 8 %</span><span style="--c:#d8261c">8 à 10 %</span><span style="--c:var(--g10)">&gt; 10 %</span>
       </div>
     </div>
-    <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"></div></div>
     <div class="play" id="play">
       <button id="ore" class="ore" type="button" role="switch" aria-checked="false"><span><b>Brancher l'oreillette</b><small id="oreS"></small></span><i aria-hidden="true"></i></button>
       <form id="f" autocomplete="off">
@@ -348,6 +349,7 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       <div class="status"><div class="pips" id="pips" aria-hidden="true"></div><span id="left"></span></div>
       <p class="msg" id="msg"></p>
     </div>
+    <div class="clues"><div class="ch"><h2>Indices</h2><p class="rav" id="rav" aria-live="polite"></p></div><div class="hints" id="hints"></div></div>
     <div class="know" id="know" hidden></div>
     <div class="grid" id="grid"></div>
     <div class="key" id="key" hidden><span style="--c:var(--ok)">bon</span><span style="--c:var(--near)">proche</span><span style="--c:var(--ko)">loin</span></div>
