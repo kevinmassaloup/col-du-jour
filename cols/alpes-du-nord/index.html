@@ -34,11 +34,13 @@ a{color:inherit}h1,h2,h3{margin:0;line-height:1.05}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible,summary:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .big{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
 .w{max-width:1120px;margin-inline:auto;padding-inline:16px}
-.nav{background:var(--ink);color:var(--bg)}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
+/* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:#13202c}}}
+.nav{background:#13202c;color:#fff}.nav .w{display:flex;align-items:center;gap:12px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;line-height:1}
 .logo i{width:26px;height:33px;border-radius:13px 13px 4px 4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}.logo i::before{content:"";height:12px;background:var(--sign)}
 .nav nav{margin-left:auto;display:flex;gap:4px}.nav nav a{padding:10px 12px;border-radius:10px;text-decoration:none;font-weight:600}
-.nav nav a[aria-current=page]{background:var(--sign);color:var(--signink);font-weight:700}
+.nav nav a[aria-current=page]{font-weight:700;text-decoration:underline 3px var(--sign);text-underline-offset:7px;text-decoration-skip-ink:none}
 .hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
 .hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
 .hero .w{position:relative;padding-top:14px;padding-bottom:56px}
@@ -97,6 +99,7 @@ footer .big{font-size:16px;color:var(--ink)}footer .big a{text-underline-offset:
 </style>
 </head>
 <body>
+<div class="haut"></div>
 <header class="nav"><div class="w">
   <a class="logo big" href="/"><i aria-hidden="true"></i>Le Col du jour</a>
   <nav aria-label="Navigation principale"><a href="/">Jouer</a><a href="/cols/" aria-current="page">Les cols</a></nav>
