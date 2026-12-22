@@ -320,7 +320,7 @@ function start(C, cal) {
     $("unl").hidden = !top;
     if (!top) return;
     const b = BX[top];
-    $("uMd").innerHTML = medal(b, 1, 1); $("uN").textContent = b.n; $("uP").textContent = b.how;
+    $("uMd").innerHTML = medal(b, 1, 1); $("uN").textContent = b.n; $("uP").textContent = b.s;
     $("uSh").dataset.b = top; pre(top);
   };
   $("bGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { sel = b.dataset.b; detail(); } });
