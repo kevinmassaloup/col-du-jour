@@ -13,7 +13,6 @@ const fmt = v => String(v).replace(".", ",");
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 /* Mesure d'audience Umami (sans cookie) : un événement nommé, avec ses données ; sans effet si le script n'est pas chargé */
 const track = (name, data) => window.umami?.track(name, data);
-/* Arrivée par un résultat partagé (lien « ?partage ») : comptée, puis retirée de l'adresse */
 /* Appli sur l'écran d'accueil. Service worker (sw.js) : site lisible hors connexion, et condition de Chrome pour proposer l'installation.
    Invitation en fin de partie, jamais dans l'appli elle-même : bouton quand le navigateur sait installer (Chrome, Edge, Samsung),
    marche à suivre sur iPhone et iPad, où l'ajout passe par le menu Partager. */
@@ -30,7 +29,10 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; i
 addEventListener("appinstalled", () => { invite = null; $("inst").hidden = true; track("appli-installee"); });
 $("instB").addEventListener("click", () => { invite?.prompt(); invite = null; $("inst").hidden = true; });
 inviter();
-if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage"); history.replaceState(null, "", location.pathname + location.hash); }
+/* Arrivée par un lien partagé, comptée puis retirée de l'adresse : un badge (« ?partage ») ou un défi
+   (« ?defi=6o2 », renvoyé par la page defi/<jour>/ : jour, niveau « o » ou « h », nombre d'essais, 0 si le col n'est pas trouvé) */
+const ARR = new URLSearchParams(location.search), DEFI = /^(\d+)([oh])([0-6])$/.exec(ARR.get("defi"));
+if (ARR.has("defi") || ARR.has("partage")) { track(ARR.has("defi") ? "arrivee-defi" : "arrivee-partage"); history.replaceState(null, "", location.pathname + location.hash); }
 
 /* Données : data/cols.json, converties vers le modèle compact du jeu.
    ci identifiant, n nom, a altitude, m massif, x indice « Massif » (massif précis, sinon secteur), d département, la/lo coordonnées, t/h textes, src lien Wikipédia.
@@ -81,7 +83,12 @@ function start(C, cal) {
      D.lv : niveau de la partie, fixé au premier essai ; une partie commencée avant les niveaux est en Hors catégorie. */
   S.lvl ||= (S.played || D.g.length) ? "hc" : "o";
   const LVN = {o: "Oreillette", hc: "Hors catégorie"};
-  const lv = () => D.lv || (D.g.length ? "hc" : S.lvl), MAX = () => lv() === "o" ? 3 : 6;
+  const lv = () => D.lv || (D.g.length ? "hc" : S.lvl), max = l => l === "o" ? 3 : 6, MAX = () => max(lv());
+  /* Défi du jour (D.df) : niveau et nombre d'essais de l'ami, 0 s'il n'a pas trouvé ; le lien d'un autre jour ouvre le jeu normalement */
+  if (DEFI && +DEFI[1] === N) {
+    const l = DEFI[2] === "o" ? "o" : "hc", n = +DEFI[3];
+    if (n <= max(l)) { D.df = {l, n}; save(); }
+  }
 
   /* Profil : une bande par kilomètre, colorée selon la pente */
   const segs = c => c.k.map((g, i) => ({g, w: i < c.k.length - 1 ? 1 : c.l - (c.k.length - 1)}));
@@ -216,10 +223,12 @@ function start(C, cal) {
  ${miss >= 5 ? `<div class="kl"><span>Départ</span><b class="hit">${esc(T.s)} ✓</b></div>` : ""}`;
   };
 
-  /* Oreillette : le col du jour et 5 leurres tirés une fois par partie (D.q6, le même au rechargement) :
+  /* Oreillette : le col du jour et 5 leurres, tirés au sort d'après le numéro du jour pour que tous les joueurs aient les mêmes (D.q6) :
      2 du même massif, 2 parmi les 8 cols les plus proches d'un autre massif, 1 à plus de 300 km ; complété au hasard si un groupe manque */
   const draw6 = () => {
-    const rnd = a => a.map(c => [Math.random(), c]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+    let s = N;
+    const alea = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
+    const rnd = a => a.map(c => [alea(), c]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
     const pool = C.filter(c => c.ci !== T.ci), sel = rnd(pool.filter(c => c.m === T.m)).slice(0, 2);
     const add = (list, k) => { for (const c of rnd(list)) if (sel.length < k && !sel.includes(c)) sel.push(c); };
     add(pool.filter(c => c.m !== T.m).sort((a, b) => km(a, T) - km(b, T)).slice(0, 8), 4);
@@ -377,6 +386,22 @@ function start(C, cal) {
     save();
   });
 
+  /* Défi : annonce au-dessus du profil, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
+     Pas de vainqueur entre deux niveaux différents. */
+  const essais = n => `${n} essai${n > 1 ? "s" : ""}`;
+  const annonce = ({l, n}) => {
+    const autre = l === lv() ? "" : l === "o" ? ", avec l'oreillette" : ", en Hors catégorie";
+    return n ? `${(l === "o" ? VERDO : VERD)[n - 1][0].replace(" !", "")} en ${essais(n)}${autre || (n > 1 ? ", à battre" : ", à égaler")}.` : `Col non trouvé${autre}. Sauve l'honneur !`;
+  };
+  const duelAmi = ({l, n}) => {
+    const moi = D.win ? D.g.length : 0;
+    if (l !== lv()) return {t: "Défi relevé !", p: `Ton ami a joué en mode ${LVN[l]} : pas de vainqueur aujourd'hui.`, s: "Défi relevé !"};
+    if (moi === n) return n ? {t: "Égalité !", p: `${essais(n)} chacun. On remet ça demain ?`, s: `Égalité, ${essais(n)} partout !`}
+      : {t: "Égalité", p: "La voiture-balai vous a pris tous les deux. On remet ça demain ?", s: "Égalité : la voiture-balai pour tous les deux !"};
+    if (moi && (!n || moi < n)) return {t: "Défi gagné !", p: n ? `${essais(moi)} contre ${n}. Va le lui dire.` : "Tu as trouvé le col, pas ton ami. Va le lui dire.", s: n ? `Défi gagné, ${essais(moi)} contre ${n} !` : "Défi gagné, j'ai trouvé le col !"};
+    return {t: "Défi perdu", p: `${moi ? `${essais(moi)} contre ${n}` : `Ton ami l'a trouvé en ${essais(n)}`}. Revanche demain ?`, s: `Défi perdu${moi ? `, ${essais(moi)} contre ${n}` : ""}. Revanche demain !`};
+  };
+
   const render = () => {
     const L = lv(), o = L === "o", max = MAX(), miss = D.g.length, on = !o && D.qa != null, lice = on ? D.qo.filter(i => !D.g.includes(i)).length : 0;
     if (o && !D.q6) { draw6(); save(); }
@@ -407,6 +432,8 @@ function start(C, cal) {
     const rest = max - miss;
     $("left").textContent = D.done ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
+    $("defi").hidden = !D.df || D.done;
+    if (D.df) $("defiT").textContent = annonce(D.df);
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
     $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
@@ -426,6 +453,7 @@ function start(C, cal) {
     if (D.done) end();
   };
 
+  const SHL = () => D.df ? "Répondre avec mon score" : "Partager mon score";
   /* Résumé partagé, une case par essai : ok = col trouvé, near = à moins de 100 km, vide = plus loin */
   const trail = () => D.g.map(g => g === T.ci ? "ok" : cmp(guess(g))[4].k ? "near" : "");
   const end = () => {
@@ -434,6 +462,9 @@ function start(C, cal) {
     $("verdict").textContent = D.win ? V[n - 1][0] : LOSE[0];
     $("vsub").textContent = (D.win ? V[n - 1][1] : LOSE[1](MAX())) + (L === "hc" && D.qa != null ? " Avec l'oreillette." : "");
     $("eLvl").textContent = "Mode " + LVN[L]; $("eLvl").classList.toggle("hc", L === "hc");
+    $("duelA").hidden = !D.df;
+    if (D.df) { const d = duelAmi(D.df); $("duelT").textContent = d.t; $("duelP").textContent = d.p; }
+    $("share").lastElementChild.textContent = SHL();
     $("eName").textContent = T.n;
     $("eFrom").textContent = `Versant depuis ${T.s} · ${T.m} · ${T.d}`;
     $("eFigs").innerHTML = [[T.a + " m", "altitude"], [fmt(T.l) + " km", "longueur"], [fmt(T.p.toFixed(1)) + " %", "pente moy."], [T.dp + " m", "D+"]].map(f => `<div><b class="big">${esc(f[0])}</b><span>${f[1]}</span></div>`).join("");
@@ -530,7 +561,7 @@ function start(C, cal) {
     if (!IX.has(g)) track("col-hors-jeu", {nom: g});
     if (fin) {
       /* Le col se lit à la date (un par jour) ; indices et cols hors jeu se déduisent des essais et de « col-hors-jeu ». appli : partie jouée depuis l'appli installée */
-      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, mode: D.lv, ...D.lv === "hc" && D.qa != null && {secours: true}, partie: S.played, ...APPLI && {appli: true}});
+      track(D.win ? "partie-gagnee" : "partie-perdue", {essais: D.g.length, mode: D.lv, ...D.lv === "hc" && D.qa != null && {secours: true}, ...D.df && {defi: true}, partie: S.played, ...APPLI && {appli: true}});
       setTimeout(() => {
         $("end").scrollIntoView({behavior: RM.matches ? "auto" : "smooth", block: "start"});
         const c = $("carte"); c.classList.remove("reveal"); void c.offsetWidth; c.classList.add("reveal");
@@ -559,19 +590,21 @@ function start(C, cal) {
     if (b && !b.disabled && !D.done) play(b.dataset.g);
   });
 
-  /* Partage : menu de partage du système sur mobile, copie dans le presse-papiers ailleurs */
+  /* Partage : menu de partage du système sur mobile, copie dans le presse-papiers ailleurs.
+     Le lien porte le score (defi/<jour>/?o2) : l'ami qui l'ouvre est défié. Sa réponse mène à la fiche du col (defi/<jour>/?fiche),
+     par une adresse et un aperçu qui ne donnent pas la réponse à ceux de la conversation qui n'ont pas encore joué. */
   $("share").addEventListener("click", async () => {
     const em = {ok: "🟩", near: "🟧", "": "⬜"}, n = D.g.length, L = lv(), V = L === "o" ? VERDO : VERD, row = trail().map(k => em[k]).join("");
     const verdict = (D.win ? `${V[n - 1][0].replace(" !", "")} en ${n}/${MAX()}${D.vb ? " ⭐" : ""}` : "Voiture-balai, col non trouvé") + (L === "hc" && D.qa != null ? " · avec oreillette" : "");
-    const legend = [D.win && "🟩 trouvé", row.includes("🟧") && "🟧 à moins de 100 km"].filter(Boolean).join(", ");
-    const txt = `Le Col du jour n°${N} · Mode ${LVN[L]}\n${verdict}\nMes essais : ${row}${legend && ` (${legend})`}\n` +
-      (D.win ? "À toi de grimper : " : "Fais mieux que moi : ") + "https://lecoldujour.fr/?partage";
+    const txt = `${D.df ? duelAmi(D.df).s + "\n" : ""}${verdict} ${D.win ? "🚴" : "🚐"}\nLe Col du jour n°${N} · Mode ${LVN[L]}\n${row}\n` +
+      (D.df ? "Déjà joué ? Découvre les infos et anecdotes de ce col : " : `Tu fais ${D.win && n === 1 ? "aussi bien" : "mieux"} ? `) +
+      `https://lecoldujour.fr/defi/${N}/?${D.df ? "fiche" : (L === "o" ? "o" : "h") + (D.win ? n : 0)}`;
     /* Premier score partagé : badge Radio Tour */
     const radio = () => { track("partage"); if (!S.bx?.radio) { (S.bx ||= {}).radio = N; save(); showBadges(); } };
     if (SHARE) { try { await navigator.share({text: txt}); radio(); } catch (e) { /* partage annulé */ } return; }
     const lab = $("share").lastElementChild;
     try { await navigator.clipboard.writeText(txt); lab.textContent = "Copié ! Va narguer tes amis."; radio(); } catch (e) { lab.textContent = "Copie impossible ici"; }
-    setTimeout(() => { lab.textContent = "Partager mon score"; }, 2200);
+    setTimeout(() => { lab.textContent = SHL(); }, 2200);
   });
   $("bOpts").addEventListener("click", e => {
     const b = e.target.closest("button");
