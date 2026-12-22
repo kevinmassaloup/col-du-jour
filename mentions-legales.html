@@ -28,9 +28,12 @@ p,li{max-width:62ch}
 ul{padding-left:20px}
 a{color:var(--ink)}
 .back{display:inline-block;margin-bottom:18px;color:var(--soft);font-weight:600}
+/* Appli iPhone : iOS floute le haut de l'écran, sauf sous un élément collé en haut, opaque et de plus de 10 px */
+.haut{display:none}@supports(-webkit-touch-callout:none){@media(display-mode:standalone){.haut{display:block;position:sticky;top:0;z-index:10;height:12px;background:var(--bg)}}}
 </style>
 </head>
 <body>
+<div class="haut"></div>
 <main>
   <div class="col">
     <a class="back" href="./">← Retour au jeu</a>
