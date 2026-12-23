@@ -62,7 +62,7 @@ function start(C, cal) {
   if (ti < 0) throw new Error(vid);
   const tv = C[ti].v.findIndex(v => v.id === vid);
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
-  const FD = today.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"});
+  const FD = today.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "long"});
   const DAY = `Col n°${N} · ${FD}`, SUBD = "Trouve le col d'après son profil, avec ou sans oreillette.", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
   $("sub").textContent = SUBD; $("day").textContent = DAY;
   const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
