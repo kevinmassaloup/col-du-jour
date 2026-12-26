@@ -92,6 +92,27 @@ def deps(c):
     return c["departement"].split(" et ")
 
 
+def departements(cols):
+    """Départements qui ont leur page : {(massif, département) : nombre de cols}."""
+    d = {}
+    for m in MASSIFS:
+        for x in sorted({x for c in cols if c["massif"] == m for x in deps(c)}):
+            n = sum(c["massif"] == m and x in deps(c) for c in cols)
+            if n >= MIN_DEP:
+                d[(m, x)] = n
+    return d
+
+
+def image_liste(path):
+    """Vignette de partage d'une page de liste : /cols/corse/ donne /apercus/cols-corse.jpg."""
+    return f"/apercus/{path.strip('/').replace('/', '-')}.jpg"
+
+
+def image_profil(c):
+    """Image du profil affichée sur la fiche ; son nom reprend celui du col, pour la recherche d'images."""
+    return f"/profils/profil-{slug(c['nom'])}.jpg"
+
+
 def nth(n):
     return "1er" if n == 1 else f"{n}e"
 
@@ -191,6 +212,7 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .tour .anec{padding-top:8px;border-top:1px solid var(--line)}
 .prog{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;margin:6px 0!important}.prog b,.prog small{display:block}.prog small{font-size:13px}.box .parc{margin-top:10px;font-size:15px;font-weight:600}
 .box .src{margin-top:8px}
+.garder img{display:block;width:100%;height:auto;margin-top:12px;border-radius:12px}
 .main{display:grid;gap:18px}
 .prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
 .prat dl{margin:0;font-size:15px}.prat dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.prat dl div:first-child{border-top:0}
@@ -514,9 +536,9 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
         resume = f"{fr(v['longueur'])} km à {fr(v['pente'])} %, {sp(v['denivele'])} m D+"
         body.append(f"""<article class="card v{' on' if v is vs[0] else ''}" id="{vid(v)}" data-id="{v['id']}" data-s="{e(v['depart'])}" data-l="{v['longueur']}" data-k="{json.dumps(k)}" data-f="{resume}" data-z0="{v['altitudeDepart']}" data-cap="{cap:.0f}">
 <div class="vh"><h2 class="big">{e(c['nom'])} depuis {e(v['depart'])}</h2><div class="figs">""" + "".join(f'<div><b class="big">{a}</b><span>{b}</span></div>' for a, b in figs) + f"""</div><p>{phrase}</p></div>
-<div class="vb"><svg class="map" viewBox="{vb}" role="img" aria-label="Carte du tracé de la montée depuis {e(v['depart'])}, colorée selon la pente"></svg>
+<div class="vb"><svg class="map" viewBox="{vb}" role="img" aria-label="Carte de la montée : {e(c['nom'])} depuis {e(v['depart'])}, tracé coloré selon la pente"></svg>
 <p class="read" aria-hidden="true"><span>Fais glisser ton doigt ou ta souris sur le profil pour suivre la montée sur la carte.</span></p>
-<svg class="fprof" tabindex="0" role="slider" aria-label="Position sur la montée" aria-valuemin="0" aria-valuemax="{v['longueur']}" aria-valuenow="0"></svg>
+<svg class="fprof" tabindex="0" role="slider" aria-label="Profil : {e(c['nom'])} depuis {e(v['depart'])}, position sur la montée" aria-valuemin="0" aria-valuemax="{v['longueur']}" aria-valuenow="0"></svg>
 {LEG}<p class="nojs">La carte et le profil s'affichent avec JavaScript.</p></div>
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
@@ -535,7 +557,11 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
 </section>""")
     body.append(f'<section class="txt" aria-labelledby="hi"><h2 id="hi" class="big">{e(x["titre"])}</h2>' + "".join(f"<p>{e(q)}</p>" for q in x["p"]) + "</section>")
     body.append('</div><div class="side">' + tour_html(t, today, parcours_liens(c, parcours)))
-    body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p></section></div></div>')
+    body.append(f'<section class="card box" aria-labelledby="sv"><h2 id="sv" class="big">Le saviez-vous ?</h2><p>{e(c["anecdote"])}</p></section>')
+    v = vs[0]
+    montee = f"profil de la montée depuis {v['depart']}, {fr(v['longueur'])} km à {fr(v['pente'])} %"
+    body.append(f"""<section class="card box garder" aria-labelledby="im"><h2 id="im" class="big">Le profil à garder</h2><p>Enregistre l'image pour l'avoir sous la main, même sans réseau.</p>
+<img src="{image_profil(c)}" width="1200" height="1000" loading="lazy" alt="{e(c['nom'])} : {montee}, de {sp(v['altitudeDepart'])} à {sp(c['altitude'])} m"></section></div></div>""")
     near = sorted((y for y in cols if y is not c), key=lambda x: dist(c, x))[:4]
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
@@ -546,10 +572,9 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
     if len(desc) > 160:
         desc = f"{c['resume']} {n} versants mesurés kilomètre par kilomètre, avec carte, profil et trace GPX."
-    if not (ROOT / "apercus" / f"{url(c)}.jpg").exists():
-        sys.exit(f"Vignette manquante pour {c['nom']} : lancer python3 outils/vignettes.py {url(c)}")
-    v = vs[0]
-    alt = f"{c['nom']}, {sp(c['altitude'])} m : profil de la montée depuis {v['depart']}, {fr(v['longueur'])} km à {fr(v['pente'])} %"
+    if not all((ROOT / f).exists() for f in (f"apercus/{url(c)}.jpg", image_profil(c)[1:])):
+        sys.exit(f"Image manquante pour {c['nom']} : lancer python3 outils/vignettes.py {url(c)}")
+    alt = f"{c['nom']}, {sp(c['altitude'])} m : {montee}"
     return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js", (f"/apercus/{url(c)}.jpg", alt))
 
 
@@ -648,7 +673,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
 <p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
 <section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
-    return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js")
+    return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js", (image_liste(path), f"{h1} : profils, pentes et GPX"))
 
 
 def profil_svg(c, v, bas, haut):
@@ -767,12 +792,7 @@ def main():
     urls = [url(c) for c in cols]
     assert len(set(urls)) == len(urls) and not set(urls) & {slug(m) for m in MASSIFS}, "adresse de col en double ou en conflit avec un massif"
     assert {c["massif"] for c in cols} <= set(MASSIFS), "massif inconnu : l'ajouter à DE"
-    depmap = {}
-    for m in MASSIFS:
-        for d in sorted({d for c in cols if c["massif"] == m for d in deps(c)}):
-            n = sum(c["massif"] == m and d in deps(c) for c in cols)
-            if n >= MIN_DEP:
-                depmap[(m, d)] = n
+    depmap = departements(cols)
     out = ROOT / "cols"
     for p in out.iterdir():
         if p.is_dir():
