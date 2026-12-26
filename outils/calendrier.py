@@ -49,8 +49,8 @@ def main():
     t = (datetime.now(ZoneInfo("Europe/Paris")).date() - date.fromisoformat(data["debut"])).days
     r = random.Random()
     fige, reste = cal[:t + 1 + FIGE], cal[t + 1 + FIGE:]
-    for k in range(max(t, 0), len(fige)):
-        if fige[k] not in V or k > t and V[fige[k]] in recents(fige, k, V):
+    for k in range(max(t + 1, 0), len(fige)):
+        if fige[k] not in V or V[fige[k]] in recents(fige, k, V):
             vu = {v: j for j, v in enumerate(fige)}
             proches = recents(fige, k, V) | {V.get(v) for v in (fige + reste)[k + 1:k + ECART]}
             fige[k] = min((v for v in V if V[v] not in proches), key=lambda v: (vu.get(v, -1), r.random()))
