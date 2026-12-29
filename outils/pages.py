@@ -264,10 +264,13 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:standalone){.li.app-only{display:flex}}
 .ok{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--fait);color:#fff}.pins a.fait .pin{fill:var(--fait)}.cl .fait circle{stroke:var(--fait);stroke-width:4}
 .fil{display:grid;gap:10px}.saison{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;align-items:center}.saison b{grid-column:1/-1;font-size:21px;line-height:1.1}.saison a{min-height:60px;padding:8px 12px;display:grid;place-items:center;border-radius:12px;background:var(--panel);color:var(--ink);font-size:20px;line-height:1.05;text-align:center;text-wrap:balance;text-decoration:none}.saison a:hover{background:var(--sign);color:var(--signink)}@media(min-width:700px){.saison{grid-template-columns:1fr repeat(3,auto);padding:12px 16px}.saison b{grid-column:auto}.saison a{min-height:44px;padding:0 18px}}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar p{margin:0;font-weight:700}
+.bar{justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#nb{margin:0;font-weight:700}
 .bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
-.bar select{font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.js-only{display:none}.js .js-only{display:revert}.js .row.js-only,.js .search.js-only,.js .bar .js-only{display:flex}
+.fil select{appearance:none;font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);cursor:pointer;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 16px top 52%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px top 52%/6px 6px no-repeat,var(--card)}
+.fil #dif{flex:none;padding-left:14px;border-radius:99px}.fil #dif:has(option:checked:not([value=""])){background-color:var(--ink);color:var(--bg);border-color:var(--ink)}.fil option{background:var(--card);color:var(--ink)}
+@media(max-width:959px){.fil .row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.fil:has([data-v=carte][aria-pressed=true]) .bar label{visibility:hidden}}
+@media(min-width:960px){.fil{grid-template-columns:1fr auto}.fil nav,#nb{grid-column:1/-1}.fil nav{flex-wrap:wrap}.fil nav>a{padding:0 10px;font-size:14px}}
+.js-only{display:none}.js .js-only{display:revert}.js .row.js-only,.js .search.js-only,.js .bar.js-only{display:flex}
 #cols{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 #cols>li>a,#pop>li>a{display:flex;gap:14px;padding:14px 34px 14px 14px;text-decoration:none;height:100%}
 #cols>li,#pop>li{position:relative;transition:transform .15s,border-color .15s}#cols>li>a::after,#pop>li>a::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 34px/1 Barlow,"Barlow repli",sans-serif;color:var(--soft);transition:color .15s,right .15s}
@@ -720,14 +723,16 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     fil = f'<nav class="row" aria-label="Massifs">{"".join(map(link, top))}</nav>'
     if nav:
         fil += f'<nav class="row" aria-label="Départements">{"".join(map(link, nav))}</nav>'
-    fil += '<div class="row js-only" role="group" aria-label="Difficulté, Tour et cols grimpés">' + "".join(f'<button type="button" data-f="{i}" aria-pressed="false">{x}</button>' for i, x in enumerate(LVL))
-    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">Pas encore grimpés</button></div>'
+    fil += ('<div class="row js-only" role="group" aria-label="Filtres"><select id="dif" aria-label="Difficulté" autocomplete="off"><option value="">Difficulté</option>'
+            + "".join(f'<option value="{i}">{x}</option>' for i, x in enumerate(LVL)) + "</select>")
+    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">À grimper</button></div>'
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
 <main class="w">{carnet}{liens}<div class="fil">{fil}
-<div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label>
-<div class="seg js-only" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
+<div class="bar js-only"><label>Trier par <select id="tri" autocomplete="off"><option value="alt">Altitude</option><option value="dur">Difficulté</option><option value="pente">Pente</option><option value="long">Longueur</option><option value="nom">Nom</option></select></label>
+<div class="seg" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div>
+<p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p></div>
 <div class="res"><div class="lst"><p id="zone" hidden><span></span> · <button type="button">Voir tous les cols</button></p><ul id="cols">{"".join(rows)}</ul>
 <div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
 <div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div>
