@@ -252,15 +252,14 @@ share.addEventListener("click", async () => {
 });
 
 /* Invitation au jeu : profil du jour, chargé quand elle approche de l'écran (les mêmes fichiers servent ensuite au jeu).
-   Retirée si la partie du jour est finie ; sans profil sur la fiche du col du jour, qui le montre déjà. */
+   Retirée si la partie du jour est finie, et sur la fiche du col du jour, qui donne déjà la réponse. */
 const jeux = [...document.querySelectorAll(".jeu")], json = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const profilDuJour = async () => {
   const [cal, {cols}] = await Promise.all([json("/data/calendrier.json"), json("/data/cols.json")]);
   const n = Math.max(1, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(cal.debut + "T00:00")) / 864e5) + 1), id = cal.versants[(n - 1) % cal.versants.length];
   let fini = false;
   try { fini = JSON.parse(localStorage.getItem("cdj-v5"))?.days?.[n]?.done; } catch (e) { /* stockage indisponible */ }
-  if (fini) { jeux.forEach(a => a.remove()); return; }
-  if (secs.some(s => s.dataset.id === id)) return;
+  if (fini || secs.some(s => s.dataset.id === id)) { jeux.forEach(a => a.remove()); return; }
   const v = cols.flatMap(c => c.versants).find(v => v.id === id), L = v.longueur, alt = [0];
   v.pentesKm.forEach((g, i) => alt.push(alt[i] + g * Math.min(1, L - i)));
   const X = i => (Math.min(i, L) / L * 100).toFixed(2), Y = i => (97 - alt[i] / Math.max(...alt) * 88).toFixed(2);
