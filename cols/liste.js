@@ -158,7 +158,7 @@ svg.addEventListener("pointerup", stop);
 svg.addEventListener("pointercancel", stop);
 svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; } }, true);
 new ResizeObserver(group).observe(svg);
-const mis = b => b.getAttribute("aria-pressed") === "true";
+const plus = document.getElementById("plus"), mis = b => b.getAttribute("aria-pressed") === "true";
 const run = () => {
   const t = sens(q.value), colle = words(q.value).join("");
   /* Les filtres se cumulent : difficulté, Tour, cols pas encore grimpés */
@@ -172,14 +172,20 @@ const run = () => {
   });
   count.textContent = `${n} col${n > 1 ? "s" : ""}, ${v} versant${v > 1 ? "s" : ""}`;
   empty.hidden = n > 0;
+  if (plus) plus.hidden = F.length > 0 || t.length > 0;
   if (cur && cur.hasAttribute("hidden")) { show(null); cards.forEach(c => c.classList.remove("hl")); }
   group();
 };
+/* Un filtre changé en plein défilement ramène au début des résultats, sous la ligne fixe */
+const filtrer = () => {
+  run();
+  if (count.getBoundingClientRect().top < 60) count.scrollIntoView();
+};
 chips.forEach(b => b.addEventListener("click", () => {
   b.setAttribute("aria-pressed", !mis(b));
-  run();
+  filtrer();
 }));
-dif.addEventListener("change", run);
+dif.addEventListener("change", filtrer);
 q.addEventListener("input", run);
 const trier = () => {
   const k = sort.value;

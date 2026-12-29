@@ -151,7 +151,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,sv
 .hero>svg{position:absolute;inset:auto 0 0;width:100%;height:150px;display:block}
 .hero .w{position:relative;padding-top:14px;padding-bottom:56px}
 .crumb{margin:0 0 18px;font-size:14px;font-weight:600;color:light-dark(#1d4466,#b9cbda)}.crumb a{text-underline-offset:2px}
-.lede{margin:0;font-size:19px;font-weight:600;line-height:1.35;color:var(--deep)}
+.lede{margin:0;font-size:19px;font-weight:600;line-height:1.35;color:light-dark(#1d4466,#b9cbda)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tag{padding:4px 11px;border-radius:99px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1));font-size:14px;font-weight:600}
 main.w{padding-top:4px;padding-bottom:40px;display:grid;gap:28px}
@@ -200,7 +200,7 @@ CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:
 .map{display:block;width:100%;height:auto;max-height:520px;background:var(--panel);border-radius:12px}
 .read{margin:0;min-height:26px;text-align:center;font:700 18px "Barlow Condensed","Condensed repli",sans-serif}.read span{color:var(--soft);font:600 13px Barlow,"Barlow repli",sans-serif}
 .fprof{display:block;width:100%;height:170px;touch-action:pan-y;cursor:crosshair}
-.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}@media(max-width:480px){.leg{column-gap:5px;font-size:12px}.leg i{margin-right:4px}}
 .nojs{margin:0;font-size:14px;color:var(--soft)}.js .nojs{display:none}
 details{border-top:1px solid var(--line)}summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;min-height:48px}
 summary::-webkit-details-marker{display:none}summary svg{transition:transform .2s}details[open] summary svg{transform:rotate(180deg)}
@@ -263,13 +263,18 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 .search svg{flex:none;color:var(--soft)}
 html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:standalone){.li.app-only{display:flex}}
 .ok{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--fait);color:#fff}.pins a.fait .pin{fill:var(--fait)}.cl .fait circle{stroke:var(--fait);stroke-width:4}
-.fil{display:grid;gap:10px}.saison{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;align-items:center}.saison b{grid-column:1/-1;font-size:21px;line-height:1.1}.saison a{min-height:60px;padding:8px 12px;display:grid;place-items:center;border-radius:12px;background:var(--panel);color:var(--ink);font-size:20px;line-height:1.05;text-align:center;text-wrap:balance;text-decoration:none}.saison a:hover{background:var(--sign);color:var(--signink)}@media(min-width:700px){.saison{grid-template-columns:1fr repeat(3,auto);padding:12px 16px}.saison b{grid-column:auto}.saison a{min-height:44px;padding:0 18px}}
+.liste{display:flex;flex-direction:column;gap:10px}.liste>.res{margin-top:4px}.fil{display:grid;gap:10px}
+#plus{display:grid;gap:12px;margin-block:8px}#plus[hidden]{display:none}#plus .inv0>.li{padding-block:8px}
+.saison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center}.saison b{grid-column:1/-1;font-size:22px;line-height:1.1}#plus .tc h2,#plus .tc summary b,#plus .li b{font-size:22px}.saison a{min-height:44px;padding:0 4px;display:grid;place-items:center;white-space:nowrap;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:clamp(13px,3.85vw,15px);font-weight:600;text-decoration:none}@media(max-width:350px){.saison a{white-space:normal;line-height:1.1;text-align:center}}.saison a:hover{background:var(--sign);color:var(--signink)}@media(min-width:700px){.saison{grid-template-columns:1fr repeat(3,auto)}.saison b{grid-column:auto}.saison a{padding:0 18px}}
 .bar{justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#nb{margin:0;font-weight:700}
 .bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
-.fil select{appearance:none;font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);cursor:pointer;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 16px top 52%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px top 52%/6px 6px no-repeat,var(--card)}
-.fil #dif{flex:none;padding-left:14px;border-radius:99px}.fil #dif:has(option:checked:not([value=""])){background-color:var(--ink);color:var(--bg);border-color:var(--ink)}.fil option{background:var(--card);color:var(--ink)}
-@media(max-width:959px){.fil .row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.fil:has([data-v=carte][aria-pressed=true]) .bar label{visibility:hidden}}
-@media(min-width:960px){.fil{grid-template-columns:1fr auto}.fil nav,#nb{grid-column:1/-1}.fil nav{flex-wrap:wrap}.fil nav>a{padding:0 10px;font-size:14px}}
+.liste select{appearance:none;font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);cursor:pointer;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 16px top 52%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px top 52%/6px 6px no-repeat,var(--card)}
+.liste #dif{flex:none;padding-left:14px;border-radius:99px}.liste #dif:has(option:checked:not([value=""])){background-color:var(--ink);color:var(--bg);border-color:var(--ink)}.liste option{background:var(--card);color:var(--ink)}
+/* Les filtres restent en haut de l'écran pendant le défilement (avec le tri sur ordinateur) ; le dégradé ne se voit que sur les cartes qui passent dessous */
+.outils,.outils>.row{position:sticky;top:0;z-index:4;background:linear-gradient(var(--bg) calc(100% - 8px),transparent)}
+#nb{scroll-margin-top:56px}
+@media(max-width:959px){.liste .row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}.outils{display:contents}.outils>.row{margin-block:-8px;padding-block:8px}.liste:has([data-v=carte][aria-pressed=true]) .bar label{visibility:hidden}@media(display-mode:standalone){.outils>.row{top:12px}#nb{scroll-margin-top:68px}}}
+@media(min-width:960px){.outils{display:flex;justify-content:space-between;margin-block:-8px;padding-block:8px}.outils>.row{position:static;background:none}.fil nav{flex-wrap:wrap}.fil nav>a{padding:0 10px;font-size:14px}}
 .js-only{display:none}.js .js-only{display:revert}.js .row.js-only,.js .search.js-only,.js .bar.js-only{display:flex}
 #cols{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 #cols>li>a,#pop>li>a{display:flex;gap:14px;padding:14px 34px 14px 14px;text-decoration:none;height:100%}
@@ -294,7 +299,7 @@ html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:s
 .js .zc.js-only{display:flex}.zc{position:absolute;top:8px;right:8px;flex-direction:column;gap:6px}.zc button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 22px/1 Barlow,"Barlow repli",sans-serif;cursor:pointer;box-shadow:var(--shadow)}.zc button:disabled{opacity:.4;cursor:default}
 #pop{list-style:none;margin:0;padding:0}
 #zone{margin:0 0 10px;font-weight:600}#zone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}#cols>.hl{outline:3px solid var(--sign);outline-offset:2px}
-@media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
+@media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:66px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
 CSS_CARNET = """:root{--fait:light-dark(#1a8a4e,#1f9a59)}
 /* Encart « Tes cols grimpés » : une ligne, qui se déplie ; sans col coché, une ligne d'invitation */
@@ -343,7 +348,7 @@ CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.int
 .vue ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(4px,1.2vw,14px)}
 .vue li>a{display:block;text-align:center;text-decoration:none;font-size:13px;line-height:1.2}.vue svg{display:block;width:100%;height:clamp(130px,22vw,220px)}
 .vue b{display:block;margin-top:6px;font-size:22px;line-height:1}.vue a>span{display:none;font-weight:600}.vue a:hover b,.vue a:hover span{text-decoration:underline;text-underline-offset:3px}
-.vue .leg{margin-top:12px}.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.vue .leg{margin-top:12px}.leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}@media(max-width:480px){.leg{column-gap:5px;font-size:12px}.leg i{margin-right:4px}}
 .txt{max-width:760px}.txt p{margin:8px 0 0}
 .mts{list-style:none;margin:0;padding:0;display:grid;gap:16px}.mt{padding:16px;display:grid;gap:14px;scroll-margin-top:16px}
 .mt header{display:flex;gap:14px;align-items:center}.mt h2{font-size:28px;line-height:1}.mt header p{margin:4px 0 0;font-size:15px;color:var(--soft)}
@@ -355,12 +360,12 @@ CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.int
 .et{padding:16px;scroll-margin-top:16px}.et header p{margin:4px 0 0}.et header p:first-child{margin:0;font-weight:600;color:var(--soft)}.et h2{font-size:28px;margin-top:2px}
 .et ol{list-style:none;margin:12px 0 0;padding:0}.et li{border-top:1px solid var(--line);scroll-margin-top:16px}.et li>a,.sf{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;text-decoration:none}.sf i{background:var(--panel);border-radius:10px;padding:9px 4px;text-align:center;font-size:18px;line-height:1.05}
 .et li>a>svg{width:84px;height:56px}.et li b{font-size:22px;line-height:1.05}.et li>a:hover b{text-decoration:underline;text-underline-offset:3px}.et li span span,.et small{display:block;font-size:15px}.et small{font-size:13px;color:var(--soft)}.et em{font-style:normal;font-size:13px;font-weight:600;color:var(--soft)}
-.onglets{flex-wrap:wrap}.aussi{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.aussi .box{padding:18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}.aussi h2{font-size:24px}.aussi p{margin:0}.aussi p+.go{margin-top:auto}
+@media(max-width:799px){.row{margin-inline:-16px;padding-inline:16px}.onglets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.onglets>a{padding:0 4px;justify-content:center;font-size:14px}}.aussi{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.aussi .box{padding:18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}.aussi h2{font-size:24px}.aussi p{margin:0}.aussi p+.go{margin-top:auto}
 @media(min-width:800px){.row{flex-wrap:wrap}.et{padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}.et ol{margin:0}.et li:first-child{border-top:0}.et li:first-child>a,.sf:first-child{padding-top:0}.et li>a,.sf{grid-template-columns:132px minmax(0,1fr)}.et li>a>svg{width:132px;height:72px}.vue a>span{display:block;margin-top:2px}.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px 28px;padding:22px}.mt header{grid-column:1/-1}.mt .pf{order:1}.mt .pf svg{height:210px}.go{justify-self:start}}"""
 
 MNT = '<svg aria-hidden="true" viewBox="0 0 1200 170" preserveAspectRatio="none"><path d="M0 110 L120 60 L210 95 L330 30 L430 85 L540 45 L650 100 L790 25 L900 80 L1010 50 L1200 95 V166 H0Z" fill="var(--m1)"/><path d="M0 140 L160 85 L280 125 L420 70 L560 130 L700 80 L860 135 L1000 90 L1200 130 V166 H0Z" fill="var(--m2)"/><path d="M0 160 C200 120 330 118 480 145 S820 120 1000 140 S1150 150 1200 145 V166 H0Z" fill="var(--m3)"/><path d="M0 170 V164 C300 150 900 150 1200 164 V170Z" fill="var(--bg)"/></svg>'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
-LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
+LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "&lt;\u00a04\u00a0%"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "&gt;\u00a010\u00a0%")]) + "</p>"
 
 
 def page(path, title, desc, css, body, crumbs, scripts=(), tete="", image=("/apercus/jeu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
@@ -704,7 +709,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
         fl = sorted({str(lvl(c, v)) for v in c["versants"]}) + (["tour"] if badge else [])
         q = norm(" ".join([c["nom"], c["departement"], c["massif"]] + [v["depart"] for v in c["versants"]]))
         vl = "".join(
-            f'<span class="vl"><span><b style="color:var(--ink)">{e(v["depart"])}</b> {fr(v["longueur"])} km à {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span><i aria-hidden="true">'
+            f'<span class="vl"><span><b style="color:var(--ink)">{e(v["depart"])}</b> {fr(v["longueur"])}\u00a0km à {fr(v["pente"])}\u00a0% · {LVL[lvl(c, v)].replace(" ", "\u00a0")}</span><i aria-hidden="true">'
             + "".join(f'<i style="height:{max(12, min(100, g / 12 * 100)):.0f}%;background:{color(g)}"></i>' for g in v["pentesKm"]) + "</i></span>" for v in c["versants"])
         rows.append(f'<li class="card" data-i="{c["id"]}" data-m="{e(c["massif"])}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
                     f'data-dur="{max(fiets(c, v) for v in c["versants"]):.2f}" data-pente="{max(v["pente"] for v in c["versants"])}" data-long="{max(v["longueur"] for v in c["versants"])}">'
@@ -723,19 +728,21 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     fil = f'<nav class="row" aria-label="Massifs">{"".join(map(link, top))}</nav>'
     if nav:
         fil += f'<nav class="row" aria-label="Départements">{"".join(map(link, nav))}</nav>'
-    fil += ('<div class="row js-only" role="group" aria-label="Filtres"><select id="dif" aria-label="Difficulté" autocomplete="off"><option value="">Difficulté</option>'
+    filtres = ('<div class="row js-only" role="group" aria-label="Filtres"><select id="dif" aria-label="Difficulté" autocomplete="off"><option value="">Difficulté</option>'
             + "".join(f'<option value="{i}">{x}</option>' for i, x in enumerate(LVL)) + "</select>")
-    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">À grimper</button></div>'
+    filtres += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">À grimper</button></div>'
+    plus = f'<div id="plus">{carnet}{liens}</div>\n' if carnet or liens else ""
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
-<main class="w">{carnet}{liens}<div class="fil">{fil}
+<main class="w"><div class="liste"><div class="fil">{fil}</div>
+<div class="outils">{filtres}
 <div class="bar js-only"><label>Trier par <select id="tri" autocomplete="off"><option value="alt">Altitude</option><option value="dur">Difficulté</option><option value="pente">Pente</option><option value="long">Longueur</option><option value="nom">Nom</option></select></label>
-<div class="seg" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div>
-<p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p></div>
+<div class="seg" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
+{plus}<p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p>
 <div class="res"><div class="lst"><p id="zone" hidden><span></span> · <button type="button">Voir tous les cols</button></p><ul id="cols">{"".join(rows)}</ul>
 <div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
-<div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div>
+<div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div></div>
 <p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
 <section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
@@ -905,8 +912,8 @@ def main():
     pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols de France",
                                 f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
                                 [("Les cols", "/cols/")], cols, cols, tours, depmap, FR,
-                                liens=f'<nav class="card saison" aria-label="Les parcours de la saison"><b class="big">Au programme en {max(p["annee"] for p in parcours.values())}</b>' + "".join(
-                                    f'<a class="big" href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>", carnet=ENCART)
+                                liens=f'<nav class="saison" aria-label="Les parcours de la saison"><b class="big">Au programme en {max(p["annee"] for p in parcours.values())}</b>' + "".join(
+                                    f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>", carnet=ENCART)
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
         if not mc:
