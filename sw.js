@@ -1,7 +1,7 @@
 /* Service worker de l'appli installée : réseau d'abord, donc toujours le col du jour à jour ;
    sans connexion, la dernière version vue du site (jeu, fiches déjà ouvertes). Chrome l'exige aussi pour proposer l'installation. */
 const CACHE = "cdj";
-const BASE = ["/", "/app.js", "/data/cols.json", "/data/calendrier.json", "/data/noms-cols.json", "/favicon.svg",
+const BASE = ["/", "/carnet.js", "/app.js", "/data/cols.json", "/data/calendrier.json", "/data/noms-cols.json", "/favicon.svg",
   "/fonts/barlow-400.woff2", "/fonts/barlow-600.woff2", "/fonts/barlow-700.woff2", "/fonts/barlow-condensed-700.woff2", "/fonts/barlow-condensed-800-italic.woff2"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));

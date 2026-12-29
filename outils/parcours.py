@@ -1,5 +1,5 @@
 """Parcours joués dans un navigateur avant une fusion, sur un écran de téléphone : le jeu aux deux niveaux, le défi, l'Échauffement,
-la liste des cols et quelques fiches. Échoue sur une étape bloquée, une erreur JavaScript ou un texte qui dépasse de l'écran.
+la liste des cols, les cols grimpés et leur sauvegarde, et quelques fiches. Échoue sur une étape bloquée, une erreur JavaScript ou un texte qui dépasse de l'écran.
 
 Rien ne sort vers Internet (ni Umami ni météo) : les statistiques ne bougent pas. Aucun nom de col à venir n'est affiché.
 Dépendance : playwright (Chromium ; CHROMIUM=<chemin> pour un Chromium déjà installé), comme outils/vignettes.py.
@@ -155,13 +155,76 @@ def fiche_du_jour(v, page):
     expect(v.page.locator(".jeu")).to_have_count(0)
 
 
+def cols_grimpes(v, col):
+    """Cols cochés sur une fiche, dans la page dédiée et en fin de partie, titre, image, sauvegarde, puis restauration chez un visiteur neuf."""
+    p = v.page
+    v.ouvrir("/cols/faucille/")
+    p.click(".gr")
+    expect(p.locator(".toast")).to_contain_text("Ton premier col est coché.")
+    p.click(".toast a")
+    expect(p.locator("#k")).to_have_text("1")
+    p.click('#plein a[href="#cocher"]')
+    p.fill("#q", "zzz")
+    expect(p.locator("#manque")).to_be_visible()
+    p.fill("#q", "")
+    p.locator('#fm button[data-m="Jura"]').click()
+    for c in ("colombier", "biche"):
+        p.check(f'#cocher input[value="{c}"]')
+    expect(p.locator(".toast")).to_contain_text("Te voilà Baroudeur du Jura !")
+    p.uncheck('#cocher input[value="biche"]')
+    p.click(".toast button")
+    expect(p.locator('#cocher input[value="biche"]')).to_be_checked()
+    expect(p.locator("#cN")).to_have_text("3 cols")
+    v.bilan()
+    p.click(".dn a")
+    expect(p.locator("#tt")).to_contain_text("Baroudeur du Jura")
+    p.click("#partager")
+    p.click("#envImg")
+    assert "3 cols de France" in p.evaluate("partages[0]"), "partage des cols inattendu"
+    v.ouvrir("/")
+    p.click(f'#qOpts button[data-g="{col}"]')
+    if col not in ("faucille", "colombier", "biche"):
+        p.click("#eGr")
+    expect(p.locator("#eGr")).to_have_text("Grimpé")
+    total = str(len({"faucille", "colombier", "biche", col}))
+    v.bilan()
+    v.ouvrir("/cols/")
+    expect(p.locator("#tcN")).to_have_text(total)
+    p.click('[data-f="ag"]')
+    expect(p.locator('#cols li[data-i="biche"]')).to_be_hidden()
+    v.ouvrir("/cols/grimpes/")
+    p.click("#sauver")
+    p.click("#envoyer")
+    expect(p.locator(".toast")).to_contain_text("C'est sauvegardé")
+    lien = p.evaluate("partages[0]").split("\n")[-1]
+    jeu = p.evaluate("localStorage.getItem('cdj-v5')")
+    # Même navigateur, stockage vidé : d'abord un texte coupé, puis le lien ouvert
+    p.evaluate("localStorage.clear()")
+    v.ouvrir("/cols/grimpes/#restaurer")
+    p.fill("#rl", lien[:-6])
+    p.click("#lireLien")
+    expect(p.locator("#re")).to_be_visible()
+    p.goto("about:blank")
+    v.ouvrir(lien.removeprefix("https://lecoldujour.fr"))
+    assert "#" not in p.url, "la sauvegarde est restée dans l'adresse"
+    p.click("#ici")
+    expect(p.locator("#k")).to_have_text(total)
+    avant, apres = json.loads(jeu)["days"], json.loads(p.evaluate("localStorage.getItem('cdj-v5')"))["days"]
+    k = max(avant, key=int)
+    assert all(avant[k][x] == apres[k][x] for x in ("g", "win", "done", "lv")), "partie du jour mal restaurée"
+    v.ouvrir("/")
+    expect(p.locator("#verdict")).to_have_text("Maillot jaune !")
+    expect(p.locator("#eGr")).to_have_text("Grimpé")
+
+
 def main():
     cal = json.loads(FICHIER.read_text())
     k = (datetime.now(ZoneInfo("Europe/Paris")).date() - date.fromisoformat(cal["debut"])).days
     col = jeu()[cal["versants"][k]]
     nom = next(c["nom"] for c in json.loads((RACINE / "data/cols.json").read_text())["cols"] if c["id"] == col)
     parcours = [("Oreillette, gagné", oreillette, col, True), ("Oreillette, perdu", oreillette, col, False), ("Hors catégorie", hors_categorie, col, nom),
-                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste), ("D'une fiche au jeu", invitation, col), ("Fiche du col du jour", fiche_du_jour, url({"nom": nom}))] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
+                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste),
+                ("Cols grimpés", cols_grimpes, col), ("D'une fiche au jeu", invitation, col), ("Fiche du col du jour", fiche_du_jour, url({"nom": nom}))] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), partial(Serveur, directory=RACINE))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     rates = 0

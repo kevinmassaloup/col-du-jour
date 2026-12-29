@@ -1,4 +1,4 @@
-"""Contrôle du site avant une fusion : pages, liens, menu, calendrier, pages générées. Sans dépendance, quelques secondes.
+"""Contrôle du site avant une fusion : pages, liens, menu, calendrier, numéros des cols, pages générées. Sans dépendance, quelques secondes.
 
 Lancé sur chaque pull request par .github/workflows/controle.yml ; à la main : python3 outils/controle.py
 Sort en erreur avec la liste des défauts. Les parcours joués dans un navigateur sont dans outils/parcours.py.
@@ -113,6 +113,13 @@ def controle_calendrier():
         defauts.append("defi : la page du jour n'existe pas, relancer outils/defis.py")
 
 
+def controle_numeros():
+    """Chaque col a son propre numéro (num), qui le désigne dans les liens de sauvegarde."""
+    cols = json.loads((RACINE / "data/cols.json").read_text())["cols"]
+    defauts.extend(f"data/cols.json : num absent pour {c['id']}" for c in cols if not isinstance(c.get("num"), int))
+    defauts.extend(f"data/cols.json : num {n} en double" for n, k in Counter(c.get("num") for c in cols).items() if n is not None and k > 1)
+
+
 def controle_generation():
     """Les pages publiées sont celles que donne outils/pages.py avec les données et le modèle actuels."""
     with tempfile.TemporaryDirectory() as d:
@@ -131,6 +138,7 @@ def controle_generation():
 if __name__ == "__main__":
     n = controle_pages()
     controle_calendrier()
+    controle_numeros()
     controle_generation()
     print("\n".join(defauts) or f"{n} pages contrôlées, aucun défaut")
     sys.exit(bool(defauts))

@@ -16,8 +16,7 @@ const track = (name, data) => window.umami?.track(name, data);
 /* Appli sur l'écran d'accueil. Service worker (sw.js) : site lisible hors connexion, et condition de Chrome pour proposer l'installation.
    Invitation en fin de partie, jamais dans l'appli elle-même : bouton quand le navigateur sait installer (Chrome, Edge, Samsung),
    marche à suivre sur iPhone et iPad, où l'ajout passe par le menu Partager. */
-const APPLI = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const {APPLI, IOS} = CARNET;
 let invite = null;
 const inviter = () => {
   if (APPLI || !invite && !IOS) return;
@@ -327,7 +326,9 @@ function start(C, cal) {
   const showBadges = () => {
     B = badges();
     const got = B.got, top = RARE.find(id => got[id] === N);
-    $("bN").textContent = `${Object.keys(got).length} sur ${BDG.length}`;
+    const nb = Object.keys(got).length;
+    $("bN").textContent = `${nb} sur ${BDG.length}`;
+    if (S.nb !== nb) { S.nb = nb; save(); } /* repris par la sauvegarde (cols/grimpes.js) */
     $("bGrid").innerHTML = BDG.map(b => `<button type="button" data-b="${b.id}" aria-label="${esc(name(b, got[b.id] != null))}, ${got[b.id] != null ? "décroché" : "à décrocher"}">${medal(b, got[b.id] != null)}<span>${esc(name(b, got[b.id] != null))}</span></button>`).join("");
     /* Encart ouvert sur le badge du jour, sinon la prochaine série à boucler, sinon le premier à décrocher */
     sel = top || ["j3", "j7", "j21"].find(id => got[id] == null) || BDG.find(b => got[b.id] == null)?.id || "mj";
@@ -483,6 +484,7 @@ function start(C, cal) {
       $("bQ").textContent = D.vb == null ? `Bonus : ce col a ${vs.length} versants. D'où partait le profil du jour ?` : D.vb ? "Bonus réussi : versant trouvé, une étoile en plus." : `Bonus manqué : le profil partait de ${T.s}.`;
       $("bOpts").innerHTML = D.vb == null ? vs.map((v, k) => `<button type="button" data-k="${k}">${esc(v.s)}</button>`).join("") : "";
     }
+    deja();
     stats(L);
     showBadges();
     invite2(L, n);
@@ -490,6 +492,12 @@ function start(C, cal) {
     tick();
   };
   $("fOpen").addEventListener("click", () => track("fiche-ouverte"));
+  /* « Je l'ai grimpé », sous la réponse : retiré après 5 parties sans aucun col coché (S.gv, compté une fois par jour) pour ne pas insister */
+  const deja = () => {
+    if (!D.gv) { D.gv = true; S.gv = (S.gv || 0) + 1; save(); }
+    $("deja").hidden = S.gv > 5 && !CARNET.lire().c.length;
+  };
+  CARNET.bouton($("eGr"), T.ci, "jeu");
   const tick = () => {
     const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000));
     $("count").textContent = `Prochain col dans ${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}. D'ici là, récupère.`;

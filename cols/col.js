@@ -237,6 +237,9 @@ document.querySelectorAll(".t a").forEach(t => t.addEventListener("click", e => 
 new ResizeObserver(() => { if (V) draw(V); }).observe(main);
 show(location.hash.slice(1));
 
+/* « Je l'ai grimpé » : le col, quel que soit le versant */
+CARNET.bouton($(".gr"), main.dataset.id, "fiche");
+
 /* Partage de la fiche, sur le versant affiché : menu de partage du système sur mobile, copie du lien ailleurs */
 const share = $(".share"), shareLab = share.lastElementChild;
 if (new URLSearchParams(location.search).has("partage")) { track("arrivee-partage-col", {col: N}); history.replaceState(null, "", location.pathname + location.hash); }
