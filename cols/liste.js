@@ -5,12 +5,12 @@
 const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
 const words = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(Boolean);
 const sens = s => words(s).filter(w => !STOP.has(w)).map(w => w === "st" ? "saint" : w === "ste" ? "sainte" : w);
-const q = document.getElementById("q"), sort = document.getElementById("tri"), count = document.getElementById("nb"), empty = document.getElementById("vide");
+const q = document.getElementById("q"), sort = document.getElementById("tri"), dif = document.getElementById("dif"), count = document.getElementById("nb"), empty = document.getElementById("vide");
 const list = document.getElementById("cols"), cards = [...list.children], chips = [...document.querySelectorAll("button[data-f]")];
 const pins = new Map([...document.querySelectorAll(".pins a")].map(a => [a.dataset.i, a])), pop = document.getElementById("pop");
-let f = null, cur = null;
+let cur = null;
 cards.forEach(c => { c.ok = true; c.mots = sens(c.dataset.q); c.colle = words(c.dataset.q).join(""); });
-/* Cols grimpés (carnet.js) : étiquette sur la carte du col, point vert, pastille cerclée de vert, filtre « Pas encore grimpés » et encart de la liste générale */
+/* Cols grimpés (carnet.js) : étiquette sur la carte du col, point vert, pastille cerclée de vert, filtre « À grimper » et encart de la liste générale */
 const grimpes = () => {
   const {c} = CARNET.lire(), la = new Set(c), tc = document.getElementById("tc");
   document.documentElement.classList.toggle("cg", c.length > 0);
@@ -159,9 +159,11 @@ svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopP
 new ResizeObserver(group).observe(svg);
 const run = () => {
   const t = sens(q.value), colle = words(q.value).join("");
+  /* Les filtres se cumulent : difficulté, Tour, cols pas encore grimpés */
+  const F = [dif.value, ...chips.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.f)].filter(Boolean);
   let n = 0, v = 0;
   cards.forEach(c => {
-    const ok = (t.every(x => c.mots.some(w => w.startsWith(x))) || colle.length > 3 && c.colle.includes(colle)) && (!f || c.dataset.f.split(" ").includes(f));
+    const ok = (t.every(x => c.mots.some(w => w.startsWith(x))) || colle.length > 3 && c.colle.includes(colle)) && F.every(f => c.dataset.f.split(" ").includes(f));
     c.ok = ok;
     pins.get(c.dataset.i).toggleAttribute("hidden", !ok);
     if (ok) { n++; v += +c.dataset.nv; }
@@ -172,16 +174,16 @@ const run = () => {
   group();
 };
 chips.forEach(b => b.addEventListener("click", () => {
-  f = f === b.dataset.f ? null : b.dataset.f;
-  chips.forEach(c => c.setAttribute("aria-pressed", c.dataset.f === f));
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
   run();
 }));
+dif.addEventListener("change", run);
 q.addEventListener("input", run);
 sort.addEventListener("change", () => {
   const k = sort.value;
   cards.sort((a, b) => k === "nom" ? a.dataset.nom.localeCompare(b.dataset.nom, "fr") : b.dataset[k] - a.dataset[k] || a.dataset.nom.localeCompare(b.dataset.nom, "fr"));
   list.append(...cards);
 });
-document.getElementById("raz").addEventListener("click", () => { q.value = ""; f = null; chips.forEach(c => c.setAttribute("aria-pressed", false)); run(); q.focus(); });
+document.getElementById("raz").addEventListener("click", () => { q.value = dif.value = ""; chips.forEach(c => c.setAttribute("aria-pressed", false)); run(); q.focus(); });
 /* Safari iOS n'applique :active (retour visuel au toucher des cartes) que si la page écoute le toucher */
 document.addEventListener("touchstart", () => {}, {passive: true});
