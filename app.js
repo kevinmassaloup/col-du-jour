@@ -63,7 +63,7 @@ function start(C, cal) {
   const tv = C[ti].v.findIndex(v => v.id === vid);
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
   const FD = today.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "long"});
-  const DAY = `Col n°${N} · ${FD}`, SUBD = "Trouve le col d'après son profil, avec ou sans oreillette.", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
+  const DAY = `Col n°${N} · ${FD}`, SUBD = "Quel col se cache derrière ce profil ?", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
   $("sub").textContent = SUBD; $("day").textContent = DAY;
   const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
@@ -421,9 +421,9 @@ function start(C, cal) {
     $("key").hidden = !miss || o && !D.done;
     $("know").hidden = !miss || D.done || o;
     if (miss && !D.done) $("know").innerHTML = know();
-    /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase de ravito affichée une fois */
+    /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase affichée une fois */
     const band = Math.floor(T.a / 200) * 200;
-    const hints = o ? [["Massif", T.m, 1, "Ravito ! Le massif est débloqué."], ["Altitude", `entre ${band} et ${band + 200} m`, 2, "Musette servie : voici l'altitude."]]
+    const hints = o ? [["Altitude", `entre ${band} et ${band + 200} m`, 1, "Altitude débloquée"], ["Massif", T.m, 2, "Massif débloqué"]]
       : [["Massif", T.x, 2, "Ravito ! Le massif est débloqué."], ["Département", T.d, 3, "Musette servie : voici le département."], ["Départ", T.s, 5, "Dernier bidon : le lieu de départ."]];
     $("hints").innerHTML = hints.map(h => {
       const on = miss >= h[2] || D.done;
@@ -436,12 +436,12 @@ function start(C, cal) {
     fresh = false;
     $("pips").innerHTML = Array.from({length: max}, (_, k) => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
     const rest = max - miss;
-    $("left").textContent = D.done ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
+    $("left").textContent = D.done || o ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
     $("defi").hidden = !D.df || D.done;
     if (D.df) $("defiT").textContent = annonce(D.df);
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
-    $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o);
+    $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o); $("lvl").classList.toggle("bat", S.played > 0);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
     if (miss) pop(false);
     document.querySelectorAll(".lv").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
@@ -452,8 +452,9 @@ function start(C, cal) {
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
     $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : D.qo && !on ? "Noms déjà vus : partie avec oreillette" : "Choisis parmi 4 cols";
-    if (on || o) $("qT").textContent = `L'oreillette te souffle ${o ? "six" : "quatre"} noms.`;
-    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}</button>`).join("");
+    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : rest === 1 ? "Flamme rouge : dernier essai !" : miss ? `Ça grimpe : plus que ${rest} essais !` : `Choisis un col, tu as ${rest} essais.`;
+    /* Oreillette : au dernier essai, l'indice « Massif » se débloque et chaque nom porte le sien, pour s'en servir sans connaître la carte des cols */
+    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}${o && rest <= 1 ? `<small>${esc(guess(g).m)}</small>` : ""}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
@@ -690,6 +691,8 @@ function start(C, cal) {
 
   /* Une partie en cours avec des cols hors jeu attend leurs données avant d'être affichée */
   if (D.g.some(g => !IX.has(g))) loadNames().then(render); else render();
+  /* Jeu affiché à qui n'a pas encore joué, compté une fois par jour et par appareil : à rapprocher de « partie-commencee » (premier essai) */
+  if (!D.g.length && !D.vu) { D.vu = true; save(); track("jeu-affiche"); }
 }
 
 /* Thème : système par défaut, le bouton force clair ou sombre */

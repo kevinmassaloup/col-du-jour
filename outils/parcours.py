@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
 
 from calendrier import FICHIER, jeu
+from pages import url
 from vignettes import LANCEMENT, RACINE
 
 FICHES = ["tourmalet", "mont-ventoux", "burdincurutcheta", "saint-nizier-du-moucherotte", "alpe-d-huez"]  # versants multiples, noms longs, apostrophe
@@ -57,9 +58,12 @@ def oreillette(v, col, gagne):
     """Première visite : six noms proposés, partie gagnée ou perdue, score partagé."""
     v.ouvrir("/")
     expect(v.page.locator("#qOpts button")).to_have_count(6)
-    expect(v.page.locator("#qOpts button").first).to_be_in_viewport(ratio=1)
-    for _ in range(1 if gagne else 3):
+    expect(v.page.locator("#qOpts button").nth(3)).to_be_in_viewport(ratio=1)
+    expect(v.page.locator("#qOpts small")).to_have_count(0)
+    for essai in range(1 if gagne else 3):
         v.page.locator(f'#qOpts button[data-g="{col}"]' if gagne else f'#qOpts button:enabled:not([data-g="{col}"])').first.click()
+        if not gagne and essai < 2:
+            expect(v.page.locator("#qOpts small")).to_have_count(6 * essai)
     expect(v.page.locator("#verdict")).to_have_text("Maillot jaune !" if gagne else "Voiture-balai")
     expect(v.page.locator("#unl")).to_be_visible()
     v.page.click("#share")
@@ -131,13 +135,33 @@ def fiche(v, col):
         expect(v.page.locator(".v.on .fprof polyline")).to_be_visible()
 
 
+def invitation(v, col):
+    """D'une fiche au jeu : le profil du jour s'affiche, mène au jeu, puis l'invitation disparaît une fois la partie finie."""
+    fiche = "/cols/tourmalet/" if col != "tourmalet" else "/cols/mont-ventoux/"
+    v.ouvrir(fiche)
+    v.page.locator(".v.on .jeu").scroll_into_view_if_needed()
+    expect(v.page.locator(".v.on .jeu polyline")).to_be_visible()
+    v.page.click(".v.on .jeu")
+    v.page.click(f'#qOpts button[data-g="{col}"]')
+    v.ouvrir(fiche)
+    v.page.locator(".v.on .prat").scroll_into_view_if_needed()
+    expect(v.page.locator(".jeu")).to_have_count(0)
+
+
+def fiche_du_jour(v, page):
+    """Fiche du col du jour, partie non jouée : pas d'invitation, la réponse est sous les yeux."""
+    v.ouvrir(f"/cols/{page}/")
+    v.page.locator(".v.on .prat").scroll_into_view_if_needed()
+    expect(v.page.locator(".jeu")).to_have_count(0)
+
+
 def main():
     cal = json.loads(FICHIER.read_text())
     k = (datetime.now(ZoneInfo("Europe/Paris")).date() - date.fromisoformat(cal["debut"])).days
     col = jeu()[cal["versants"][k]]
     nom = next(c["nom"] for c in json.loads((RACINE / "data/cols.json").read_text())["cols"] if c["id"] == col)
     parcours = [("Oreillette, gagné", oreillette, col, True), ("Oreillette, perdu", oreillette, col, False), ("Hors catégorie", hors_categorie, col, nom),
-                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste)] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
+                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste), ("D'une fiche au jeu", invitation, col), ("Fiche du col du jour", fiche_du_jour, url({"nom": nom}))] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), partial(Serveur, directory=RACINE))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     rates = 0

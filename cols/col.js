@@ -251,6 +251,24 @@ share.addEventListener("click", async () => {
   setTimeout(() => { shareLab.textContent = "Partager ce col"; }, 2200);
 });
 
+/* Invitation au jeu : profil du jour, chargé quand elle approche de l'écran (les mêmes fichiers servent ensuite au jeu).
+   Retirée si la partie du jour est finie, et sur la fiche du col du jour, qui donne déjà la réponse. */
+const jeux = [...document.querySelectorAll(".jeu")], json = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const profilDuJour = async () => {
+  const [cal, {cols}] = await Promise.all([json("/data/calendrier.json"), json("/data/cols.json")]);
+  const n = Math.max(1, Math.round((new Date().setHours(0, 0, 0, 0) - new Date(cal.debut + "T00:00")) / 864e5) + 1), id = cal.versants[(n - 1) % cal.versants.length];
+  let fini = false;
+  try { fini = JSON.parse(localStorage.getItem("cdj-v5"))?.days?.[n]?.done; } catch (e) { /* stockage indisponible */ }
+  if (fini || secs.some(s => s.dataset.id === id)) { jeux.forEach(a => a.remove()); return; }
+  const v = cols.flatMap(c => c.versants).find(v => v.id === id), L = v.longueur, alt = [0];
+  v.pentesKm.forEach((g, i) => alt.push(alt[i] + g * Math.min(1, L - i)));
+  const X = i => (Math.min(i, L) / L * 100).toFixed(2), Y = i => (97 - alt[i] / Math.max(...alt) * 88).toFixed(2);
+  const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Profil du col mystère du jour">${v.pentesKm.map((g, i) => `<path d="M${X(i)} 100V${Y(i)}L${X(i + 1)} ${Y(i + 1)}V100Z" fill="${col(g)}" stroke="var(--card)" vector-effect="non-scaling-stroke"/>`).join("")}<polyline points="${alt.map((a, i) => X(i) + "," + Y(i)).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  jeux.forEach(a => a.lastElementChild.insertAdjacentHTML("beforebegin", svg));
+};
+const guet = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { guet.disconnect(); profilDuJour().catch(() => { /* l'invitation reste sans profil */ }); } }, {rootMargin: "800px"});
+jeux.forEach(a => { guet.observe(a); a.addEventListener("click", () => track("fiche-vers-jeu")); });
+
 /* Passage annoncé au prochain Tour : affiché jusqu'au soir de l'étape */
 /* Bandeau « Hors saison » : mois de fermeture hivernale habituelle (Wikipédia), ex. 10,5 = d'octobre à mai */
 const hs = $(".hs", met);
