@@ -423,7 +423,7 @@ function start(C, cal) {
     if (miss && !D.done) $("know").innerHTML = know();
     /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase de ravito affichée une fois */
     const band = Math.floor(T.a / 200) * 200;
-    const hints = o ? [["Massif", T.m, 1, "Ravito ! Le massif est débloqué."], ["Altitude", `entre ${band} et ${band + 200} m`, 2, "Musette servie : voici l'altitude."]]
+    const hints = o ? [["Altitude", `entre ${band} et ${band + 200} m`, 1, "Ravito ! L'altitude est débloquée."], ["Massif", T.m, 2, "Musette servie : voici le massif."]]
       : [["Massif", T.x, 2, "Ravito ! Le massif est débloqué."], ["Département", T.d, 3, "Musette servie : voici le département."], ["Départ", T.s, 5, "Dernier bidon : le lieu de départ."]];
     $("hints").innerHTML = hints.map(h => {
       const on = miss >= h[2] || D.done;
@@ -452,8 +452,8 @@ function start(C, cal) {
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
     $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : D.qo && !on ? "Noms déjà vus : partie avec oreillette" : "Choisis parmi 4 cols";
-    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : rest === 1 ? "Flamme rouge : dernier essai !" : `Touche un nom, ${miss ? "il te reste" : "tu as"} ${rest} essais.`;
-    /* Oreillette : au dernier essai, chaque nom porte son massif, pour se servir de l'indice « Massif » sans connaître la carte des cols */
+    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : rest === 1 ? "Flamme rouge : dernier essai !" : miss ? `Ça grimpe : plus que ${rest} essais !` : `Choisis un col, tu as ${rest} essais.`;
+    /* Oreillette : au dernier essai, l'indice « Massif » se débloque et chaque nom porte le sien, pour s'en servir sans connaître la carte des cols */
     if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}${o && rest <= 1 ? `<small>${esc(guess(g).m)}</small>` : ""}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);

@@ -134,13 +134,26 @@ def fiche(v, col):
         expect(v.page.locator(".v.on .fprof polyline")).to_be_visible()
 
 
+def invitation(v, col):
+    """D'une fiche au jeu : le profil du jour s'affiche, mène au jeu, puis l'invitation disparaît une fois la partie finie."""
+    fiche = "/cols/tourmalet/" if col != "tourmalet" else "/cols/mont-ventoux/"
+    v.ouvrir(fiche)
+    v.page.locator(".v.on .jeu").scroll_into_view_if_needed()
+    expect(v.page.locator(".v.on .jeu polyline")).to_be_visible()
+    v.page.click(".v.on .jeu")
+    v.page.click(f'#qOpts button[data-g="{col}"]')
+    v.ouvrir(fiche)
+    v.page.locator(".v.on .prat").scroll_into_view_if_needed()
+    expect(v.page.locator(".jeu")).to_have_count(0)
+
+
 def main():
     cal = json.loads(FICHIER.read_text())
     k = (datetime.now(ZoneInfo("Europe/Paris")).date() - date.fromisoformat(cal["debut"])).days
     col = jeu()[cal["versants"][k]]
     nom = next(c["nom"] for c in json.loads((RACINE / "data/cols.json").read_text())["cols"] if c["id"] == col)
     parcours = [("Oreillette, gagné", oreillette, col, True), ("Oreillette, perdu", oreillette, col, False), ("Hors catégorie", hors_categorie, col, nom),
-                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste)] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
+                ("Défi", defi, col, k + 1), ("Échauffement", echauffement), ("Liste des cols", liste), ("D'une fiche au jeu", invitation, col)] + [(f"Fiche {c}", fiche, c) for c in FICHES] + [(f"Page {c}", saison, c) for c in PAGES]
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), partial(Serveur, directory=RACINE))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     rates = 0

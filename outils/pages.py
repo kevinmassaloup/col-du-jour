@@ -171,6 +171,9 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer 
 footer .big{font-size:16px;color:var(--ink)}footer .big a{text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
 
+# Invitation au jeu, sous le profil de chaque versant ; col.js y dessine le profil du jour
+JEU = """<a class="jeu" href="/"><b class="big">Et le col du jour, tu le reconnais ?</b><span>Un profil par jour, trois essais.</span><span class="go">Jouer</span></a>"""
+
 SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg>'
 
 CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}.hero-in .chips{justify-content:center}
@@ -214,6 +217,8 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 .box .src{margin-top:8px}
 .garder img{display:block;width:100%;height:auto;margin-top:12px;border-radius:12px}
 .main{display:grid;gap:18px}
+.jeu{display:grid;gap:4px;margin:4px 16px 18px;padding:14px 16px 16px;border:2px solid var(--sign);border-radius:16px;text-decoration:none}.jeu .big{font-size:26px;line-height:1.05}
+.jeu svg{display:block;width:100%;height:130px;margin-top:6px}.jeu .go{margin-top:10px;padding:12px;border-radius:12px;background:var(--sign);color:var(--signink);text-align:center;font-weight:700}
 .prat{border-top:1px solid var(--line);padding:16px;display:grid;gap:8px}.prat h3{font-size:24px}
 .prat dl{margin:0;font-size:15px}.prat dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}.prat dl div:first-child{border-top:0}
 .prat dt{color:var(--soft)}.prat dd{margin:0}
@@ -543,6 +548,7 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
+{JEU}
 {prat_html(c, v, P, a0, route, H.get(c["id"]))}
 </article>""")
     if n > 1:
@@ -566,7 +572,6 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
     body.append('<section aria-labelledby="dc"><h2 id="dc" class="big">À deux coups de pédale</h2><ul class="near" style="margin-top:12px">' + "".join(
         f'<li class="card"><a href="/cols/{url(x)}/"><span class="mb" aria-hidden="true"><b>{sp(x["altitude"])} m</b></span><span><b class="big">{e(x["nom"])}</b><span>à {round(dist(c, x))} km · {len(x["versants"])} versant{"s" if len(x["versants"]) > 1 else ""}</span></span></a></li>' for x in near)
                 + '</ul><p class="src" style="margin-top:8px">Distances à vol d\'oiseau entre les sommets.</p><a class="all" href="/cols/">Voir tous les cols</a></section>')
-    body.append('<section class="yel"><div><h2 class="big">Et de profil, tu l\'aurais reconnu ?</h2><p>Chaque jour, un col de France à deviner d\'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>')
     body.append(sources_html(c, t, x, X["_"]["consulte"], route, H.get(c["id"])) + "</main>")
     title = f"{c['nom']} ({sp(c['altitude'])} m) : profil{'s' if n > 1 else ''}, pentes et GPX" + (f" des {n} versants" if n > 1 else "")
     desc = f"{c['resume']} " + " ; ".join(f"{'Depuis' if v is vs[0] else 'depuis'} {v['depart']} : {fr(v['longueur'])} km à {fr(v['pente'])} %" for v in vs) + "."
@@ -626,7 +631,7 @@ def carte(cols, FR, dep=None):
         pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle class="hit" cx="{x:.0f}" cy="{y:.0f}" r="26"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
     return (f'<div class="mw"><svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g><g class="cl"></g></svg>'
             '<div class="zc js-only" role="group" aria-label="Zoom de la carte"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer" disabled>−</button></div></div>'
-            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Touche un point pour voir le col, une pastille pour zoomer.</p>')
+            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Choisis un point pour voir le col, une pastille pour zoomer.</p>')
 
 
 def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, liens=""):
@@ -748,14 +753,14 @@ def parcours_page(cle, parcours, cols, P):
     crumbs = [("Les cols", "/cols/"), (p["nom"], path)]
     if "montees" in p:
         vues = [(i, *trouve[m["versant"]]) for i, m in enumerate(p["montees"], 1)]
-        titre, aide = f"Les {len(vues)} montées à la même échelle", "Dans l'ordre du parcours, sans les descentes ni les vallées. Touche un profil pour voir la montée."
+        titre, aide = f"Les {len(vues)} montées à la même échelle", "Dans l'ordre du parcours, sans les descentes ni les vallées. Choisis un profil pour voir la montée."
         detail = f'<ol class="mts">{"".join(montee_carte(i, c, v, m, P) for (i, c, v), m in zip(vues, p["montees"]))}</ol>'
     else:
         vues = [(nth(s["n"]), *trouve[m["versant"]]) for s in p["etapes"] for m in s["montees"] if "versant" in m]
         n = len(vues)
         dures = sorted(vues, key=lambda x: -fiets(*x[1:]))[:VUES]
         vues = [x for x in vues if x in dures]
-        titre, aide = f"Les {VUES} montées les plus dures" if len(vues) < n else f"{n} montées à la même échelle", "Du pied au sommet, avec le numéro de l'étape. Touche un profil pour voir la montée."
+        titre, aide = f"Les {VUES} montées les plus dures" if len(vues) < n else f"{n} montées à la même échelle", "Du pied au sommet, avec le numéro de l'étape. Choisis un profil pour voir la montée."
         detail = '<nav class="row" aria-label="Étapes">' + "".join(f'<a href="#etape-{s["n"]}">{nth(s["n"])} étape <span>{jour(s["date"]).split(" ", 1)[1].rsplit(" ", 1)[0]}</span></a>' for s in p["etapes"]) + "</nav>"
         detail += "".join(etape_carte(s, trouve) for s in p["etapes"])
     bas, haut = min(v["altitudeDepart"] for _, _, v in vues) - 150, max(c["altitude"] for _, c, _ in vues)
