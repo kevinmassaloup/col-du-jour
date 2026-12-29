@@ -879,11 +879,12 @@ def parcours_page(cle, parcours, cols, P):
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<h1 class="big">{e(p["h1"])}</h1>
 <div class="intro"><p class="lede">{e(p["intro"])}</p>{reperes}</div></div></section>
 <main class="w"><nav class="row onglets" aria-label="Parcours {p["annee"]}">{onglets}</nav>
-<p class="src">Page indépendante, sans lien avec l'organisateur. {e(p["infos"])} : <a href="{e(p["officiel"])}">site officiel</a>.</p><section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">{titre}</h2><p>{aide}</p><ol>{vue}</ol>{LEG}</section>
+<section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">{titre}</h2><p>{aide}</p><ol>{vue}</ol>{LEG}</section>
 <section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais&nbsp;?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
 <section class="txt" aria-labelledby="fin"><h2 id="fin" class="big">{e(p["cle"]["titre"])}</h2><p>{e(texte)}</p></section>
 {detail}
 <div class="aussi">{aussi}</div>
+<p class="src">Page indépendante, sans lien avec l'organisateur. {e(p["infos"])} : <a href="{e(p["officiel"])}">site officiel</a>.</p>
 <p class="src">{", ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p["sources"])}. {e(p["reste"]) + " " if "reste" in p else ""}Profils calculés par Le Col du jour : routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN. {"Eau relevée à moins de 150 m de la route, non vérifiée sur place. " if "montees" in p else ""}Nos chiffres diffèrent de ceux de la course quand le point de départ n'est pas le même.</p></main>"""
     return page(path, p["titre"], p["intro"] + " Le profil de chaque col, kilomètre par kilomètre.", CSS_PARCOURS, body, crumbs, image=(f"/apercus/{cle}.jpg", p["h1"]))
 
