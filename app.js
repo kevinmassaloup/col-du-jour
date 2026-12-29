@@ -436,7 +436,7 @@ function start(C, cal) {
     fresh = false;
     $("pips").innerHTML = Array.from({length: max}, (_, k) => `<i class="${k < miss ? "used" : ""}"></i>`).join("");
     const rest = max - miss;
-    $("left").textContent = D.done ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
+    $("left").textContent = D.done || o ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
     $("defi").hidden = !D.df || D.done;
     if (D.df) $("defiT").textContent = annonce(D.df);
@@ -452,9 +452,9 @@ function start(C, cal) {
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
     $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : D.qo && !on ? "Noms déjà vus : partie avec oreillette" : "Choisis parmi 4 cols";
-    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : miss ? `Ce n'est pas ${art(guess(D.g[miss - 1]).n)}.` : `Touche un nom, tu as ${max} essais.`;
-    /* Oreillette : une fois l'indice « Massif » débloqué, chaque nom porte le sien, pour s'en servir sans connaître la carte des cols */
-    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}${o && miss ? `<small>${esc(guess(g).m)}</small>` : ""}</button>`).join("");
+    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : rest === 1 ? "Flamme rouge : dernier essai !" : `Touche un nom, ${miss ? "il te reste" : "tu as"} ${rest} essais.`;
+    /* Oreillette : au dernier essai, chaque nom porte son massif, pour se servir de l'indice « Massif » sans connaître la carte des cols */
+    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}${o && rest <= 1 ? `<small>${esc(guess(g).m)}</small>` : ""}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
