@@ -178,7 +178,9 @@ def cols_grimpes(v, col):
     v.bilan()
     p.click(".dn a")
     expect(p.locator("#tt")).to_contain_text("Baroudeur du Jura")
+    expect(p.locator("#tt")).to_contain_text("dans ")
     p.click("#partager")
+    assert p.evaluate("document.activeElement.id") == "hImg", "un bouton est entouré à l'ouverture de l'image"
     p.click("#envImg")
     assert "3 cols de France" in p.evaluate("partages[0]"), "partage des cols inattendu"
     v.ouvrir("/")

@@ -156,7 +156,7 @@ const image = async () => {
   x.fillStyle = "#13202c"; x.fillRect(0, 0, 1080, 1350); x.fillStyle = "#ffd100"; x.fillRect(0, 0, 1080, 372);
   ligne(b.n > 1 ? `J'ai grimpé ${b.n} cols de France` : "J'ai grimpé mon premier col", 104, 150, "#1a1a12");
   ligne(CARNET.titre(b.mieux, p.l), 76, 250, "#1a1a12");
-  x.font = "600 36px Barlow"; x.fillText(`${p.n} sur ${p.t} ${MASSIFS[b.mieux][1]}`, 540, 320);
+  x.font = "600 36px Barlow"; x.fillText(p.l > 1 ? `${p.n} sur ${p.t} ${MASSIFS[b.mieux][1]}` : `${pl(p.n, "col")} sur ${p.t}`, 540, 320);
   x.save(); x.translate(108, 372); x.scale(.83, .83); x.fillStyle = "#223c52"; x.strokeStyle = "#13202c"; x.lineWidth = 1.5;
   document.querySelectorAll(".mp path").forEach(f => { const c = new Path2D(f.getAttribute("d")); x.fill(c); x.stroke(c); });
   document.querySelectorAll(".mp circle").forEach(c => {

@@ -38,7 +38,7 @@ const CARNET = (() => {
     return {per, vus, n: vus.reduce((s, m) => s + per[m].n, 0), total: B.length, mieux: [...vus].sort((a, b) => per[b].l - per[a].l || part(b) - part(a))[0], suite};
   };
   const titres = b => `<dl class="tt"><div><dt>Meilleur titre</dt><dd><b class="big">${titre(b.mieux, b.per[b.mieux].l)}</b><span>${b.per[b.mieux].n} sur ${b.per[b.mieux].t}</span></dd></div>`
-    + (b.suite ? `<div><dt>Prochain titre</dt><dd><b class="big">${titre(b.suite.m, b.suite.l)}</b><span>à ${pl(b.suite.k, "col")}</span></dd></div>` : "") + "</dl>";
+    + (b.suite ? `<div><dt>Prochain titre</dt><dd><b class="big">${titre(b.suite.m, b.suite.l)}</b><span>dans ${pl(b.suite.k, "col")}</span></dd></div>` : "") + "</dl>";
 
   /* Annonce en bas de l'écran, cinq secondes : gras, texte, puis un bouton ou un lien facultatif [libellé, action ou adresse] */
   let minuteur = 0;
