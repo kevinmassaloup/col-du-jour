@@ -1,5 +1,5 @@
 "use strict";
-/* Liste des cols : recherche, filtres (difficulté, Tour), tri et carte, sur les cartes déjà dans la page */
+/* Liste des cols : recherche, filtres (difficulté, Tour, cols grimpés), tri et carte, sur les cartes déjà dans la page */
 /* Recherche par débuts de mots, sans accents, tirets ni articles, « st » lu « saint » (« petit st bernard », « croix fer ») ;
    ou d'un seul tenant quand les espaces manquent (« alpe dhuez ») */
 const STOP = new Set(["l", "le", "la", "les", "d", "de", "du", "des"]);
@@ -10,6 +10,25 @@ const list = document.getElementById("cols"), cards = [...list.children], chips 
 const pins = new Map([...document.querySelectorAll(".pins a")].map(a => [a.dataset.i, a])), pop = document.getElementById("pop");
 let f = null, cur = null;
 cards.forEach(c => { c.ok = true; c.mots = sens(c.dataset.q); c.colle = words(c.dataset.q).join(""); });
+/* Cols grimpés (carnet.js) : étiquette sur la carte du col, point vert, pastille cerclée de vert, filtre « Pas encore grimpés » et encart de la liste générale */
+const grimpes = () => {
+  const {c} = CARNET.lire(), la = new Set(c), tc = document.getElementById("tc");
+  document.documentElement.classList.toggle("cg", c.length > 0);
+  cards.forEach(x => {
+    const on = la.has(x.dataset.i), tete = x.querySelector(".cb>span");
+    tete.querySelector(".ok")?.remove();
+    if (on) tete.insertAdjacentHTML("beforeend", '<span class="ok">Grimpé</span>');
+    pins.get(x.dataset.i).classList.toggle("fait", on);
+    x.dataset.f = x.dataset.f.replace(" ag", "") + (on ? "" : " ag");
+  });
+  if (!tc || !c.length) return;
+  const b = CARNET.bilan(cards.map(x => ({id: x.dataset.i, m: x.dataset.m})));
+  document.getElementById("tcN").textContent = b.n; document.getElementById("tcT").textContent = "sur " + b.total;
+  document.getElementById("tcC").innerHTML = CARNET.titres(b);
+};
+grimpes();
+/* Retour depuis une fiche : le navigateur peut réafficher la liste sans la recharger */
+addEventListener("pageshow", e => { if (e.persisted) { grimpes(); run(); } });
 /* Un point touché sur la carte : on montre la carte du col sous la carte de France, le lien mène à sa page */
 const show = a => {
   cur = a;
@@ -92,6 +111,7 @@ const group = () => {
     t.setAttribute("x", cx); t.setAttribute("y", cy); t.textContent = g.length;
     el.setAttribute("tabindex", 0); el.setAttribute("role", "button");
     el.setAttribute("aria-label", `${g.length} cols : ${g.map(a => a.getAttribute("aria-label").split(",")[0]).join(", ")}. Zoomer`);
+    el.classList.toggle("fait", g.some(a => a.classList.contains("fait")));
     el.append(c, t);
     const open = () => {
       const xs = P.map(p => p[0]), ys = P.map(p => p[1]), m = 60 * u;

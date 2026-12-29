@@ -169,11 +169,14 @@ h2.big{font-size:28px}
 .mb::before{content:"";height:22px;background:var(--sign)}.mb b{flex:1;display:grid;place-items:center;color:#13202c;font:700 15px/1 "Barlow Condensed","Condensed repli",sans-serif}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:22px 30px}
 footer .big{font-size:16px;color:var(--ink)}footer .big a{text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(440px,100% - 24px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:#13202c;color:#fff;border:1px solid #3b5063;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);line-height:1.3}
+.toast p{margin:0}.toast p b{display:block;color:var(--sign);font-size:22px;line-height:1.1}.toast a,.toast button{flex:none;min-height:44px;display:flex;align-items:center;padding:0;border:0;background:none;color:#fff;font:600 16px Barlow,"Barlow repli",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
 
 # Invitation au jeu, sous les infos pratiques de chaque versant ; col.js y dessine le profil du jour
 JEU = """<a class="jeu" href="/"><b class="big">Et le col du jour, tu le reconnais ?</b><span>Un profil par jour, trois essais.</span><span class="go">Jouer</span></a>"""
 
+COCHE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>'
 SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg>'
 
 CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}.hero-in .chips{justify-content:center}
@@ -181,7 +184,9 @@ CSS_COL = """.hero-in{display:flex;flex-direction:column;align-items:center;gap:
 .borne h1{background:var(--sign);color:var(--signink);padding:40px 22px 12px;font-size:36px;line-height:.95}.borne h1.l{font-size:31px}.borne h1.xl{font-size:26px}
 .borne p{margin:0;padding:10px 16px 0;font-size:46px;line-height:1}.borne small{display:block;padding:4px 16px 16px;font-weight:600;color:#3f4d59}
 .intro{display:grid;gap:12px;max-width:560px;padding-bottom:10px}
-.share{display:none;justify-self:center;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Barlow,"Barlow repli",sans-serif}.share svg{width:17px;height:17px}.js .share{display:inline-flex}
+.share{display:none;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;background:var(--ink);color:var(--bg);font:700 16px Barlow,"Barlow repli",sans-serif}.share svg{width:17px;height:17px}.js .share{display:inline-flex}
+.act{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.gr{display:none;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 16px Barlow,"Barlow repli",sans-serif;cursor:pointer}.js .gr{display:inline-flex}
+.gr i{width:20px;height:20px;border-radius:6px;border:2px solid;display:grid;place-items:center}.gr svg{width:14px;height:14px;opacity:0}.gr[aria-pressed=true]{background:var(--sign);color:var(--signink);border-color:var(--sign)}.gr[aria-pressed=true] svg{opacity:1}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .tabs a{display:block;text-decoration:none;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)}
 .tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -250,12 +255,14 @@ summary::-webkit-details-marker{display:none}summary svg{transition:transform .2
 @media(min-width:600px){.all{width:fit-content}}
 /* Mobile : tout tient sans défilement, sans la difficulté (déjà dans le choix du versant) et avec les noms longs sur deux lignes */
 @media(max-width:599px){.t th:last-child,.t td:last-child{display:none}.t tbody th{white-space:normal}}
-@media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}.share{justify-self:start}}"""
+@media(min-width:960px){.lay{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.hero-in{flex-direction:row;text-align:left;align-items:flex-end}.hero-in .chips{justify-content:flex-start}.act{justify-content:flex-start}}"""
 
 CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.lede{font-size:17px}}.intro{display:grid;gap:14px;max-width:640px;margin-top:6px}
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
 .search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,"Barlow repli",sans-serif;min-height:50px}
 .search svg{flex:none;color:var(--soft)}
+html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:standalone){.li.app-only{display:flex}}
+.ok{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--fait);color:#fff}.pins a.fait .pin{fill:var(--fait)}.cl .fait circle{stroke:var(--fait);stroke-width:4}
 .fil{display:grid;gap:10px}.saison{padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}.saison b{font-size:20px}.saison a{font-weight:600;line-height:32px;text-underline-offset:3px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar p{margin:0;font-weight:700}
 .bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
@@ -286,6 +293,48 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 #zone{margin:0 0 10px;font-weight:600}#zone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}#cols>.hl{outline:3px solid var(--sign);outline-offset:2px}
 @media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:12px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
+CSS_CARNET = """:root{--fait:light-dark(#1a8a4e,#1f9a59)}
+/* Encart « Tes cols grimpés » : une ligne, qui se déplie ; sans col coché, une ligne d'invitation */
+.tc{border-top:6px solid var(--sign);padding:0 16px}.tc summary{display:flex;align-items:center;gap:10px;min-height:58px;cursor:pointer;list-style:none}.tc summary::-webkit-details-marker{display:none}
+.tc h2{flex:1;font-size:26px}.tc summary span{font-size:14px;color:var(--soft)}.tc summary span b{font-size:28px;color:var(--ink)}.tc summary svg{flex:none;transition:transform .2s}.tc[open] summary svg{transform:rotate(180deg)}.tc[open]{padding-bottom:16px}
+.tt{margin:0;border-top:1px solid var(--line)}.tt div{padding:9px 0;border-bottom:1px solid var(--line)}.tt dt{font-size:13px;line-height:1.3;color:var(--soft)}.tt dd{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tt dd b{font-size:21px;line-height:1.1}.tt div:first-child b{font-size:25px}.tt dd span{flex:none;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.b1,.b2{min-height:48px;border-radius:12px;font:700 16px Barlow,"Barlow repli",sans-serif;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;border:2px solid var(--ink);background:none;color:var(--ink)}.b1{background:var(--ink);color:var(--bg)}.b1 svg{width:17px;height:17px}
+/* Ligne à toucher en entier : icône, texte, chevron, comme les cartes de col */
+.li{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 14px;border:0;background:none;color:var(--ink);font:15px/1.35 Barlow,"Barlow repli",sans-serif;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.li>span{flex:1}.li b{display:block}.li b.big{font-size:21px;line-height:1.1;margin-bottom:2px}.li::after{content:"›";font:700 30px/1 Barlow,"Barlow repli",sans-serif;color:var(--soft)}.li:active{background:var(--panel)}.inv0{overflow:hidden}
+.li>i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.li>i svg{width:22px;height:22px}.li.res1>i{background:var(--panel);color:var(--ink)}.li.res1{border-top:1px solid var(--line)}.tc>.li{width:calc(100% + 32px);margin:14px -16px -16px}
+"""
+
+RESTAURER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>'
+
+CSS_GRIMPES = """main.w{padding-top:14px;gap:16px;min-height:70vh;align-content:start}.js .nojs{display:none}main h1{font-size:36px}main .crumb{margin:0}main p{margin:0}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px}.search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,"Barlow repli",sans-serif;min-height:46px}.search svg{flex:none;color:var(--soft)}
+#moi{display:grid;gap:18px}.cap{background:var(--sign);color:var(--signink);padding:18px 16px 16px;text-align:center;font-weight:600}.cap b{display:block;font-size:72px;line-height:.85}.bil{overflow:hidden;border-radius:28px 28px 16px 16px}.bil>.in{padding:6px 16px 16px;display:grid;gap:14px}.bil .tt{border-top:0}.bil .two{margin:0}
+.mp{display:block;width:100%;height:auto}.mp path{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.mp circle{fill:var(--r2)}.mp .on{fill:var(--sign);stroke:var(--ink);stroke-width:3.5}
+.fg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center}.fg div{background:var(--panel);border-radius:12px;padding:9px 4px}.fg b{display:block;font-size:24px;line-height:1.05;white-space:nowrap}.fg span{display:block;font-size:13px;line-height:1.2;color:var(--soft)}
+#ms{padding:4px 16px}#ms details+details{border-top:1px solid var(--line)}#ms summary{display:grid;gap:6px;padding:12px 0;cursor:pointer;list-style:none}#ms summary::-webkit-details-marker{display:none}#ms summary>span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#ms b.big{font-size:21px;line-height:1.05}#ms small{font-size:14px;color:var(--soft)}
+.pb{display:block;height:9px;border-radius:5px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}.pb i{display:block;height:100%;background:var(--sign)}
+#ms ul{list-style:none;margin:0;padding:0 0 12px;font-size:15px}#ms li{display:flex;justify-content:space-between;gap:10px;padding:5px 0}#ms li a{font-weight:600;text-underline-offset:3px}#ms li span{color:var(--soft)}#reste{margin:10px 2px 0;font-size:14px;color:var(--soft)}
+.sv{padding:16px;display:grid;gap:12px;align-content:start}.sv h2,dialog h2{font-size:26px}.sv .two{margin:0}.sv small,.sm{font-size:14px;color:var(--soft)}#rap{background:light-dark(#fff7cc,#3a3310);border-radius:12px;padding:10px 12px;font-weight:600}#sauvegarde{scroll-margin-top:14px}
+.ck{position:sticky;top:0;z-index:4;margin-inline:-16px;padding:8px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line);display:grid;gap:10px}@media(display-mode:standalone){.ck{top:12px}}
+#cocher h2{font-size:22px;display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 6px}#cocher h2 span{font:600 14px Barlow,"Barlow repli",sans-serif;color:var(--soft)}
+#cocher section div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px}#cocher section label{display:flex;align-items:center;gap:12px;min-height:54px;margin-inline:-16px;padding:6px 16px;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}#cocher section label:has(:checked){background:light-dark(#fffbe6,#2a2610)}#cocher label>span{flex:1;line-height:1.25}#cocher label b{font-weight:600}#cocher label small{display:block;font-size:14px;color:var(--soft)}
+#cocher section input{appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid var(--soft);border-radius:8px;display:grid;place-items:center;cursor:pointer}#cocher section input:checked{background:var(--sign);border-color:var(--sign)}#cocher section input:checked::after{content:"";width:7px;height:13px;border:solid var(--signink);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.dn{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-top:1px solid var(--line)}.dn b{display:block;font-size:22px;line-height:1}.dn span{font-size:14px;color:var(--soft)}.dn .b1{padding:0 18px}#cocher:not([hidden])~*{display:none}
+/* Avant le choix de la vue par cols/grimpes.js, la suite de la page reste masquée pour ne pas sauter */
+.js main:has(#cocher[hidden]~#lien[hidden]~#moi[hidden]) .yel,.js main:has(#cocher[hidden]~#lien[hidden]~#moi[hidden])~footer{display:none}
+body:has(#cocher:not([hidden])) .toast{bottom:86px}
+#rien{text-align:center;padding:24px 16px;margin-top:16px;display:grid;gap:12px;justify-items:center}#rien .big{font-size:26px;line-height:1.1}#rien .b2{padding:0 18px}.li+.li{border-top:1px solid var(--line)}
+#lien{display:grid;gap:16px}#lC{display:grid;gap:12px}
+.ste{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:12px}.ste li{counter-increment:n;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;line-height:1.3}.ste li::before{content:counter(n);grid-row:span 3;width:36px;height:36px;border-radius:50%;background:var(--sign);color:var(--signink);display:grid;place-items:center;font:italic 800 20px/1 "Barlow Condensed","Condensed repli",sans-serif}.ste span{font-size:15px;color:var(--soft)}.ste .b2{justify-self:start;margin-top:8px;padding:0 18px}
+.app{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4}.app>i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.app b{display:block;font-size:19px;line-height:1.1;margin-bottom:2px}.app p svg{width:14px;height:14px;vertical-align:-2px}
+dialog{width:min(440px,100%);max-width:none;max-height:94dvh;margin:auto auto 0;padding:0;border:0;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(5,12,18,.6)}dialog>div{padding:18px 16px 20px;display:grid;gap:12px}dialog p{margin:0}dialog .two{margin:0}
+#im{display:block;width:min(100%,300px);height:auto;aspect-ratio:4/5;margin:auto;border-radius:14px}.fer{min-height:44px;border:0;background:none;color:inherit;font:600 16px Barlow,"Barlow repli",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#rForm,#rOk,#rC{display:grid;gap:12px}#rl{width:100%;font:16px/1.4 Barlow,"Barlow repli",sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:none}#re{color:light-dark(#c2271d,#ff7b70);font-weight:600}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}#lien{grid-template-columns:repeat(2,minmax(0,1fr))}#lC{grid-column:1/-1}}
+@media(min-width:960px){#moi:not(:has(#plein[hidden])){grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-rows:auto 1fr;align-items:start}#plein{grid-row:span 2}}"""
+
 CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.intro{display:grid;gap:14px;max-width:680px;margin-top:6px}@media(max-width:480px){.lede{font-size:17px}}
 .vue{padding:16px}.vue h2{font-size:24px}.vue>p{margin:4px 0 14px;font-size:14px;color:var(--soft)}
 .vue ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(4px,1.2vw,14px)}
@@ -311,13 +360,14 @@ CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill=
 LEG = '<p class="leg" aria-hidden="true">' + "".join(f'<span><i style="background:{c}"></i>{t}</span>' for c, t in [("#4aa3e0", "moins de 4 %"), ("#f2c200", "4 à 6 %"), ("#f07a1a", "6 à 8 %"), ("#d8261c", "8 à 10 %"), ("var(--g10)", "plus de 10 %")]) + "</p>"
 
 
-def page(path, title, desc, css, body, crumbs, script=None, image=("/apercus/jeu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
+def page(path, title, desc, css, body, crumbs, scripts=(), tete="", image=("/apercus/jeu.jpg", "Le Col du jour : trouve le col d'après son profil, avec ou sans oreillette")):
     """Gabarit commun : en-tête « Jouer | Les cols », pied de page, fil d'Ariane en JSON-LD.
+    tete : balises propres à la page, placées avant la mesure d'audience.
     image : vignette des liens partagés (outils/vignettes.py) et son texte de remplacement."""
     url = SITE + path
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(crumbs)]}
-    js = f'\n<script defer src="{script}"></script>' if script else ""
+    js = "".join(f'\n<script defer src="{x}"></script>' for x in scripts)
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -325,7 +375,7 @@ def page(path, title, desc, css, body, crumbs, script=None, image=("/apercus/jeu
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<script>document.documentElement.classList.add("js");try{{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}}catch(e){{}}</script>
+<script>document.documentElement.classList.add("js");try{{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t;if(JSON.parse(localStorage.getItem("cdj-cols"))?.c.length)document.documentElement.classList.add("cg")}}catch(e){{}}</script>{tete}
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -513,7 +563,7 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
     tags = ([f"Massif : {c['massifPrecis']}"] if c.get("massifPrecis") else []) + [c["secteur"], f"{n} versant{'s' if n > 1 else ''}"] + ([f"Au Tour depuis {t['premier']}"] if t and t.get("premier") else [])
     body = [f'<section class="hero">{MNT}<div class="w">{crumb_html(crumbs)}<div class="hero-in">',
             f'<div class="borne"><h1 class="big{taille(c["nom"])}">{e(c["nom"])}</h1><p class="big">{sp(c["altitude"])} m</p><small>{e(c["departement"])}</small></div>',
-            f'<div class="intro"><p class="lede">{e(c["resume"])}</p><ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in tags) + f"</ul><button class=\"share\" type=\"button\">{SHARE}<span>Partager ce col</span></button></div></div></div></section>"]
+            f'<div class="intro"><p class="lede">{e(c["resume"])}</p><ul class="chips">' + "".join(f'<li class="tag">{e(x)}</li>' for x in tags) + f"</ul><div class=\"act\"><button class=\"gr\" type=\"button\" aria-pressed=\"false\"><i aria-hidden=\"true\">{COCHE}</i><span>Je l'ai grimpé</span></button><button class=\"share\" type=\"button\">{SHARE}<span>Partager ce col</span></button></div></div></div></div></section>"]
     body.append(f'<main class="w" data-id="{url(c)}" data-n="{e(c["nom"])}" data-a="{c["altitude"]}">')
     vid = lambda v: v["id"][len(c["id"]) + 1:] if v["id"].startswith(c["id"] + "-") else v["id"]
     if n > 1:
@@ -580,7 +630,7 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
     if not all((ROOT / f).exists() for f in (f"apercus/{url(c)}.jpg", image_profil(c)[1:])):
         sys.exit(f"Image manquante pour {c['nom']} : lancer python3 outils/vignettes.py {url(c)}")
     alt = f"{c['nom']}, {sp(c['altitude'])} m : {montee}"
-    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, "/cols/col.js", (f"/apercus/{url(c)}.jpg", alt))
+    return page(f"/cols/{url(c)}/", title, desc, CSS_COL, "\n".join(body), crumbs, ["/carnet.js", "/cols/col.js"], image=(f"/apercus/{url(c)}.jpg", alt))
 
 
 def dp(pts, tol):
@@ -596,8 +646,8 @@ def dp(pts, tol):
     return dp(pts[:i + 1], tol)[:-1] + dp(pts[i:], tol)
 
 
-def carte(cols, FR, dep=None):
-    """Carte SVG des cols sur le fond des départements, cadrée sur les cols (toute la France pour la liste générale)."""
+def fond(cols, FR, dep=None):
+    """Fond des départements cadré sur les cols (toute la France pour la liste générale) : projection, chemins SVG et hauteur pour 1000 de large."""
     if len(cols) > 30:
         bb = [-4.9, 42.3, 8.3, 51.1]
     else:
@@ -625,16 +675,22 @@ def carte(cols, FR, dep=None):
             dd += f"M{q[0][0]} {q[0][1]}" + "".join(f"l{x - a} {y - b}" for (a, b), (x, y) in zip(q, q[1:]) if (x, y) != (a, b)) + "z"
         if dd:
             paths.append(f'<path{" class=on" if d["nom"] == dep else ""} d="{dd}"><title>{e(d["nom"])}</title></path>')
+    return P, "".join(paths), round(h * sc)
+
+
+def carte(cols, FR, dep=None):
+    """Carte SVG des cols d'une liste."""
+    P, deps_svg, haut = fond(cols, FR, dep)
     pins = []
     for c in sorted(cols, key=lambda c: -c["lat"]):
         x, y = P(c["lon"], c["lat"])
         pins.append(f'<a href="/cols/{url(c)}/" data-i="{c["id"]}" aria-label="{e(c["nom"])}, {sp(c["altitude"])} m"><circle class="hit" cx="{x:.0f}" cy="{y:.0f}" r="26"/><circle class="pin" cx="{x:.0f}" cy="{y:.0f}" r="13"/></a>')
-    return (f'<div class="mw"><svg class="fr" viewBox="0 0 1000 {h * sc:.0f}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{"".join(paths)}</g><g class="pins">{"".join(pins)}</g><g class="cl"></g></svg>'
+    return (f'<div class="mw"><svg class="fr" viewBox="0 0 1000 {haut}" role="group" aria-label="Carte des cols"><g class="deps" aria-hidden="true">{deps_svg}</g><g class="pins">{"".join(pins)}</g><g class="cl"></g></svg>'
             '<div class="zc js-only" role="group" aria-label="Zoom de la carte"><button type="button" data-z="1" aria-label="Zoomer">+</button><button type="button" data-z="-1" aria-label="Dézoomer" disabled>−</button></div></div>'
-            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Choisis un point pour voir le col, une pastille pour zoomer.</p>')
+            '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Choisis un point pour voir le col, une pastille pour zoomer.<span class="cg-only"> En vert, tes cols grimpés.</span></p>')
 
 
-def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, liens=""):
+def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, liens="", carnet=""):
     year = min((p["annee"] for t in tours.values() if t for p in [t.get("programme"), (t.get("femmes") or {}).get("programme")] if p), default=None)
     rows = []
     for c in sorted(cols, key=lambda c: -c["altitude"]):
@@ -647,7 +703,7 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
         vl = "".join(
             f'<span class="vl"><span><b style="color:var(--ink)">{e(v["depart"])}</b> {fr(v["longueur"])} km à {fr(v["pente"])} % · {LVL[lvl(c, v)]}</span><i aria-hidden="true">'
             + "".join(f'<i style="height:{max(12, min(100, g / 12 * 100)):.0f}%;background:{color(g)}"></i>' for g in v["pentesKm"]) + "</i></span>" for v in c["versants"])
-        rows.append(f'<li class="card" data-i="{c["id"]}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
+        rows.append(f'<li class="card" data-i="{c["id"]}" data-m="{e(c["massif"])}" data-q="{e(q)}" data-f="{" ".join(fl)}" data-nv="{len(c["versants"])}" data-nom="{e(c["nom"])}" data-alt="{c["altitude"]}" '
                     f'data-dur="{max(fiets(c, v) for v in c["versants"]):.2f}" data-pente="{max(v["pente"] for v in c["versants"])}" data-long="{max(v["longueur"] for v in c["versants"])}">'
                     f'<a href="/cols/{url(c)}/"><span class="mb" aria-hidden="true"><b>{sp(c["altitude"])} m</b></span><span class="cb"><span><b class="big">{e(c["nom"])}</b>'
                     + (f'<span class="badge">{badge} {year}</span>' if badge else "") + f'</span><span class="where">{e(c["massif"])} · {e(c["departement"])}</span>{vl}</span></a></li>')
@@ -664,12 +720,12 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     fil = f'<nav class="row" aria-label="Massifs">{"".join(map(link, top))}</nav>'
     if nav:
         fil += f'<nav class="row" aria-label="Départements">{"".join(map(link, nav))}</nav>'
-    fil += '<div class="row js-only" role="group" aria-label="Difficulté et Tour">' + "".join(f'<button type="button" data-f="{i}" aria-pressed="false">{x}</button>' for i, x in enumerate(LVL))
-    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + "</div>"
+    fil += '<div class="row js-only" role="group" aria-label="Difficulté, Tour et cols grimpés">' + "".join(f'<button type="button" data-f="{i}" aria-pressed="false">{x}</button>' for i, x in enumerate(LVL))
+    fil += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">Pas encore grimpés</button></div>'
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
-<main class="w">{liens}<div class="fil">{fil}
+<main class="w">{carnet}{liens}<div class="fil">{fil}
 <div class="bar"><p id="nb" aria-live="polite">{len(cols)} col{"s" if len(cols) > 1 else ""}, {nv} versants</p><label class="js-only">Trier par <select id="tri"><option value="alt">Altitude</option><option value="dur">Le plus dur</option><option value="pente">Pente la plus forte</option><option value="long">Montée la plus longue</option><option value="nom">Nom</option></select></label>
 <div class="seg js-only" role="group" aria-label="Affichage"><button type="button" data-v="liste" aria-pressed="true">Liste</button><button type="button" data-v="carte" aria-pressed="false">Carte</button></div></div></div>
 <div class="res"><div class="lst"><p id="zone" hidden><span></span> · <button type="button">Voir tous les cols</button></p><ul id="cols">{"".join(rows)}</ul>
@@ -678,7 +734,44 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
 <p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
 <section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
-    return page(path, title, desc[:160], CSS_LIST, body, crumbs, "/cols/liste.js", (image_liste(path), f"{h1} : profils, pentes et GPX"))
+    return page(path, title, desc[:160], CSS_CARNET + CSS_LIST, body, crumbs, ["/carnet.js", "/cols/liste.js"], image=(image_liste(path), f"{h1} : profils, pentes et GPX"))
+
+
+ENCART = f"""<details class="card tc cg-only" id="tc"><summary><h2 class="big">Tes cols grimpés</h2><span><b class="big" id="tcN"></b> <span id="tcT"></span></span>{CHEV}</summary><div id="tcC"></div><div class="two"><a class="b1" href="/cols/grimpes/">Voir mes cols</a><a class="b2" href="/cols/grimpes/#cocher">En cocher d'autres</a></div><a class="li res1 app-only" href="/cols/grimpes/#restaurer"><i aria-hidden="true">{RESTAURER}</i><span><b>Restaurer une sauvegarde</b></span></a></details>
+<div class="card inv0 js-only"><a class="li" href="/cols/grimpes/#cocher"><i aria-hidden="true">{COCHE}</i><span><b class="big">Tu grimpes aussi en vrai ?</b>Coche les cols déjà à ton palmarès.</span></a><a class="li res1 app-only" href="/cols/grimpes/#restaurer"><i aria-hidden="true">{RESTAURER}</i><span><b>Restaurer une sauvegarde</b></span></a></div>"""
+
+
+def grimpes_page(cols, FR):
+    """Page « Tes cols grimpés » (cols/grimpes.js), hors des moteurs : tout y vient du stockage du visiteur.
+    Une sauvegarde ouverte par son lien (#s=…) est rangée et retirée de l'adresse avant le chargement de la mesure d'audience."""
+    P, deps_svg, haut = fond(cols, FR)
+    points = "".join(f'<circle data-i="{c["id"]}" cx="{x:.0f}" cy="{y:.0f}" r="6"/>' for c in cols for x, y in [P(c["lon"], c["lat"])])
+    lignes = lambda m: "".join(
+        f'<label data-u="/cols/{url(c)}/" data-q="{e(norm(" ".join([c["nom"], c["departement"]] + [v["depart"] for v in c["versants"]])))}"><input type="checkbox" value="{c["id"]}" data-num="{c["num"]}" data-a="{c["altitude"]}" data-dp="{min(v["denivele"] for v in c["versants"])}">'
+        f'<span><b>{e(c["nom"])}</b><small>{sp(c["altitude"])} m · {e(c["departement"])}</small></span></label>' for c in sorted(cols, key=lambda c: -c["altitude"]) if c["massif"] == m)
+    body = f"""<main class="w">{crumb_html([("Les cols", "/cols/"), ("Tes cols grimpés", "/cols/grimpes/")])}
+<h1 class="big" id="titre">Tes cols grimpés</h1><p class="nojs">Cette page a besoin de JavaScript pour retrouver tes cols.</p>
+<div id="cocher" hidden><div class="ck"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col à cocher" autocomplete="off"></label>
+<div class="row" id="fm" role="group" aria-label="Massifs"><button type="button" data-m="" aria-pressed="true">Tous</button>{"".join(f'<button type="button" data-m="{m}" aria-pressed="false">{m}</button>' for m in MASSIFS)}</div></div>
+{"".join(f'<section data-m="{m}"><h2 class="big">{m}<span></span></h2><div>{lignes(m)}</div></section>' for m in MASSIFS)}
+<div class="card" id="rien" hidden><b class="big">Ce col n'est pas encore dans la base</b><p>Dis-nous lequel, on l'ajoutera peut-être à la prochaine étape.</p><a class="b2" id="manque" href="mailto:bonjour@kevinmassaloup.fr?subject=Il%20manque%20un%20col">Il manque un col ? Dis-le-nous</a></div>
+<div class="dn"><div aria-live="polite"><b class="big" id="cN"></b><span id="cT"></span></div><a class="b1" href="#moi">Terminé</a></div></div>
+<div id="lien" hidden><div id="lC"></div><section class="card sv"><h2 class="big" id="lIci" hidden>Ici, dans Safari</h2><button type="button" class="b1" id="ici">Restaurer ici</button><small>Rien ne s'efface : tes cols s'ajoutent à ceux déjà cochés.</small></section>
+<section class="card sv" id="lApp" hidden><h2 class="big">Dans l'appli</h2><ol class="ste"><li><b>Copie ta sauvegarde</b><button type="button" class="b2" id="copier">Copier</button></li><li><b>Ouvre l'appli</b><span>Onglet « Les cols ».</span></li><li><b>Appuie sur « Restaurer une sauvegarde »</b><span>En haut de la page, puis colle.</span></li></ol>
+<div class="app"><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v6M9.2 11l2.8 2.8 2.8-2.8M10.5 18h3"/></svg></i><p><b class="big">Pas encore l'appli ?</b>Dans le menu de Safari, choisis Partager {SHARE}, puis « Sur l'écran d'accueil ».</p></div></section></div>
+<div id="moi" hidden><section class="card bil" id="plein"><div class="cap"><b class="big" id="k"></b><span id="u"></span></div><div class="in"><div id="tt"></div><svg class="mp" viewBox="60 40 940 {haut - 62}" role="img" aria-label="Carte de France de tes cols grimpés">{deps_svg}<g>{points}</g></svg><div class="fg" id="fg"></div><div class="two"><button type="button" class="b1" id="partager">{SHARE}Partager</button><a class="b2" href="#cocher">En cocher d'autres</a></div></div></section>
+<section class="card inv0" id="vide"><a class="li" href="#cocher"><i aria-hidden="true">{COCHE}</i><span><b class="big">Et toi, combien de cols ?</b>Coche les cols déjà à ton palmarès.</span></a><button type="button" class="li res1" data-restaurer><i aria-hidden="true">{RESTAURER}</i><span><b>Restaurer une sauvegarde</b></span></button></section>
+<section id="parMassif"><h2 class="lab">Massif par massif</h2><div class="card" id="ms"></div><p id="reste"></p></section>
+<section class="card sv" id="sauvegarde"><h2 class="big">Ta sauvegarde</h2><p id="rap" hidden></p><p>Un lien pour retrouver tes cols, tes stats et tes badges sur un autre appareil ou dans l'appli.</p><div class="two"><button type="button" class="b1" id="sauver">Sauvegarder</button><button type="button" class="b2" data-restaurer>Restaurer</button></div><small id="saf">Si tu ne passes pas pendant une semaine, Safari peut effacer tes cols, tes stats et tes badges.</small></section></div>
+<span id="restaurer"></span>
+<section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais&nbsp;?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>
+<dialog id="dImg" aria-labelledby="hImg"><div><h2 class="big" id="hImg">Ton image à partager</h2><img id="im" alt="Carte de France de tes cols grimpés, avec leur nombre et ton meilleur titre"><button type="button" class="b1" id="envImg">{SHARE}<span>Partager</span></button><button type="button" class="fer" data-fermer>Fermer</button></div></dialog>
+<dialog id="dSauv" aria-labelledby="hSauv"><div><h2 class="big" id="hSauv">Sauvegarde tes cols</h2><p>Tes cols, tes stats et tes badges sont conservés sur cet appareil, sans compte à créer. Avec un simple lien, tu les retrouves sur un autre appareil ou dans l'appli.</p><ol class="ste"><li><b>Envoie-toi le lien</b><span>Par message, par mail ou dans tes notes.</span></li><li><b>Ouvre-le quand tu en as besoin</b><span>Cherche « Col du jour » dans tes messages.</span></li><li><b>Tout est de retour</b><span id="dT"></span></li></ol><button type="button" class="b1" id="envoyer">{SHARE}<span id="envLab"></span></button><p class="sm">Refais une sauvegarde quand tu ajoutes des cols.</p><button type="button" class="fer" data-fermer>Fermer</button></div></dialog>
+<dialog id="dRes" aria-labelledby="hRes"><div><h2 class="big" id="hRes">Restaurer une sauvegarde</h2><div id="rForm"><p>Retrouve le message « Ma sauvegarde Le Col du jour », copie-le et colle-le ici.</p><textarea id="rl" rows="3" aria-label="Message ou lien de sauvegarde" placeholder="https://lecoldujour.fr/cols/grimpes/#s=…"></textarea><p id="re" role="alert" hidden>Ce texte ne contient pas de sauvegarde complète. Copie le message entier et réessaie.</p><div class="two"><button type="button" class="b2" id="coller">Coller</button><button type="button" class="b1" id="lireLien">Continuer</button></div></div><div id="rOk" hidden><div id="rC"></div><button type="button" class="b1" id="rGo">Tout restaurer</button><p class="sm">Rien ne s'efface : tes cols s'ajoutent à ceux déjà cochés.</p></div><button type="button" class="fer" data-fermer>Fermer</button></div></dialog>"""
+    tete = """<script>if(location.hash.startsWith("#s=")){try{sessionStorage.setItem("cdj-lien",location.hash)}catch(e){}history.replaceState(null,"",location.pathname)}</script>
+<meta name="robots" content="noindex">"""
+    return page("/cols/grimpes/", "Tes cols grimpés | Le Col du jour", "Coche les cols de France que tu as grimpés, gagne des titres par massif et partage ta carte.", CSS_CARNET + CSS_GRIMPES, body,
+                [("Les cols", "/cols/"), ("Tes cols grimpés", "/cols/grimpes/")], ["/carnet.js", "/cols/grimpes.js"], "\n" + tete, ("/apercus/cols.jpg", "Les cols de France : profils, pentes et GPX"))
 
 
 def profil_svg(c, v, bas, haut):
@@ -775,7 +868,7 @@ def parcours_page(cle, parcours, cols, P):
 <div class="intro"><p class="lede">{e(p["intro"])}</p>{reperes}</div></div></section>
 <main class="w"><nav class="row onglets" aria-label="Parcours {p["annee"]}">{onglets}</nav>
 <p class="src">Page indépendante, sans lien avec l'organisateur. {e(p["infos"])} : <a href="{e(p["officiel"])}">site officiel</a>.</p><section class="card vue" aria-labelledby="vue"><h2 id="vue" class="big">{titre}</h2><p>{aide}</p><ol>{vue}</ol>{LEG}</section>
-<section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
+<section class="yel"><div><h2 class="big">Et sans le nom, tu les reconnaîtrais&nbsp;?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section>
 <section class="txt" aria-labelledby="fin"><h2 id="fin" class="big">{e(p["cle"]["titre"])}</h2><p>{e(texte)}</p></section>
 {detail}
 <div class="aussi">{aussi}</div>
@@ -795,7 +888,7 @@ def main():
     assert all(c["id"] in X for c in cols), "texte de présentation manquant dans data/textes.json"
     tours = {c["id"]: json.loads((ROOT / "data/versants" / f"{c['versants'][0]['id']}.json").read_text()).get("tour") for c in cols}
     urls = [url(c) for c in cols]
-    assert len(set(urls)) == len(urls) and not set(urls) & {slug(m) for m in MASSIFS}, "adresse de col en double ou en conflit avec un massif"
+    assert len(set(urls)) == len(urls) and not set(urls) & ({slug(m) for m in MASSIFS} | {"grimpes"}), "adresse de col en double ou en conflit avec un massif"
     assert {c["massif"] for c in cols} <= set(MASSIFS), "massif inconnu : l'ajouter à DE"
     depmap = departements(cols)
     out = ROOT / "cols"
@@ -808,7 +901,7 @@ def main():
                                 f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
                                 [("Les cols", "/cols/")], cols, cols, tours, depmap, FR,
                                 liens=f'<nav class="card saison" aria-label="Les parcours de la saison"><b class="big">Au programme en {max(p["annee"] for p in parcours.values())}</b>' + "".join(
-                                    f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>")
+                                    f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>", carnet=ENCART)
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
         if not mc:
@@ -831,11 +924,12 @@ def main():
         pages[f"/cols/{url(c)}/"] = col_page(c, cols, tours, depmap, today, P, X, H, parcours)
     for cle in parcours:
         pages[f"/cols/{cle}/"] = parcours_page(cle, parcours, cols, P)
+    urls = ["/"] + list(pages) + ["/mentions-legales.html"]
+    pages["/cols/grimpes/"] = grimpes_page(cols, FR)  # hors du plan du site
     for p, html in pages.items():
         f = ROOT / p.strip("/") / "index.html"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(EXTERNE.sub(r'<a target="_blank" rel="noopener" \1', html))
-    urls = ["/"] + list(pages) + ["/mentions-legales.html"]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{data['miseAJour']}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     print(f"{len(pages)} pages générées")
