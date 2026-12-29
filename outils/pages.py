@@ -343,7 +343,7 @@ dialog{width:min(440px,100%);max-width:none;max-height:94dvh;margin:auto auto 0;
 @media(min-width:700px){dialog{margin:auto;border-radius:22px}#lien{grid-template-columns:repeat(2,minmax(0,1fr))}#lC{grid-column:1/-1}}
 @media(min-width:960px){#moi:not(:has(#plein[hidden])){grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-rows:auto 1fr;align-items:start}#plein{grid-row:span 2}}"""
 
-CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.intro{display:grid;gap:14px;max-width:680px;margin-top:6px}@media(max-width:480px){.lede{font-size:17px}}
+CSS_PARCOURS = """.hero h1{font-size:clamp(40px,9vw,58px);color:var(--deep)}.lede{color:var(--deep)}.intro{display:grid;gap:14px;max-width:680px;margin-top:6px}@media(max-width:480px){.lede{font-size:17px}}
 .vue{padding:16px}.vue h2{font-size:24px}.vue>p{margin:4px 0 14px;font-size:14px;color:var(--soft)}
 .vue ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(4px,1.2vw,14px)}
 .vue li>a{display:block;text-align:center;text-decoration:none;font-size:13px;line-height:1.2}.vue svg{display:block;width:100%;height:clamp(130px,22vw,220px)}
