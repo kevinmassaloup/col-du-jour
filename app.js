@@ -63,7 +63,7 @@ function start(C, cal) {
   const tv = C[ti].v.findIndex(v => v.id === vid);
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
   const FD = today.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "long"});
-  const DAY = `Col n°${N} · ${FD}`, SUBD = "Trouve le col d'après son profil, avec ou sans oreillette.", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
+  const DAY = `Col n°${N} · ${FD}`, SUBD = "Quel col se cache derrière ce profil ?", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
   $("sub").textContent = SUBD; $("day").textContent = DAY;
   const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
@@ -452,8 +452,9 @@ function start(C, cal) {
     const lock = on && D.g.length > D.qa;
     $("ore").setAttribute("aria-checked", on); $("ore").disabled = lock;
     $("oreS").textContent = lock ? "Branchée jusqu'à l'arrivée" : D.qo && !on ? "Noms déjà vus : partie avec oreillette" : "Choisis parmi 4 cols";
-    if (on || o) $("qT").textContent = `L'oreillette te souffle ${o ? "six" : "quatre"} noms.`;
-    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}</button>`).join("");
+    if (on || o) $("qT").textContent = !o ? "L'oreillette te souffle quatre noms." : miss ? `Ce n'est pas ${art(guess(D.g[miss - 1]).n)}.` : `Touche un nom, tu as ${max} essais.`;
+    /* Oreillette : une fois l'indice « Massif » débloqué, chaque nom porte le sien, pour s'en servir sans connaître la carte des cols */
+    if (on || o) $("qOpts").innerHTML = (o ? D.q6 : D.qo).map(g => `<button type="button" data-g="${g}"${D.g.includes(g) ? " disabled" : ""}>${esc(guess(g).n)}${o && miss ? `<small>${esc(guess(g).m)}</small>` : ""}</button>`).join("");
     $("num").textContent = D.done ? T.a + " m" : "? m";
     draw(svg);
     if (D.done) end();
@@ -690,6 +691,8 @@ function start(C, cal) {
 
   /* Une partie en cours avec des cols hors jeu attend leurs données avant d'être affichée */
   if (D.g.some(g => !IX.has(g))) loadNames().then(render); else render();
+  /* Jeu affiché à qui n'a pas encore joué, compté une fois par jour et par appareil : à rapprocher de « partie-commencee » (premier essai) */
+  if (!D.g.length && !D.vu) { D.vu = true; save(); track("jeu-affiche"); }
 }
 
 /* Thème : système par défaut, le bouton force clair ou sombre */

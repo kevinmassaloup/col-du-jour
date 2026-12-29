@@ -57,9 +57,12 @@ def oreillette(v, col, gagne):
     """Première visite : six noms proposés, partie gagnée ou perdue, score partagé."""
     v.ouvrir("/")
     expect(v.page.locator("#qOpts button")).to_have_count(6)
-    expect(v.page.locator("#qOpts button").first).to_be_in_viewport(ratio=1)
-    for _ in range(1 if gagne else 3):
+    expect(v.page.locator("#qOpts button").nth(3)).to_be_in_viewport(ratio=1)
+    expect(v.page.locator("#qOpts small")).to_have_count(0)
+    for essai in range(1 if gagne else 3):
         v.page.locator(f'#qOpts button[data-g="{col}"]' if gagne else f'#qOpts button:enabled:not([data-g="{col}"])').first.click()
+        if not gagne and essai == 0:
+            expect(v.page.locator("#qOpts small")).to_have_count(6)
     expect(v.page.locator("#verdict")).to_have_text("Maillot jaune !" if gagne else "Voiture-balai")
     expect(v.page.locator("#unl")).to_be_visible()
     v.page.click("#share")
