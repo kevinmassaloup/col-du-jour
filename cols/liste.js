@@ -10,9 +10,9 @@ const list = document.getElementById("cols"), cards = [...list.children], chips 
 const pins = new Map([...document.querySelectorAll(".pins a")].map(a => [a.dataset.i, a])), pop = document.getElementById("pop");
 let cur = null;
 cards.forEach(c => { c.ok = true; c.mots = sens(c.dataset.q); c.colle = words(c.dataset.q).join(""); });
-/* Cols grimpés (carnet.js) : étiquette sur la carte du col, point vert, pastille cerclée de vert, filtre « À grimper » et encart de la liste générale */
+/* Cols grimpés (carnet.js) : étiquette sur la carte du col, point vert, pastille cerclée de vert, filtre « À grimper » et compte sur la tuile « Tes cols grimpés » */
 const grimpes = () => {
-  const {c} = CARNET.lire(), la = new Set(c), tc = document.getElementById("tc");
+  const {c} = CARNET.lire(), la = new Set(c), nbg = document.getElementById("nbg");
   document.documentElement.classList.toggle("cg", c.length > 0);
   cards.forEach(x => {
     const on = la.has(x.dataset.i), tete = x.querySelector(".cb>span");
@@ -21,10 +21,8 @@ const grimpes = () => {
     pins.get(x.dataset.i).classList.toggle("fait", on);
     x.dataset.f = x.dataset.f.replace(" ag", "") + (on ? "" : " ag");
   });
-  if (!tc || !c.length) return;
-  const b = CARNET.bilan(cards.map(x => ({id: x.dataset.i, m: x.dataset.m})));
-  document.getElementById("tcN").textContent = b.n; document.getElementById("tcT").textContent = "sur " + b.total;
-  document.getElementById("tcC").innerHTML = CARNET.titres(b);
+  const n = cards.filter(x => la.has(x.dataset.i)).length;
+  if (nbg && n) nbg.textContent = `${n} sur ${cards.length}`;
 };
 grimpes();
 /* Retour depuis une fiche : le navigateur peut réafficher la liste sans la recharger */

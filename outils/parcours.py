@@ -207,7 +207,7 @@ def cols_grimpes(v, col):
     total = str(len({"faucille", "colombier", "biche", col}))
     v.bilan()
     v.ouvrir("/cols/")
-    expect(p.locator("#tcN")).to_have_text(total)
+    expect(p.locator("#nbg")).to_contain_text(f"{total} sur ")
     p.click('[data-f="ag"]')
     expect(p.locator('#cols li[data-i="biche"]')).to_be_hidden()
     v.ouvrir("/cols/grimpes/")

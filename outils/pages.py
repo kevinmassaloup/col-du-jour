@@ -261,11 +261,12 @@ CSS_LIST = """.hero h1{font-size:clamp(40px,9vw,58px)}@media(max-width:480px){.l
 .search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
 .search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:400 17px Barlow,"Barlow repli",sans-serif;min-height:50px}
 .search svg{flex:none;color:var(--soft)}
-html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:standalone){.li.app-only{display:flex}}
+html:not(.cg) .cg-only{display:none}
 .ok{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--fait);color:#fff}.pins a.fait .pin{fill:var(--fait)}.cl .fait circle{stroke:var(--fait);stroke-width:4}
 .liste{display:flex;flex-direction:column;gap:10px}.liste>.res{margin-top:4px}.fil{display:grid;gap:10px}
-#plus{display:grid;gap:12px;margin-block:8px}#plus[hidden]{display:none}#plus .inv0>.li{padding-block:8px}
-.saison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center}.saison b{grid-column:1/-1;font-size:22px;line-height:1.1}#plus .tc h2,#plus .tc summary b,#plus .li b{font-size:22px}.saison a{min-height:44px;padding:0 4px;display:grid;place-items:center;white-space:nowrap;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:clamp(13px,3.85vw,15px);font-weight:600;text-decoration:none}@media(max-width:350px){.saison a{white-space:normal;line-height:1.1;text-align:center}}.saison a:hover{background:var(--sign);color:var(--signink)}@media(min-width:700px){.saison{grid-template-columns:1fr repeat(3,auto)}.saison b{grid-column:auto}.saison a{padding:0 18px}}
+/* Raccourcis de la liste générale : deux tuiles, masquées dès qu'un filtre ou une recherche est actif */
+#plus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:8px 6px}#plus[hidden]{display:none}
+#plus a{display:grid;align-content:center;gap:2px;padding:8px 14px 10px;border-top:6px solid var(--sign);text-decoration:none;overflow:hidden}#plus b{font-size:clamp(17px,5.6vw,22px);line-height:1.1;white-space:nowrap}#plus span{font-size:clamp(12px,3.6vw,14px);color:var(--soft);white-space:nowrap}@media(hover:hover){#plus a:hover b{text-decoration:underline;text-underline-offset:3px}}#plus a:active{background:var(--panel)}
 .bar{justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#nb{margin:0;font-weight:700}
 .bar label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center}
 .liste select{appearance:none;font:600 15px Barlow,"Barlow repli",sans-serif;min-height:40px;padding:0 28px 0 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);cursor:pointer;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 16px top 52%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 11px top 52%/6px 6px no-repeat,var(--card)}
@@ -302,16 +303,13 @@ html:not(.cg) .cg-only,.cg.js .inv0,.app-only{display:none}@media(display-mode:s
 @media(min-width:960px){.js .bar .seg{display:none}.res{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}.js #carte,.js .res.vc .lst{display:grid}#carte{position:sticky;top:66px}#cols{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}"""
 
 CSS_CARNET = """:root{--fait:light-dark(#1a8a4e,#1f9a59)}
-/* Encart « Tes cols grimpés » : une ligne, qui se déplie ; sans col coché, une ligne d'invitation */
-.tc{border-top:6px solid var(--sign);padding:0 16px}.tc summary{display:flex;align-items:center;gap:10px;min-height:58px;cursor:pointer;list-style:none}.tc summary::-webkit-details-marker{display:none}
-.tc h2{flex:1;font-size:26px}.tc summary span{font-size:14px;color:var(--soft)}.tc summary span b{font-size:28px;color:var(--ink)}.tc summary svg{flex:none;transition:transform .2s}.tc[open] summary svg{transform:rotate(180deg)}.tc[open]{padding-bottom:16px}
 .tt{margin:0;border-top:1px solid var(--line)}.tt div{padding:9px 0;border-bottom:1px solid var(--line)}.tt dt{font-size:13px;line-height:1.3;color:var(--soft)}.tt dd{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tt dd b{font-size:21px;line-height:1.1}.tt div:first-child b{font-size:25px}.tt dd span{flex:none;font-size:14px;font-weight:600}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .b1,.b2{min-height:48px;border-radius:12px;font:700 16px Barlow,"Barlow repli",sans-serif;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;border:2px solid var(--ink);background:none;color:var(--ink)}.b1{background:var(--ink);color:var(--bg)}.b1 svg{width:17px;height:17px}
 /* Ligne à toucher en entier : icône, texte, chevron, comme les cartes de col */
 .li{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 14px;border:0;background:none;color:var(--ink);font:15px/1.35 Barlow,"Barlow repli",sans-serif;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .li>span{flex:1}.li b{display:block}.li b.big{font-size:21px;line-height:1.1;margin-bottom:2px}.li::after{content:"›";font:700 30px/1 Barlow,"Barlow repli",sans-serif;color:var(--soft)}.li:active{background:var(--panel)}.inv0{overflow:hidden}
-.li>i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.li>i svg{width:22px;height:22px}.li.res1>i{background:var(--panel);color:var(--ink)}.li.res1{border-top:1px solid var(--line)}.tc>.li{width:calc(100% + 32px);margin:14px -16px -16px}
+.li>i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--sign);color:var(--signink);display:grid;place-items:center}.li>i svg{width:22px;height:22px}.li.res1>i{background:var(--panel);color:var(--ink)}.li.res1{border-top:1px solid var(--line)}
 """
 
 RESTAURER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>'
@@ -698,7 +696,7 @@ def carte(cols, FR, dep=None):
             '<p class="src">Fond : départements © IGN, Admin Express (Licence Ouverte 2.0). Choisis un point pour voir le col, une pastille pour zoomer.<span class="cg-only"> En vert, tes cols grimpés.</span></p>')
 
 
-def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, liens="", carnet=""):
+def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR, massif=None, dep=None, plus="", liens=""):
     year = min((p["annee"] for t in tours.values() if t for p in [t.get("programme"), (t.get("femmes") or {}).get("programme")] if p), default=None)
     rows = []
     for c in sorted(cols, key=lambda c: -c["altitude"]):
@@ -731,7 +729,6 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
     filtres = ('<div class="row js-only" role="group" aria-label="Filtres"><select id="dif" aria-label="Difficulté" autocomplete="off"><option value="">Difficulté</option>'
             + "".join(f'<option value="{i}">{x}</option>' for i, x in enumerate(LVL)) + "</select>")
     filtres += (f'<button type="button" data-f="tour" aria-pressed="false">Tours {year}</button>' if year else "") + '<button type="button" class="cg-only" data-f="ag" aria-pressed="false">À grimper</button></div>'
-    plus = f'<div id="plus">{carnet}{liens}</div>\n' if carnet or liens else ""
     body = f"""<section class="hero">{MNT}<div class="w">{crumb_html(crumbs) if len(crumbs) > 1 else ""}<h1 class="big" style="color:var(--deep)">{e(h1)}</h1>
 <div class="intro"><p class="lede">{intro}</p>
 <label class="search js-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Col, ville ou département" aria-label="Chercher un col" autocomplete="off"></label></div></div></section>
@@ -743,14 +740,10 @@ def list_page(path, title, h1, intro, crumbs, cols, all_cols, tours, depmap, FR,
 <div class="res"><div class="lst"><p id="zone" hidden><span></span> · <button type="button">Voir tous les cols</button></p><ul id="cols">{"".join(rows)}</ul>
 <div id="vide" class="card" hidden><b class="big" style="font-size:26px">Aucun col dans le peloton</b><p>Essaie un autre nom, ou retire un filtre.</p><button id="raz" type="button">Tout effacer</button></div></div>
 <div id="carte" class="card">{carte(cols, FR, dep)}<ul id="pop" hidden></ul></div></div></div>
-<p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.</p>
+<p class="src">Altitudes : Wikipédia. Profils calculés par Le Col du jour (routes © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, altitudes IGN). Le petit profil montre la pente kilomètre par kilomètre. Difficulté : indice FIETS de chaque versant (moins de 5 : accessible ; de 5 à 9 : costaud ; 9 et plus : très dur). « Tour {year} » : parcours annoncé par ASO, l'organisateur.{liens}</p>
 <section class="yel"><div><h2 class="big">Et de profil, tu les reconnaîtrais ?</h2><p>Chaque jour, un col de France à deviner d'après son profil.</p></div><a href="/">Jouer au Col du jour</a></section></main>"""
     desc = re.sub("<[^>]+>", "", intro)
     return page(path, title, desc[:160], CSS_CARNET + CSS_LIST, body, crumbs, ["/carnet.js", "/cols/liste.js"], image=(image_liste(path), f"{h1} : profils, pentes et GPX"))
-
-
-ENCART = f"""<details class="card tc cg-only" id="tc"><summary><h2 class="big">Tes cols grimpés</h2><span><b class="big" id="tcN"></b> <span id="tcT"></span></span>{CHEV}</summary><div id="tcC"></div><div class="two"><a class="b1" href="/cols/grimpes/">Voir mes cols</a><a class="b2" href="/cols/grimpes/#cocher">En cocher d'autres</a></div><a class="li res1 app-only" href="/cols/grimpes/#restaurer"><i aria-hidden="true">{RESTAURER}</i><span><b>Restaurer une sauvegarde</b></span></a></details>
-<div class="card inv0 js-only"><a class="li" href="/cols/grimpes/#cocher"><i aria-hidden="true">{COCHE}</i><span><b class="big">Tu grimpes aussi en vrai ?</b>Coche les cols déjà à ton palmarès.</span></a><a class="li res1 app-only" href="/cols/grimpes/#restaurer"><i aria-hidden="true">{RESTAURER}</i><span><b>Restaurer une sauvegarde</b></span></a></div>"""
 
 
 def grimpes_page(cols, FR):
@@ -913,8 +906,9 @@ def main():
     pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols de France",
                                 f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
                                 [("Les cols", "/cols/")], cols, cols, tours, depmap, FR,
-                                liens=f'<nav class="saison" aria-label="Les parcours de la saison"><b class="big">Au programme en {max(p["annee"] for p in parcours.values())}</b>' + "".join(
-                                    f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + "</nav>", carnet=ENCART)
+                                plus=f'<nav id="plus" aria-label="Raccourcis"><a class="card" href="/cols/grimpes/"><b class="big">Tes cols grimpés</b><span id="nbg">Coche les tiens</span></a>'
+                                     f'<a class="card" href="/cols/tour-de-france/"><b class="big">Parcours {max(p["annee"] for p in parcours.values())}</b><span>Tour, Femmes, Étape</span></a></nav>\n',
+                                liens=" Les parcours de la saison : " + ", ".join(f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + ".")
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
         if not mc:
