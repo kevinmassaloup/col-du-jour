@@ -51,10 +51,11 @@ pins.forEach(a => a.addEventListener("click", ev => {
   (wide.matches ? mark : show)(a);
 }));
 const res = document.querySelector(".res"), views = [...document.querySelectorAll("[data-v]")];
-views.forEach(b => b.addEventListener("click", () => {
+const voir = b => {
   res.classList.toggle("vc", b.dataset.v === "carte");
   views.forEach(x => x.setAttribute("aria-pressed", x === b));
-}));
+};
+views.forEach(b => b.addEventListener("click", () => voir(b)));
 /* Carte : zoom (boutons, pastilles, glisser pour se déplacer) et regroupement des points proches en pastilles chiffrées */
 const svg = document.querySelector(".fr"), ns = "http://www.w3.org/2000/svg", cl = svg.querySelector(".cl"), [zIn, zOut] = document.querySelectorAll("[data-z]");
 const B = svg.viewBox.baseVal, V0 = {x: B.x, y: B.y, w: B.width, h: B.height}, ZMAX = 12;
@@ -157,10 +158,11 @@ svg.addEventListener("pointerup", stop);
 svg.addEventListener("pointercancel", stop);
 svg.addEventListener("click", ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; } }, true);
 new ResizeObserver(group).observe(svg);
+const mis = b => b.getAttribute("aria-pressed") === "true";
 const run = () => {
   const t = sens(q.value), colle = words(q.value).join("");
   /* Les filtres se cumulent : difficulté, Tour, cols pas encore grimpés */
-  const F = [dif.value, ...chips.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.f)].filter(Boolean);
+  const F = [dif.value, ...chips.filter(mis).map(b => b.dataset.f)].filter(Boolean);
   let n = 0, v = 0;
   cards.forEach(c => {
     const ok = (t.every(x => c.mots.some(w => w.startsWith(x))) || colle.length > 3 && c.colle.includes(colle)) && F.every(f => c.dataset.f.split(" ").includes(f));
@@ -174,16 +176,35 @@ const run = () => {
   group();
 };
 chips.forEach(b => b.addEventListener("click", () => {
-  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  b.setAttribute("aria-pressed", !mis(b));
   run();
 }));
 dif.addEventListener("change", run);
 q.addEventListener("input", run);
-sort.addEventListener("change", () => {
+const trier = () => {
   const k = sort.value;
   cards.sort((a, b) => k === "nom" ? a.dataset.nom.localeCompare(b.dataset.nom, "fr") : b.dataset[k] - a.dataset[k] || a.dataset.nom.localeCompare(b.dataset.nom, "fr"));
   list.append(...cards);
-});
+};
+sort.addEventListener("change", trier);
 document.getElementById("raz").addEventListener("click", () => { q.value = dif.value = ""; chips.forEach(c => c.setAttribute("aria-pressed", false)); run(); q.focus(); });
+/* Changer de massif ou de département garde les filtres, le tri et la vue : rangés au clic, repris puis effacés par la page suivante */
+document.querySelector(".fil").addEventListener("click", ev => {
+  if (!ev.target.closest("nav a") || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  const choix = {dif: dif.value, f: chips.filter(mis).map(b => b.dataset.f), tri: sort.value, v: views.find(mis).dataset.v};
+  try { sessionStorage.setItem("cdj-liste", JSON.stringify(choix)); } catch (e) { /* stockage indisponible */ }
+});
+try {
+  const choix = JSON.parse(sessionStorage.getItem("cdj-liste"));
+  sessionStorage.removeItem("cdj-liste");
+  if (choix) {
+    dif.value = choix.dif;
+    sort.value = choix.tri;
+    chips.forEach(b => b.setAttribute("aria-pressed", choix.f.includes(b.dataset.f)));
+    voir(views.find(b => b.dataset.v === choix.v));
+    trier();
+    run();
+  }
+} catch (e) { /* stockage indisponible */ }
 /* Safari iOS n'applique :active (retour visuel au toucher des cartes) que si la page écoute le toucher */
 document.addEventListener("touchstart", () => {}, {passive: true});

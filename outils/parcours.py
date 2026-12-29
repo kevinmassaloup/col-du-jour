@@ -117,6 +117,16 @@ def liste(v):
     v.page.fill("#q", "")
     v.page.click('[data-v="carte"]')
     expect(v.page.locator(".cl g").first).to_be_visible()
+    # Les filtres se cumulent et suivent d'un massif à l'autre, puis une nouvelle visite repart sans filtre
+    v.page.select_option("#dif", "2")
+    v.page.click('[data-f="tour"]')
+    v.page.click('.fil a[href="/cols/pyrenees/"]')
+    v.page.wait_for_url("**/cols/pyrenees/")
+    expect(v.page.locator("#dif")).to_have_value("2")
+    expect(v.page.locator('[data-f="tour"]')).to_have_attribute("aria-pressed", "true")
+    expect(v.page.locator('[data-v="carte"]')).to_have_attribute("aria-pressed", "true")
+    v.ouvrir("/cols/")
+    expect(v.page.locator("#dif")).to_have_value("")
 
 
 def saison(v, cle):
