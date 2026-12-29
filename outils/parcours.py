@@ -127,6 +127,12 @@ def liste(v):
     expect(v.page.locator('[data-v="carte"]')).to_have_attribute("aria-pressed", "true")
     v.ouvrir("/cols/")
     expect(v.page.locator("#dif")).to_have_value("")
+    # En plein défilement, les filtres restent à l'écran et un filtre touché ramène au début des résultats
+    v.page.evaluate("scrollTo(0, 6000)")
+    expect(v.page.locator("#dif")).to_be_in_viewport()
+    v.page.click('[data-f="tour"]')
+    expect(v.page.locator("#plus")).to_be_hidden()
+    expect(v.page.locator("#nb")).to_be_in_viewport()
 
 
 def saison(v, cle):
@@ -201,7 +207,7 @@ def cols_grimpes(v, col):
     total = str(len({"faucille", "colombier", "biche", col}))
     v.bilan()
     v.ouvrir("/cols/")
-    expect(p.locator("#tcN")).to_have_text(total)
+    expect(p.locator("#nbg")).to_contain_text(f"{total} sur ")
     p.click('[data-f="ag"]')
     expect(p.locator('#cols li[data-i="biche"]')).to_be_hidden()
     v.ouvrir("/cols/grimpes/")
