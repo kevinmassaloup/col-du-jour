@@ -906,8 +906,8 @@ def main():
     pages["/cols/"] = list_page("/cols/", "Les cols de France : profils, pentes et GPX | Le Col du jour", "Les cols de France",
                                 f"{len(cols)} montées et leurs {nv} versants, mesurés kilomètre par kilomètre. Choisis ton massif ou cherche ta prochaine sortie.",
                                 [("Les cols", "/cols/")], cols, cols, tours, depmap, FR,
-                                plus=f'<nav id="plus" aria-label="Raccourcis"><a class="card" href="/cols/grimpes/"><b class="big">Tes cols grimpés</b><span id="nbg">Coche les tiens</span></a>'
-                                     f'<a class="card" href="/cols/tour-de-france/"><b class="big">Parcours {max(p["annee"] for p in parcours.values())}</b><span>Tour, Femmes, Étape</span></a></nav>\n',
+                                plus=f'<nav id="plus" aria-label="Raccourcis"><a class="card" href="/cols/grimpes/"><b class="big">Tes cols grimpés</b><span id="nbg">À toi de cocher</span></a>'
+                                     f'<a class="card" href="/cols/tour-de-france/"><b class="big">Parcours {max(p["annee"] for p in parcours.values())}</b><span>Les Tours et l\'Étape</span></a></nav>\n',
                                 liens=" Les parcours de la saison : " + ", ".join(f'<a href="/cols/{cle}/">{e(p["court"])}</a>' for cle, p in parcours.items()) + ".")
     for m in MASSIFS:
         mc = [c for c in cols if c["massif"] == m]
