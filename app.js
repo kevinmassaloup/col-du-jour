@@ -421,9 +421,9 @@ function start(C, cal) {
     $("key").hidden = !miss || o && !D.done;
     $("know").hidden = !miss || D.done || o;
     if (miss && !D.done) $("know").innerHTML = know();
-    /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase de ravito affichée une fois */
+    /* Indice : libellé, valeur, essais ratés pour le débloquer, phrase affichée une fois */
     const band = Math.floor(T.a / 200) * 200;
-    const hints = o ? [["Altitude", `entre ${band} et ${band + 200} m`, 1, "Ravito ! L'altitude est débloquée."], ["Massif", T.m, 2, "Musette servie : voici le massif."]]
+    const hints = o ? [["Altitude", `entre ${band} et ${band + 200} m`, 1, "Altitude débloquée"], ["Massif", T.m, 2, "Massif débloqué"]]
       : [["Massif", T.x, 2, "Ravito ! Le massif est débloqué."], ["Département", T.d, 3, "Musette servie : voici le département."], ["Départ", T.s, 5, "Dernier bidon : le lieu de départ."]];
     $("hints").innerHTML = hints.map(h => {
       const on = miss >= h[2] || D.done;
@@ -441,7 +441,7 @@ function start(C, cal) {
     $("defi").hidden = !D.df || D.done;
     if (D.df) $("defiT").textContent = annonce(D.df);
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
-    $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o);
+    $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o); $("lvl").classList.toggle("bat", S.played > 0);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
     if (miss) pop(false);
     document.querySelectorAll(".lv").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));

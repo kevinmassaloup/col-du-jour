@@ -171,7 +171,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px}footer 
 footer .big{font-size:16px;color:var(--ink)}footer .big a{text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"""
 
-# Invitation au jeu, sous le profil de chaque versant ; col.js y dessine le profil du jour
+# Invitation au jeu, sous les infos pratiques de chaque versant ; col.js y dessine le profil du jour
 JEU = """<a class="jeu" href="/"><b class="big">Et le col du jour, tu le reconnais ?</b><span>Un profil par jour, trois essais.</span><span class="go">Jouer</span></a>"""
 
 SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v8M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5"/></svg>'
@@ -548,8 +548,8 @@ def col_page(c, cols, tours, depmap, today, P, X, H, parcours):
 <details><summary>Kilomètre par kilomètre {CHEV}</summary><ol class="kms">{kms_html(c, v)}</ol></details>
 <div class="dl"><button class="gpx" type="button">Télécharger la trace GPX</button>
 <p class="src">À importer dans Garmin Connect ou Strava. Tracé © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), altitudes IGN. Vérifie l'itinéraire et la circulation avant de partir.</p></div>
-{JEU}
 {prat_html(c, v, P, a0, route, H.get(c["id"]))}
+{JEU}
 </article>""")
     if n > 1:
         body.append('<section aria-labelledby="ff"><h2 id="ff" class="big">' + ("Les deux versants face à face" if n == 2 else f"Les {n} versants face à face") + '</h2><div class="card tw" style="margin-top:12px;padding:4px 12px"><table class="t"><thead><tr><th scope="col">Départ</th><th scope="col">Longueur</th><th scope="col">Pente</th><th scope="col">D+</th><th scope="col">Difficulté</th></tr></thead><tbody>'
