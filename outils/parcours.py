@@ -94,7 +94,8 @@ def hors_categorie(v, col, nom):
 def defi(v, col, jour):
     """Lien d'un ami : page du défi, annonce, comparaison."""
     v.ouvrir(f"/defi/{jour}/?o2")
-    expect(v.page.locator("#defi")).to_be_visible()
+    expect(v.page.locator("#sub")).to_have_text("On te défie ! Quel col se cache derrière ce profil ?")
+    expect(v.page.locator("#defi")).to_have_text("Ton ami a trouvé en 2 essais. Fais mieux !")
     v.page.click(f'#qOpts button[data-g="{col}"]')
     expect(v.page.locator("#duelT")).to_have_text("Défi gagné !")
 

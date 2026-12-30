@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Col du jour</title>
 <meta name="description" content="Chaque jour, trouve le col de France caché derrière un profil altimétrique, avec ou sans oreillette : six cols proposés pour débuter, ou le nom à trouver seul en Hors catégorie.">
-<script>try{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("cdj-theme");if(t)document.documentElement.dataset.cdj=t}catch(e){}
+/* Défi du jour seulement, avec le « debut » de data/calendrier.json : la place de l'annonce est prête avant app.js */
+if(+/[?&]defi=(\d+)/.exec(location.search)?.[1]===Math.round((new Date().setHours(0,0,0,0)-new Date("2026-12-17T00:00"))/864e5)+1)document.documentElement.classList.add("defie")</script>
 <link rel="canonical" href="https://lecoldujour.fr/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -56,6 +58,11 @@ header .col{position:relative;z-index:1;padding-top:14px;padding-bottom:calc(cla
 .borne{width:50px;height:64px;border-radius:25px 25px 7px 7px;background:#fff;overflow:hidden;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18);display:flex;flex-direction:column}
 .borne i{display:block;height:24px;background:var(--sign)}
 .borne b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed"}
+/* Défi d'un ami : la consigne et le score à battre tiennent sur deux lignes, réservées dès l'ouverture du lien (classe « defie » posée dans <head>) */
+#sub b,#defi{display:none}
+.defie #sub{font-size:min(17px,4.3vw)}
+.defie #sub b{display:inline;font:italic 800 1.15em/1 "Barlow Condensed",sans-serif;color:light-dark(#0f2b45,var(--sign))}
+.defie #defi{display:block;font-size:min(15px,3.8vw);line-height:1.3;min-height:1lh}
 header h1{font:italic 800 clamp(36px,8vw,52px)/1 "Barlow Condensed",sans-serif;color:light-dark(#0f2b45,#f4f8fb)}
 @media(min-width:390px){header h1{white-space:nowrap}} /* sinon il passe sur deux lignes le temps que sa police charge, et la page saute */
 header p{margin:2px 0 0;color:light-dark(#1d4466,#b9cbda);font-weight:600}
@@ -238,7 +245,6 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 @keyframes bpop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 /* Invitation à changer de niveau le lendemain */
 .inv{border:2px solid var(--sign);background:light-dark(#fffbe6,#2a2610);flex-wrap:wrap}.inv p span{display:block}
-.defi{margin-bottom:-6px}.defi p b,.defi p span{display:inline}.defi p b{margin-right:4px}
 .inv .row{display:flex;gap:8px;width:100%;align-items:center}
 .inv .no{background:transparent;color:var(--soft);font-weight:600;padding:0 8px;text-decoration:underline}
 .stats b{display:block;font-size:30px;line-height:1.05}.stats span{font-size:13px;color:var(--soft)}
@@ -284,6 +290,8 @@ form button{background:var(--ink);color:var(--bg);padding:0 20px;min-height:52px
 /* Téléphone ou fenêtre basse : montagnes et profil moins hauts, pour voir les noms à toucher sans défiler */
 @media(max-width:480px),(max-height:800px){header .col{padding-bottom:62px}.mnt{height:56px}.prof svg{height:170px}#daily .col{gap:12px}}
 @media(max-width:480px){header .col{padding-bottom:42px}.mnt{height:38px}.duel{grid-template-columns:1fr}.vs{justify-self:center;margin-block:-18px;position:relative;z-index:1}}
+/* Défi sur téléphone : en-tête resserré, pour garder les six noms au-dessus de la barre de Safari */
+@media(max-width:480px){.defie header .col{padding-top:10px;padding-bottom:38px}.defie #sub{margin-top:6px}.defie .seg{margin-top:7px}}
 
 /* Pied de page */
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:13px;padding-block:24px 32px}
@@ -324,7 +332,8 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
       <button id="th" class="th" type="button" aria-label="Changer de thème"></button>
       <a class="th ig" href="https://www.instagram.com/lecoldujour/" target="_blank" rel="me noopener" aria-label="Le Col du jour sur Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
     </div>
-    <p id="sub">Quel col se cache derrière ce profil ?</p>
+    <p id="sub"><b>On te défie !</b> <span id="subT">Quel col se cache derrière ce profil ?</span></p>
+    <p id="defi"></p>
     <nav class="seg" aria-label="Modes de jeu">
       <button id="tDaily" type="button" aria-pressed="true">Col du jour</button>
       <button id="tInf" type="button" aria-pressed="false">Échauffement</button>
@@ -335,7 +344,6 @@ footer .plq{padding:12px 14px;background:var(--card);border-top:5px solid var(--
 <main>
 <section id="daily">
   <div class="col">
-    <div class="enc inv defi" id="defi" hidden><p><b>On te défie !</b> <span id="defiT"></span></p></div>
     <div class="prof">
       <button id="lvl" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lvlPop"></button>
       <div id="lvlPop" class="pop" hidden>

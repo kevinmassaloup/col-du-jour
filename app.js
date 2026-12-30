@@ -63,7 +63,7 @@ function start(C, cal) {
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
   const FD = today.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "long"});
   const DAY = `Col n°${N} · ${FD}`, SUBD = "Quel col se cache derrière ce profil ?", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
-  $("sub").textContent = SUBD; $("day").textContent = DAY;
+  $("subT").textContent = SUBD; $("day").textContent = DAY;
   const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
 
@@ -393,12 +393,17 @@ function start(C, cal) {
     save();
   });
 
-  /* Défi : annonce au-dessus du profil, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
+  /* Défi : annonce sous la consigne, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
      Pas de vainqueur entre deux niveaux différents. */
   const essais = n => `${n} essai${n > 1 ? "s" : ""}`;
   const annonce = ({l, n}) => {
-    const autre = l === lv() ? "" : l === "o" ? ", avec l'oreillette" : ", en Hors catégorie";
-    return n ? `${(l === "o" ? VERDO : VERD)[n - 1][0].replace(" !", "")} en ${essais(n)}${autre || (n > 1 ? ", à battre" : ", à égaler")}.` : `Col non trouvé${autre}. Sauve l'honneur !`;
+    const autre = l === lv() ? "" : l === "o" ? " avec l'oreillette" : " en Hors catégorie";
+    return `Ton ami ${!n ? "n'a pas trouvé" : n > 1 || autre ? `a trouvé en ${essais(n)}` : "a trouvé du premier coup"}${autre}. ${autre ? "À toi !" : !n ? "Sauve l'honneur !" : n > 1 ? "Fais mieux !" : "Fais aussi bien !"}`;
+  };
+  const defier = jour => {
+    const vu = jour && !!D.df && !D.done;
+    document.documentElement.classList.toggle("defie", vu);
+    if (vu) $("defi").textContent = annonce(D.df);
   };
   const duelAmi = ({l, n}) => {
     const moi = D.win ? D.g.length : 0;
@@ -439,8 +444,7 @@ function start(C, cal) {
     const rest = max - miss;
     $("left").textContent = D.done || o ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
-    $("defi").hidden = !D.df || D.done;
-    if (D.df) $("defiT").textContent = annonce(D.df);
+    defier(true);
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
     $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o); $("lvl").classList.toggle("bat", S.played > 0);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
@@ -690,7 +694,7 @@ function start(C, cal) {
     $("daily").style.display = m === "d" ? "" : "none";
     $("end").style.display = m === "d" && D.done ? "block" : "none";
     $("inf").style.display = m === "i" ? "block" : "none";
-    $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
+    defier(m === "d"); $("subT").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
     if (m === "i" && !cur) { duel(); track("mode-illimite"); }
     if (m === "d") { draw(svg); if (D.done) draw(mini, 1); }
   };
