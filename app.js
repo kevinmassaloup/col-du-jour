@@ -63,7 +63,7 @@ function start(C, cal) {
   const T = Object.assign({}, C[ti], C[ti].v[tv], {i: ti, j: tv});
   const FD = today.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "long"});
   const DAY = `Col n°${N} · ${FD}`, SUBD = "Quel col se cache derrière ce profil ?", SUBI = "Deux cols, une question. Tiens la roue le plus longtemps possible.";
-  $("subT").textContent = SUBD; $("day").textContent = DAY;
+  $("sub").textContent = SUBD; $("day").textContent = DAY;
   const mon = new Date(today); mon.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const WK = `${mon.getFullYear()}-${mon.getMonth() + 1}-${mon.getDate()}`;
 
@@ -393,17 +393,18 @@ function start(C, cal) {
     save();
   });
 
-  /* Défi : annonce sous la consigne, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
+  /* Défi : annonce au-dessus de la consigne, courte pour tenir sur une ligne, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
      Pas de vainqueur entre deux niveaux différents. */
   const essais = n => `${n} essai${n > 1 ? "s" : ""}`;
   const annonce = ({l, n}) => {
     const autre = l === lv() ? "" : l === "o" ? " avec l'oreillette" : " en Hors catégorie";
-    return `Ton ami ${!n ? "n'a pas trouvé" : n > 1 || autre ? `a trouvé en ${essais(n)}` : "a trouvé du premier coup"}${autre}. ${autre ? "À toi !" : !n ? "Sauve l'honneur !" : n > 1 ? "Fais mieux !" : "Fais aussi bien !"}`;
+    if (autre) return `Ton ami ${n ? `: ${essais(n)}` : "a calé"}${autre}.`;
+    return `Ton ami ${!n ? "n'a pas trouvé, sauve l'honneur" : n > 1 ? `a mis ${essais(n)}, fais mieux` : "a trouvé en 1 essai, à toi"} !`;
   };
   const defier = jour => {
     const vu = jour && !!D.df && !D.done;
     document.documentElement.classList.toggle("defie", vu);
-    if (vu) $("defi").textContent = annonce(D.df);
+    if (vu) $("defiT").textContent = annonce(D.df);
   };
   const duelAmi = ({l, n}) => {
     const moi = D.win ? D.g.length : 0;
@@ -694,7 +695,7 @@ function start(C, cal) {
     $("daily").style.display = m === "d" ? "" : "none";
     $("end").style.display = m === "d" && D.done ? "block" : "none";
     $("inf").style.display = m === "i" ? "block" : "none";
-    defier(m === "d"); $("subT").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
+    defier(m === "d"); $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
     if (m === "i" && !cur) { duel(); track("mode-illimite"); }
     if (m === "d") { draw(svg); if (D.done) draw(mini, 1); }
   };
