@@ -401,8 +401,8 @@ function start(C, cal) {
     if (autre) return `Ton ami ${n ? `: ${essais(n)}` : "a calé"}${autre}.`;
     return `Ton ami ${!n ? "n'a pas trouvé, sauve l'honneur" : n > 1 ? `a mis ${essais(n)}, fais mieux` : "a trouvé en 1 essai, à toi"} !`;
   };
-  const defier = jour => {
-    const vu = jour && !!D.df && !D.done;
+  const defier = () => {
+    const vu = !!D.df && !D.done;
     document.documentElement.classList.toggle("defie", vu);
     if (vu) $("defiT").textContent = annonce(D.df);
   };
@@ -445,7 +445,7 @@ function start(C, cal) {
     const rest = max - miss;
     $("left").textContent = D.done || o ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
-    defier(true);
+    defier();
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
     $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o); $("lvl").classList.toggle("bat", S.played > 0);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
@@ -695,7 +695,7 @@ function start(C, cal) {
     $("daily").style.display = m === "d" ? "" : "none";
     $("end").style.display = m === "d" && D.done ? "block" : "none";
     $("inf").style.display = m === "i" ? "block" : "none";
-    defier(m === "d"); $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
+    $("sub").textContent = m === "d" ? SUBD : SUBI; $("day").textContent = m === "d" ? DAY : "Échauffement";
     if (m === "i" && !cur) { duel(); track("mode-illimite"); }
     if (m === "d") { draw(svg); if (D.done) draw(mini, 1); }
   };

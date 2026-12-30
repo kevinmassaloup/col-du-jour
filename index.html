@@ -58,13 +58,14 @@ header .col{position:relative;z-index:1;padding-top:14px;padding-bottom:calc(cla
 .borne{width:50px;height:64px;border-radius:25px 25px 7px 7px;background:#fff;overflow:hidden;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.18);display:flex;flex-direction:column}
 .borne i{display:block;height:24px;background:var(--sign)}
 .borne b{flex:1;display:grid;place-items:center;color:#13202c;font:700 14px/1 "Barlow Condensed"}
-/* Défi d'un ami, au-dessus de la consigne et à la même taille : une ligne, réservée dès l'ouverture du lien (classe « defie » posée dans <head>) */
+/* Défi d'un ami, au-dessus de la consigne et à la même taille : une ligne, réservée dès l'ouverture du lien (classe « defie » posée dans <head>).
+   Les boutons Col du jour et Échauffement reviennent à la fin de la partie. */
 #defi{display:none}
 .defie #defi{display:block;margin-top:12px}
-.defie :is(#defi,#sub){font-size:min(16px,4vw);line-height:1.4}
+.defie :is(#defi,#sub){font-size:min(16px,3.9vw);line-height:1.4}
 .defie #sub{margin-top:4px}
-.defie .seg{margin-top:12px}
-#defi b{font:italic 800 1.15em/1 "Barlow Condensed",sans-serif;color:light-dark(#0f2b45,var(--sign))}
+.defie .seg{display:none}
+#defi b{margin-left:-5px;padding:1px 5px;border-radius:5px;background:light-dark(var(--sign),transparent);font:italic 800 1.15em/1 "Barlow Condensed",sans-serif;color:light-dark(var(--signink),var(--sign))}
 header h1{font:italic 800 clamp(36px,8vw,52px)/1 "Barlow Condensed",sans-serif;color:light-dark(#0f2b45,#f4f8fb)}
 @media(min-width:390px){header h1{white-space:nowrap}} /* sinon il passe sur deux lignes le temps que sa police charge, et la page saute */
 header p{margin:2px 0 0;color:light-dark(#1d4466,#b9cbda);font-weight:600}
