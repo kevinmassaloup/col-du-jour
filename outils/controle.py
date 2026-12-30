@@ -111,6 +111,8 @@ def controle_calendrier():
             defauts.append(f"defi/{k + 1} : aperçu d'un autre versant, relancer outils/defis.py")
     if not (RACINE / f"defi/{t + 1}/index.html").exists():
         defauts.append("defi : la page du jour n'existe pas, relancer outils/defis.py")
+    if f'new Date("{cal["debut"]}T00:00")' not in (RACINE / "index.html").read_text():
+        defauts.append("index.html : le début du calendrier n'est pas celui de data/calendrier.json")
 
 
 def controle_numeros():

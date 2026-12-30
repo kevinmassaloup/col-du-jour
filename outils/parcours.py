@@ -94,9 +94,12 @@ def hors_categorie(v, col, nom):
 def defi(v, col, jour):
     """Lien d'un ami : page du défi, annonce, comparaison."""
     v.ouvrir(f"/defi/{jour}/?o2")
-    expect(v.page.locator("#defi")).to_be_visible()
+    expect(v.page.locator("#sub")).to_have_text("Quel col se cache derrière ce profil ?")
+    expect(v.page.locator("#defi")).to_have_text("On te défie ! Ton ami a mis 2 essais, fais mieux !")
+    expect(v.page.locator("#tInf")).to_be_hidden()
     v.page.click(f'#qOpts button[data-g="{col}"]')
     expect(v.page.locator("#duelT")).to_have_text("Défi gagné !")
+    expect(v.page.locator("#tInf")).to_be_visible()
 
 
 def echauffement(v):
@@ -196,7 +199,7 @@ def cols_grimpes(v, col):
     expect(p.locator("#tt")).to_contain_text("Baroudeur du Jura")
     expect(p.locator("#tt")).to_contain_text("dans ")
     p.click("#partager")
-    assert p.evaluate("document.activeElement.id") == "hImg", "un bouton est entouré à l'ouverture de l'image"
+    expect(p.locator("#hImg"), "un bouton est entouré à l'ouverture de l'image").to_be_focused()
     p.click("#envImg")
     assert "3 cols de France" in p.evaluate("partages[0]"), "partage des cols inattendu"
     v.ouvrir("/")

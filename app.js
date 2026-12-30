@@ -393,12 +393,18 @@ function start(C, cal) {
     save();
   });
 
-  /* Défi : annonce au-dessus du profil, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
+  /* Défi : annonce au-dessus de la consigne, courte pour tenir sur une ligne, puis comparaison en fin de partie (t titre, p phrase, s première ligne du score partagé).
      Pas de vainqueur entre deux niveaux différents. */
   const essais = n => `${n} essai${n > 1 ? "s" : ""}`;
   const annonce = ({l, n}) => {
-    const autre = l === lv() ? "" : l === "o" ? ", avec l'oreillette" : ", en Hors catégorie";
-    return n ? `${(l === "o" ? VERDO : VERD)[n - 1][0].replace(" !", "")} en ${essais(n)}${autre || (n > 1 ? ", à battre" : ", à égaler")}.` : `Col non trouvé${autre}. Sauve l'honneur !`;
+    const autre = l === lv() ? "" : l === "o" ? " avec l'oreillette" : " en Hors catégorie";
+    if (autre) return `Ton ami ${n ? `: ${essais(n)}` : "a calé"}${autre}.`;
+    return `Ton ami ${!n ? "n'a pas trouvé, sauve l'honneur" : n > 1 ? `a mis ${essais(n)}, fais mieux` : "a trouvé en 1 essai, à toi"} !`;
+  };
+  const defier = () => {
+    const vu = !!D.df && !D.done;
+    document.documentElement.classList.toggle("defie", vu);
+    if (vu) $("defiT").textContent = annonce(D.df);
   };
   const duelAmi = ({l, n}) => {
     const moi = D.win ? D.g.length : 0;
@@ -439,8 +445,7 @@ function start(C, cal) {
     const rest = max - miss;
     $("left").textContent = D.done || o ? "" : rest === 1 ? "Flamme rouge : dernier essai !" : !on ? `${rest} essais restants` : lice > rest ? `${rest} essais pour ${lice} cols en lice` : lice > 1 ? `${lice} cols en lice` : "Plus qu'un col en lice";
     $("play").hidden = D.done;
-    $("defi").hidden = !D.df || D.done;
-    if (D.df) $("defiT").textContent = annonce(D.df);
+    defier();
     /* Pastille du niveau : se touche pour changer tant qu'aucun essai n'est joué, puis porte un cadenas */
     $("lvl").textContent = "Mode " + LVN[L]; $("lvl").classList.toggle("hc", !o); $("lvl").classList.toggle("bat", S.played > 0);
     $("lvl").disabled = miss > 0; $("lvl").title = miss ? "Niveau verrouillé pour cette partie" : "Changer de niveau";
